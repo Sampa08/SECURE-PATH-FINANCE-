@@ -1,0 +1,6 @@
+{% comment %}This template is superseded by staff_home.html and borrower_home.html{% endcomment %}
+{% extends "base.html" %}
+{% block content %}
+<p>Redirecting...</p>
+<script>window.location = "{% url 'dashboard:home' %}";</script>
+{% endblock %}

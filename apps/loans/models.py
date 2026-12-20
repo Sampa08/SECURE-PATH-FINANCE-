@@ -1,0 +1,183 @@
+from decimal import Decimal
+from django.db import models
+from django.conf import settings
+from django.utils import timezone
+
+
+def _application_id_path(instance, filename):
+    """Retained so historical migration 0003 can still be loaded."""
+    return f"applications/loan_{instance.pk}/{filename}"
+
+
+# ---------------------------------------------------------------------------
+# Loan Product (configured by admin)
+# ---------------------------------------------------------------------------
+
+class LoanProduct(models.Model):
+    name = models.CharField(max_length=100)
+    min_amount = models.DecimalField(max_digits=12, decimal_places=2, default=500)
+    max_amount = models.DecimalField(max_digits=12, decimal_places=2, default=50000)
+    min_period_months = models.PositiveIntegerField(default=1)
+    max_period_months = models.PositiveIntegerField(default=24)
+    interest_rate_percent = models.DecimalField(
+        max_digits=5, decimal_places=2, default=Decimal("5.00"),
+        help_text="Monthly interest rate as a percentage, e.g. 5.00 = 5%"
+    )
+    loan_to_value_ratio = models.DecimalField(
+        max_digits=4, decimal_places=2, default=Decimal("0.70"),
+        help_text="Maximum loan as a fraction of collateral value, e.g. 0.70 = 70%"
+    )
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        verbose_name = "Loan Product"
+
+    def __str__(self):
+        return self.name
+
+
+# ---------------------------------------------------------------------------
+# Loan Application
+# ---------------------------------------------------------------------------
+
+class LoanApplication(models.Model):
+    # Status choices — enforced by service layer
+    APPLIED     = "applied"
+    INSPECTED   = "inspected"
+    OFFER_MADE  = "offer_made"
+    SIGNED      = "signed"
+    DISBURSED   = "disbursed"
+    REPAYING    = "repaying"
+    CLOSED      = "closed"
+    DEFAULTED   = "defaulted"
+    REJECTED    = "rejected"
+
+    STATUS_CHOICES = [
+        (APPLIED,    "Applied"),
+        (INSPECTED,  "Inspected"),
+        (OFFER_MADE, "Offer Made"),
+        (SIGNED,     "Signed"),
+        (DISBURSED,  "Disbursed"),
+        (REPAYING,   "Repaying"),
+        (CLOSED,     "Closed"),
+        (DEFAULTED,  "Defaulted"),
+        (REJECTED,   "Rejected"),
+    ]
+
+    # Status colour map for templates
+    STATUS_COLOURS = {
+        APPLIED:    "secondary",
+        INSPECTED:  "info",
+        OFFER_MADE: "primary",
+        SIGNED:     "primary",
+        DISBURSED:  "success",
+        REPAYING:   "success",
+        CLOSED:     "dark",
+        DEFAULTED:  "danger",
+        REJECTED:   "danger",
+    }
+
+    borrower = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT,
+        related_name="loan_applications"
+    )
+    product = models.ForeignKey(
+        LoanProduct, on_delete=models.PROTECT,
+        related_name="applications", null=True, blank=True
+    )
+    requested_amount = models.DecimalField(max_digits=12, decimal_places=2)
+    requested_period_months = models.PositiveIntegerField()
+    purpose = models.TextField(blank=True, help_text="What the loan will be used for")
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default=APPLIED)
+    rejection_reason = models.TextField(blank=True)
+    employment_status = models.CharField(max_length=30, blank=True)
+    monthly_income = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
+    contact_phone = models.CharField(max_length=20, blank=True)
+    loan_officer = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL,
+        null=True, blank=True, related_name="assigned_applications"
+    )
+
+    applied_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-applied_at"]
+        verbose_name = "Loan Application"
+
+    def __str__(self):
+        return f"Loan #{self.pk} — {self.borrower} — {self.get_status_display()}"
+
+    @property
+    def status_colour(self):
+        return self.STATUS_COLOURS.get(self.status, "secondary")
+
+    @property
+    def collateral(self):
+        return getattr(self, "_collateral_cache", None) or \
+               self.collateral_items.first()
+
+
+# ---------------------------------------------------------------------------
+# Loan Offer
+# ---------------------------------------------------------------------------
+
+class LoanOffer(models.Model):
+    PENDING  = "pending"
+    ACCEPTED = "accepted"
+    DECLINED = "declined"
+    RESPONSE_CHOICES = [
+        (PENDING,  "Pending"),
+        (ACCEPTED, "Accepted"),
+        (DECLINED, "Declined"),
+    ]
+
+    application = models.OneToOneField(
+        LoanApplication, on_delete=models.CASCADE, related_name="offer"
+    )
+    offered_amount = models.DecimalField(max_digits=12, decimal_places=2)
+    interest_rate_percent = models.DecimalField(max_digits=5, decimal_places=2)
+    period_months = models.PositiveIntegerField()
+    monthly_payment = models.DecimalField(max_digits=12, decimal_places=2)
+    total_repayable = models.DecimalField(max_digits=12, decimal_places=2)
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL,
+        null=True, related_name="created_offers"
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    borrower_response = models.CharField(
+        max_length=10, choices=RESPONSE_CHOICES, default=PENDING
+    )
+    responded_at = models.DateTimeField(null=True, blank=True)
+    notes = models.TextField(blank=True)
+
+    class Meta:
+        verbose_name = "Loan Offer"
+
+    def __str__(self):
+        return f"Offer for Loan #{self.application_id} — ZMW {self.offered_amount}"
+
+
+# ---------------------------------------------------------------------------
+# Loan Agreement
+# ---------------------------------------------------------------------------
+
+class LoanAgreement(models.Model):
+    application = models.OneToOneField(
+        LoanApplication, on_delete=models.CASCADE, related_name="agreement"
+    )
+    agreement_pdf = models.FileField(
+        upload_to="agreements/", null=True, blank=True
+    )
+    signed_at = models.DateTimeField(null=True, blank=True)
+    signed_by_borrower = models.BooleanField(default=False)
+    witnessed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL,
+        null=True, blank=True, related_name="witnessed_agreements"
+    )
+
+    class Meta:
+        verbose_name = "Loan Agreement"
+
+    def __str__(self):
+        return f"Agreement for Loan #{self.application_id}"

@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+{% block title %}Borrowers — Officer Portal{% endblock %}
+
+{% block content %}
+
+<!-- Header -->
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+  <div>
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb small mb-1">
+        <li class="breadcrumb-item"><a href="{% url 'dashboard:home' %}" class="text-decoration-none">Operations</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Borrowers</li>
+      </ol>
+    </nav>
+    <h1 class="h4 fw-bold mb-1">Borrower Profiles</h1>
+    <p class="text-muted small mb-0">
+      Every registered borrower, with their identity status, loan count and outstanding balance.
+    </p>
+  </div>
+  <a href="{% url 'loans:officer_application_list' %}" class="btn btn-outline-primary flex-shrink-0">
+    <i class="bi bi-file-earmark-text me-1"></i>Loan Applications
+  </a>
+</div>
+
+<!-- Summary -->
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl-3">
+    <div class="spf-stat-card">
+      <div class="d-flex justify-content-between align-items-start mb-3">
+        <span class="spf-stat-icon" style="background: var(--spf-info-bg); color: var(--spf-accent);">
+          <i class="bi bi-people"></i>
+        </span>
+        <span class="spf-badge spf-badge-neutral">Accounts</span>
+      </div>
+      <div class="spf-stat-value">{{ total_borrowers }}</div>
+      <div class="spf-stat-label mt-1">Registered Borrowers</div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="spf-stat-card">
+      <div class="d-flex justify-content-between align-items-start mb-3">
+        <span class="spf-stat-icon" style="background: var(--spf-warning-bg); color: var(--spf-warning);">
+          <i class="bi bi-cash-stack"></i>
+        </span>
+        <span class="spf-badge spf-badge-warning">Exposure</span>
+      </div>
+      <div class="spf-stat-value spf-mono" style="font-size: 1.3rem;">
+        ZMW {{ total_outstanding|floatformat:2 }}
+      </div>
+      <div class="spf-stat-label mt-1">Total Outstanding</div>
+    </div>
+  </div>
+</div>
+
+{% if rows %}
+<div class="spf-card">
+  <div class="spf-card-header flex-wrap">
+    <h2 class="h6 fw-bold mb-0">All Borrowers</h2>
+    <div class="position-relative" style="min-width: 260px;">
+      <i class="bi bi-search position-absolute top-50 start-0 translate-middle-y ms-3 text-muted"></i>
+      <input type="search"
+             id="borrowerSearch"
+             class="form-control form-control-sm ps-5"
+             placeholder="Search by name, email or NRC…"
+             aria-label="Filter borrowers" />
+    </div>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table spf-table align-middle" id="borrowerTable">
+      <thead>
+        <tr>
+          <th>Borrower</th>
+          <th>Contact</th>
+          <th>Identity</th>
+          <th class="text-center">Loans</th>
+          <th class="text-end">Outstanding</th>
+          <th class="text-end">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in rows %}
+        <tr data-href="{% url 'loans:borrower_profile' row.borrower.pk %}" style="cursor:pointer;">
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              {% if row.identity and row.identity.selfie_image %}
+                <img src="/media/{{ row.identity.selfie_image }}"
+                     class="spf-avatar border" style="object-fit:cover;"
+                     alt="{{ row.borrower.full_name }}" />
+              {% else %}
+                <span class="spf-avatar">{{ row.borrower.full_name|default:row.borrower.email|slice:":2" }}</span>
+              {% endif %}
+              <div>
+                <div class="fw-semibold text-dark">{{ row.borrower.full_name|default:"—" }}</div>
+                <div class="text-muted small">ID #{{ row.borrower.pk }}</div>
+              </div>
+            </div>
+          </td>
+          <td>
+            <div class="small">{{ row.borrower.email|default:"—" }}</div>
+            {% if row.borrower.phone %}
+              <div class="text-muted small spf-mono">{{ row.borrower.phone }}</div>
+            {% endif %}
+          </td>
+          <td>
+            {% if row.identity and row.identity.status == 'approved' %}
+              <span class="spf-badge spf-badge-success"><i class="bi bi-patch-check"></i> Verified</span>
+            {% elif row.identity and row.identity.status == 'pending' %}
+              <span class="spf-badge spf-badge-warning"><i class="bi bi-hourglass-split"></i> Pending</span>
+            {% elif row.identity and row.identity.status == 'rejected' %}
+              <span class="spf-badge spf-badge-danger"><i class="bi bi-x-circle"></i> Rejected</span>
+            {% else %}
+              <span class="spf-badge spf-badge-neutral"><i class="bi bi-dash-circle"></i> Not set up</span>
+            {% endif %}
+          </td>
+          <td class="text-center">
+            <span class="fw-semibold">{{ row.loan_count }}</span>
+            {% if row.active_loans %}
+              <span class="text-muted small d-block">{{ row.active_loans }} active</span>
+            {% endif %}
+          </td>
+          <td class="text-end spf-mono fw-semibold">ZMW {{ row.outstanding|floatformat:2 }}</td>
+          <td class="text-end">
+            <a href="{% url 'loans:borrower_profile' row.borrower.pk %}"
+               class="btn btn-sm btn-primary px-3"
+               onclick="event.stopPropagation();">
+              <i class="bi bi-person-badge me-1"></i>Profile
+            </a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div id="borrowerNoMatch" class="p-4 text-center text-muted small d-none">
+    <i class="bi bi-search me-1"></i>No borrowers match your search.
+  </div>
+</div>
+{% else %}
+<div class="spf-card">
+  <div class="spf-card-body text-center py-5">
+    <div class="spf-stat-icon mx-auto mb-3" style="background: var(--spf-info-bg); color: var(--spf-accent); width: 58px; height: 58px;">
+      <i class="bi bi-people fs-3"></i>
+    </div>
+    <h2 class="h5 fw-bold mb-1">No borrowers yet</h2>
+    <p class="text-muted small mb-0">Borrower accounts will appear here once registered.</p>
+  </div>
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+  // Whole-row navigation
+  document.querySelectorAll('tr[data-href]').forEach(function (row) {
+    row.addEventListener('click', function () { window.location.href = this.dataset.href; });
+  });
+
+  // Client-side filter
+  var search = document.getElementById('borrowerSearch');
+  var table  = document.getElementById('borrowerTable');
+  var noMatch = document.getElementById('borrowerNoMatch');
+  if (!search || !table) return;
+
+  var rows = Array.prototype.slice.call(table.querySelectorAll('tbody tr'));
+  search.addEventListener('input', function () {
+    var q = this.value.trim().toLowerCase();
+    var shown = 0;
+    rows.forEach(function (row) {
+      var match = row.textContent.toLowerCase().indexOf(q) !== -1;
+      row.classList.toggle('d-none', !match);
+      if (match) shown++;
+    });
+    if (noMatch) noMatch.classList.toggle('d-none', shown !== 0);
+  });
+})();
+</script>
+{% endblock %}

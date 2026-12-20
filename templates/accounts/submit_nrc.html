@@ -1,0 +1,245 @@
+{% extends "base.html" %}
+{% block title %}Identity Profile — Secure Path Finance{% endblock %}
+
+{% block content %}
+
+<!-- Breadcrumb & Header -->
+<div class="mb-4">
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb small mb-2">
+      <li class="breadcrumb-item"><a href="{% url 'dashboard:home' %}" class="text-decoration-none">Dashboard</a></li>
+      <li class="breadcrumb-item active" aria-current="page">Identity Profile</li>
+    </ol>
+  </nav>
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2">
+    <div>
+      <h1 class="h4 fw-bold mb-1">Set Up Your Identity Profile</h1>
+      <p class="text-muted small mb-0">
+        Upload clear photos of your NRC (front and back) and a recent photo of yourself.
+        You only need to do this once — after this you can apply for a loan.
+      </p>
+    </div>
+    {% if existing and existing.status == 'pending' %}
+      <span class="spf-badge spf-badge-warning"><i class="bi bi-hourglass-split"></i> Currently Under Review</span>
+    {% elif existing and existing.status == 'rejected' %}
+      <span class="spf-badge spf-badge-danger"><i class="bi bi-x-circle"></i> Resubmission Required</span>
+    {% elif existing and existing.status == 'approved' %}
+      <span class="spf-badge spf-badge-success"><i class="bi bi-patch-check"></i> Verified</span>
+    {% else %}
+      <span class="spf-badge spf-badge-info"><i class="bi bi-cloud-upload"></i> Step 2 of 2</span>
+    {% endif %}
+  </div>
+</div>
+
+{% if existing and existing.status == 'rejected' %}
+<div class="alert alert-danger spf-alert d-flex align-items-start gap-3 mb-4">
+  <i class="bi bi-exclamation-octagon-fill fs-4"></i>
+  <div>
+    <div class="fw-bold">Your previous submission was declined</div>
+    <div class="small mt-1"><strong>Reason:</strong> {{ existing.rejection_reason }}</div>
+    <div class="small text-muted mt-1">Please upload new, clearly lit photos below and re-submit.</div>
+  </div>
+</div>
+{% elif existing and existing.status == 'pending' %}
+<div class="alert alert-info spf-alert d-flex align-items-start gap-3 mb-4">
+  <i class="bi bi-info-circle-fill fs-4"></i>
+  <div>
+    <div class="fw-bold">You already have a pending submission</div>
+    <div class="small">Submitted on {{ existing.submitted_at|date:"d M Y, H:i" }}. Uploading again will replace your pending photos.</div>
+  </div>
+</div>
+{% endif %}
+
+<div class="row g-4">
+  <!-- Upload Form -->
+  <div class="col-lg-8">
+    <div class="spf-card">
+      <div class="spf-card-header">
+        <h2 class="h6 fw-bold mb-0">
+          <i class="bi bi-camera text-primary me-2"></i>Upload Your Documents
+        </h2>
+        <span class="text-muted small">Max 5 MB each &middot; JPG, PNG, WEBP</span>
+      </div>
+      <div class="spf-card-body">
+        <form method="post" enctype="multipart/form-data" novalidate>
+          {% csrf_token %}
+
+          <div class="row g-4 mb-4">
+            <!-- Front -->
+            <div class="col-md-6">
+              <div class="spf-dropzone h-100">
+                <div class="d-flex align-items-center gap-2 mb-2">
+                  <span class="spf-stat-icon" style="width: 36px; height: 36px; background: var(--spf-info-bg); color: var(--spf-accent); font-size: 1rem;">
+                    <i class="bi bi-person-vcard"></i>
+                  </span>
+                  <div>
+                    <label class="form-label mb-0 d-block" for="{{ form.front_image.id_for_label }}">Front of NRC</label>
+                    <span class="text-muted" style="font-size: 0.74rem;">Side showing your photo &amp; NRC number</span>
+                  </div>
+                </div>
+
+                {{ form.front_image }}
+
+                {% if form.front_image.errors %}
+                  <div class="text-danger small mt-2">
+                    <i class="bi bi-exclamation-circle me-1"></i>{{ form.front_image.errors.0 }}
+                  </div>
+                {% endif %}
+
+                <div class="spf-file-meta text-success small fw-semibold mt-2"></div>
+                <div class="spf-preview-box">
+                  <img class="spf-preview-img" src="" alt="Front NRC preview" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Back -->
+            <div class="col-md-6">
+              <div class="spf-dropzone h-100">
+                <div class="d-flex align-items-center gap-2 mb-2">
+                  <span class="spf-stat-icon" style="width: 36px; height: 36px; background: var(--spf-info-bg); color: var(--spf-accent); font-size: 1rem;">
+                    <i class="bi bi-card-text"></i>
+                  </span>
+                  <div>
+                    <label class="form-label mb-0 d-block" for="{{ form.back_image.id_for_label }}">Back of NRC</label>
+                    <span class="text-muted" style="font-size: 0.74rem;">Side showing signature &amp; issue details</span>
+                  </div>
+                </div>
+
+                {{ form.back_image }}
+
+                {% if form.back_image.errors %}
+                  <div class="text-danger small mt-2">
+                    <i class="bi bi-exclamation-circle me-1"></i>{{ form.back_image.errors.0 }}
+                  </div>
+                {% endif %}
+
+                <div class="spf-file-meta text-success small fw-semibold mt-2"></div>
+                <div class="spf-preview-box">
+                  <img class="spf-preview-img" src="" alt="Back NRC preview" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="row g-4 mb-4">
+            <!-- Selfie -->
+            <div class="col-md-6">
+              <div class="spf-dropzone h-100">
+                <div class="d-flex align-items-center gap-2 mb-2">
+                  <span class="spf-stat-icon" style="width: 36px; height: 36px; background: var(--spf-success-bg); color: var(--spf-success); font-size: 1rem;">
+                    <i class="bi bi-person-bounding-box"></i>
+                  </span>
+                  <div>
+                    <label class="form-label mb-0 d-block" for="{{ form.selfie_image.id_for_label }}">Photo of Yourself</label>
+                    <span class="text-muted" style="font-size: 0.74rem;">A recent, clear photo of your face</span>
+                  </div>
+                </div>
+
+                {{ form.selfie_image }}
+
+                {% if form.selfie_image.errors %}
+                  <div class="text-danger small mt-2">
+                    <i class="bi bi-exclamation-circle me-1"></i>{{ form.selfie_image.errors.0 }}
+                  </div>
+                {% endif %}
+
+                <div class="spf-file-meta text-success small fw-semibold mt-2"></div>
+                <div class="spf-preview-box">
+                  <img class="spf-preview-img" src="" alt="Your photo preview" />
+                </div>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="h-100 p-3 rounded-4 border bg-light small text-muted">
+                <div class="fw-semibold text-dark mb-2">
+                  <i class="bi bi-person-check me-1 text-success"></i>Taking a good photo of yourself
+                </div>
+                <ul class="list-unstyled mb-0 d-grid gap-2">
+                  <li class="d-flex align-items-start gap-2">
+                    <i class="bi bi-brightness-high-fill text-warning mt-1"></i>
+                    <span>Face the light — avoid shadows or backlight.</span>
+                  </li>
+                  <li class="d-flex align-items-start gap-2">
+                    <i class="bi bi-emoji-smile mt-1 text-primary"></i>
+                    <span>Look straight at the camera, neutral expression.</span>
+                  </li>
+                  <li class="d-flex align-items-start gap-2">
+                    <i class="bi bi-eyeglasses mt-1 text-dark"></i>
+                    <span>No hat, sunglasses or face covering.</span>
+                  </li>
+                  <li class="d-flex align-items-start gap-2">
+                    <i class="bi bi-person-arms-up mt-1 text-success"></i>
+                    <span>Head and shoulders only, nothing else in frame.</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 pt-2 border-top">
+            <a href="{% url 'dashboard:home' %}" class="btn btn-outline-secondary">
+              <i class="bi bi-arrow-left me-1"></i>Back to Dashboard
+            </a>
+            <button type="submit" class="btn btn-primary btn-lg px-4">
+              <i class="bi bi-cloud-upload me-2"></i>Save My Identity Profile
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quality Guide -->
+  <div class="col-lg-4">
+    <div class="spf-card mb-3">
+      <div class="spf-card-header">
+        <h2 class="h6 fw-bold mb-0">
+          <i class="bi bi-check2-square text-success me-2"></i>NRC Photo Checklist
+        </h2>
+      </div>
+      <div class="spf-card-body">
+        <ul class="list-unstyled mb-0 d-grid gap-3 small">
+          <li class="d-flex align-items-start gap-2">
+            <i class="bi bi-brightness-high-fill text-warning mt-1"></i>
+            <div>
+              <strong class="d-block">Even lighting, no glare</strong>
+              <span class="text-muted">Avoid camera flash reflections across text or photo.</span>
+            </div>
+          </li>
+          <li class="d-flex align-items-start gap-2">
+            <i class="bi bi-aspect-ratio text-primary mt-1"></i>
+            <div>
+              <strong class="d-block">All four corners visible</strong>
+              <span class="text-muted">Place your card on a flat, contrasting surface.</span>
+            </div>
+          </li>
+          <li class="d-flex align-items-start gap-2">
+            <i class="bi bi-eye-fill text-success mt-1"></i>
+            <div>
+              <strong class="d-block">Sharp, readable text</strong>
+              <span class="text-muted">Your NRC number <span class="spf-mono">({{ user.nrc_number|default:"123456/78/1" }})</span> must be clearly legible.</span>
+            </div>
+          </li>
+          <li class="d-flex align-items-start gap-2">
+            <i class="bi bi-shield-lock-fill text-dark mt-1"></i>
+            <div>
+              <strong class="d-block">Original physical card</strong>
+              <span class="text-muted">Do not upload screenshots or black-and-white photocopies.</span>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="p-3 rounded-4 border bg-white small text-muted">
+      <div class="d-flex align-items-center gap-2 fw-semibold text-dark mb-1">
+        <i class="bi bi-lock-fill text-success"></i> Private &amp; Audited Storage
+      </div>
+      Your NRC images and photo are accessible only to authorised Secure Path Finance verification officers.
+    </div>
+  </div>
+</div>
+
+{% endblock %}

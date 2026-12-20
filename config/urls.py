@@ -1,0 +1,14 @@
+from django.contrib import admin
+from django.urls import path, include
+from django.views.generic import RedirectView
+
+urlpatterns = [
+    path("admin/", admin.site.urls),
+    path("accounts/", include("apps.accounts.urls", namespace="accounts")),
+    path("dashboard/", include("apps.dashboard.urls", namespace="dashboard")),
+    path("loans/", include("apps.loans.urls", namespace="loans")),
+    path("collateral/", include("apps.collateral.urls", namespace="collateral")),
+    path("repayments/", include("apps.repayments.urls", namespace="repayments")),
+    path("media/", include("apps.accounts.media_urls")),
+    path("", RedirectView.as_view(pattern_name="dashboard:home", permanent=False)),
+]

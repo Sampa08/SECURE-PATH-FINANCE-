@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Complete Your Profile — Secure Path Finance{% endblock %}
+
+{% block content %}
+<div class="spf-auth-card" style="max-width: 520px;">
+  <div class="mb-4">
+    <span class="spf-badge spf-badge-info mb-2">
+      <i class="bi bi-person-badge"></i> Profile Details
+    </span>
+    <h1 class="h4 fw-bold mb-1">Complete Your Profile</h1>
+    <p class="text-muted small mb-0">
+      Ensure these details match your National Registration Card (NRC) for smooth verification.
+    </p>
+  </div>
+
+  <form method="post" novalidate>
+    {% csrf_token %}
+
+    <div class="mb-3">
+      <label class="form-label" for="{{ form.full_name.id_for_label }}">Full Name</label>
+      {{ form.full_name }}
+      {% if form.full_name.errors %}
+        <div class="text-danger small mt-1">{{ form.full_name.errors.0 }}</div>
+      {% endif %}
+    </div>
+
+    {% if show_phone %}
+    <div class="mb-3">
+      <label class="form-label" for="{{ form.phone.id_for_label }}">Phone Number</label>
+      {{ form.phone }}
+      {% if form.phone.errors %}
+        <div class="text-danger small mt-1">{{ form.phone.errors.0 }}</div>
+      {% endif %}
+      <div class="form-text">MTN, Airtel or Zamtel — e.g. 0971234567</div>
+    </div>
+    {% endif %}
+
+    <div class="mb-4">
+      <label class="form-label" for="{{ form.nrc_number.id_for_label }}">NRC Number</label>
+      {{ form.nrc_number }}
+      {% if form.nrc_number.errors %}
+        <div class="text-danger small mt-1">{{ form.nrc_number.errors.0 }}</div>
+      {% endif %}
+      <div class="form-text spf-mono">Format: 123456/78/1</div>
+    </div>
+
+    <div class="d-grid">
+      <button type="submit" class="btn btn-primary btn-lg">
+        Save &amp; Continue <i class="bi bi-arrow-right ms-1"></i>
+      </button>
+    </div>
+  </form>
+</div>
+{% endblock %}

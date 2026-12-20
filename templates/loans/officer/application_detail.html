@@ -1,0 +1,344 @@
+{% extends "base.html" %}
+{% block title %}Loan #{{ app.pk }} — Officer Review{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+  <a href="{% url 'loans:officer_application_list' %}" class="text-muted small">
+    <i class="bi bi-arrow-left me-1"></i>All Applications
+  </a>
+</div>
+
+<!-- Header -->
+<div class="d-flex justify-content-between align-items-start mb-4">
+  <div>
+    <h5 class="fw-bold mb-0">Loan Application #{{ app.pk }}</h5>
+    <span class="text-muted small">
+      {{ app.borrower.full_name }} &middot; {{ app.borrower.email }} &middot;
+      Applied {{ app.applied_at|date:"d M Y" }}
+    </span>
+  </div>
+  <span class="badge bg-{{ app.status_colour }} fs-6">{{ app.get_status_display }}</span>
+</div>
+
+<div class="row g-4">
+
+  <!-- Left: main content -->
+  <div class="col-lg-8">
+
+    <!-- Loan details -->
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-header bg-white py-3">
+        <h6 class="fw-bold mb-0"><i class="bi bi-cash-coin me-2"></i>Loan Details</h6>
+      </div>
+      <div class="card-body">
+        <dl class="row mb-0">
+          <dt class="col-sm-4 text-muted">Requested Amount</dt>
+          <dd class="col-sm-8 fw-semibold">ZMW {{ app.requested_amount|floatformat:2 }}</dd>
+          <dt class="col-sm-4 text-muted">Period</dt>
+          <dd class="col-sm-8">{{ app.requested_period_months }} months</dd>
+          <dt class="col-sm-4 text-muted">Purpose</dt>
+          <dd class="col-sm-8">{{ app.purpose|default:"Not stated" }}</dd>
+        </dl>
+      </div>
+    </div>
+
+    <!-- Collateral -->
+    {% if collateral %}
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-header bg-white py-3">
+        <h6 class="fw-bold mb-0"><i class="bi bi-box-seam me-2"></i>Collateral</h6>
+      </div>
+      <div class="card-body">
+        <dl class="row">
+          <dt class="col-sm-4 text-muted">Type</dt>
+          <dd class="col-sm-8">{{ collateral.get_category_display }}</dd>
+          <dt class="col-sm-4 text-muted">Description</dt>
+          <dd class="col-sm-8">{{ collateral.description }}</dd>
+          <dt class="col-sm-4 text-muted">Borrower Estimate</dt>
+          <dd class="col-sm-8">ZMW {{ collateral.estimated_value_zmw|floatformat:2 }}</dd>
+        </dl>
+
+        {% if collateral.photos %}
+        <div class="row g-2 mb-3">
+          {% for photo in collateral.photos %}
+          <div class="col-6 col-md-3">
+            <a href="/media/{{ photo }}" target="_blank">
+              <img src="/media/{{ photo }}" class="img-fluid rounded border" alt="Photo" />
+            </a>
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+
+        {% if collateral.video %}
+        <div class="mb-3">
+          <div class="fw-semibold small mb-1"><i class="bi bi-camera-video me-1"></i>Video</div>
+          <video controls class="rounded border w-100" style="max-height:300px;">
+            <source src="/media/{{ collateral.video }}" />
+            Your browser does not support video playback.
+          </video>
+        </div>
+        {% endif %}
+
+        {% if collateral.proof_of_ownership_doc %}
+        <a href="/media/{{ collateral.proof_of_ownership_doc }}" target="_blank"
+           class="btn btn-sm btn-outline-secondary">
+          <i class="bi bi-file-earmark me-1"></i>View Proof of Ownership
+        </a>
+        {% endif %}
+
+        <!-- Delivery info -->
+        <div class="mt-3 p-3 rounded-3 {% if collateral.delivery_method == 'yango_spf' %}bg-warning bg-opacity-10 border border-warning{% else %}bg-light{% endif %}">
+          <div class="fw-semibold small mb-1">
+            <i class="bi bi-truck me-1"></i>Delivery Method
+          </div>
+          <div class="small">{{ collateral.get_delivery_method_display|default:"Not specified" }}</div>
+
+          {% if collateral.delivery_method == 'yango_spf' %}
+          <div class="mt-2">
+            {% if collateral.yango_delivery_cost_zmw %}
+              <span class="badge bg-warning text-dark">
+                Yango fare: ZMW {{ collateral.yango_delivery_cost_zmw }} — added to loan
+              </span>
+            {% else %}
+              <form method="post" action="{% url 'loans:set_yango_cost' app.pk %}" class="d-flex gap-2 align-items-center mt-2">
+                {% csrf_token %}
+                <input type="number" name="yango_cost" step="0.01" min="0"
+                       class="form-control form-control-sm" style="max-width:120px;"
+                       placeholder="ZMW fare" required />
+                <button type="submit" class="btn btn-warning btn-sm">
+                  <i class="bi bi-plus-circle me-1"></i>Add to Loan
+                </button>
+              </form>
+              <div class="form-text">Enter the actual Yango fare to add it to the loan total.</div>
+            {% endif %}
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Inspection form -->
+    {% if app.status == 'applied' or app.status == 'inspected' %}
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-header bg-white py-3">
+        <h6 class="fw-bold mb-0">
+          <i class="bi bi-clipboard-check me-2"></i>
+          {% if inspection %}Edit Inspection{% else %}Record Inspection{% endif %}
+        </h6>
+      </div>
+      <div class="card-body">
+        {% if inspection %}
+        <div class="alert alert-success mb-3">
+          <i class="bi bi-check-circle me-2"></i>
+          Inspected by {{ inspection.inspector.full_name }} on
+          {{ inspection.inspected_at|date:"d M Y" }}.
+          Appraised value: <strong>ZMW {{ inspection.appraised_value_zmw|floatformat:2 }}</strong>
+          ({{ inspection.get_condition_display }})
+        </div>
+        {% endif %}
+
+        <form method="post" action="{% url 'loans:record_inspection' app.pk %}">
+          {% csrf_token %}
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Appraised Value (ZMW) <span class="text-danger">*</span></label>
+              {{ inspection_form.appraised_value_zmw }}
+              {% if inspection_form.appraised_value_zmw.errors %}
+                <div class="text-danger small">{{ inspection_form.appraised_value_zmw.errors.0 }}</div>
+              {% endif %}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Condition <span class="text-danger">*</span></label>
+              {{ inspection_form.condition }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Custody Arrangement <span class="text-danger">*</span></label>
+              {{ inspection_form.custody_type }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Storage Location <span class="text-danger">*</span></label>
+              {{ inspection_form.storage_location }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Handover Date</label>
+              {{ inspection_form.handover_date }}
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-semibold">Notes</label>
+              {{ inspection_form.notes }}
+            </div>
+          </div>
+          <div class="mt-3">
+            <button type="submit" class="btn btn-info text-white">
+              <i class="bi bi-clipboard-check me-1"></i>Save Inspection
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Offer form -->
+    {% if app.status == 'inspected' and not offer %}
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-header bg-white py-3">
+        <h6 class="fw-bold mb-0"><i class="bi bi-envelope-paper me-2"></i>Make a Loan Offer</h6>
+      </div>
+      <div class="card-body">
+        {% if inspection %}
+        <div class="alert alert-info small mb-3">
+          Appraised value: <strong>ZMW {{ inspection.appraised_value_zmw|floatformat:2 }}</strong>
+          {% if app.product %}
+          &nbsp;&middot;&nbsp;
+          Max offer at {{ app.product.loan_to_value_ratio|floatformat:0 }}% LTV:
+          <strong>ZMW {% widthratio inspection.appraised_value_zmw 1 app.product.loan_to_value_ratio %}</strong>
+          {% endif %}
+        </div>
+        {% endif %}
+
+        <form method="post" action="{% url 'loans:make_offer' app.pk %}">
+          {% csrf_token %}
+          <div class="row g-3">
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Offer Amount (ZMW)</label>
+              {{ offer_form.offered_amount }}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Period</label>
+              {{ offer_form.period_months }}
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Interest Rate (%)</label>
+              {{ offer_form.interest_rate_percent }}
+              <div class="form-text">Auto-set by period. Override if needed.</div>
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-semibold">Notes for Borrower</label>
+              {{ offer_form.notes }}
+            </div>
+          </div>
+          <div class="mt-3">
+            <button type="submit" class="btn btn-primary">
+              <i class="bi bi-send me-1"></i>Send Offer to Borrower
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Existing offer -->
+    {% if offer %}
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-header bg-white py-3">
+        <h6 class="fw-bold mb-0"><i class="bi bi-envelope-open me-2"></i>Loan Offer Sent</h6>
+      </div>
+      <div class="card-body">
+        <div class="row g-2 text-center">
+          <div class="col-3">
+            <div class="text-muted small">Amount</div>
+            <div class="fw-bold">ZMW {{ offer.offered_amount|floatformat:2 }}</div>
+          </div>
+          <div class="col-3">
+            <div class="text-muted small">Monthly</div>
+            <div class="fw-bold">ZMW {{ offer.monthly_payment|floatformat:2 }}</div>
+          </div>
+          <div class="col-3">
+            <div class="text-muted small">Period</div>
+            <div class="fw-bold">{{ offer.period_months }} week(s)</div>
+          </div>
+          <div class="col-3">
+            <div class="text-muted small">Total</div>
+            <div class="fw-bold">ZMW {{ offer.total_repayable|floatformat:2 }}</div>
+          </div>
+        </div>
+        <div class="mt-3">
+          <span class="text-muted small">Borrower response: </span>
+          <span class="badge
+            {% if offer.borrower_response == 'accepted' %}bg-success
+            {% elif offer.borrower_response == 'declined' %}bg-danger
+            {% else %}bg-warning text-dark{% endif %}">
+            {{ offer.get_borrower_response_display }}
+          </span>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Disburse -->
+    {% if app.status == 'signed' %}
+    <div class="card border-0 shadow-sm mb-4 border-start border-5 border-success">
+      <div class="card-body d-flex justify-content-between align-items-center">
+        <div>
+          <div class="fw-semibold">Agreement signed — ready to disburse</div>
+          <div class="text-muted small">Record disbursement once money is sent to borrower.</div>
+        </div>
+        <form method="post" action="{% url 'loans:disburse_loan' app.pk %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-success"
+            onclick="return confirm('Confirm disbursement for Loan #{{ app.pk }}?')">
+            <i class="bi bi-cash me-1"></i>Record Disbursement
+          </button>
+        </form>
+      </div>
+    </div>
+    {% endif %}
+
+  </div>
+
+  <!-- Right: actions -->
+  <div class="col-lg-4">
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-header bg-white py-3">
+        <h6 class="fw-bold mb-0"><i class="bi bi-person me-2"></i>Borrower</h6>
+      </div>
+      <div class="card-body">
+        <div class="d-flex align-items-center gap-3 mb-2">
+          {% with identity=app.borrower.nrc_document %}
+          {% if identity and identity.selfie_image %}
+            <img src="/media/{{ identity.selfie_image }}" class="spf-avatar border"
+                 style="object-fit: cover;" alt="{{ app.borrower.full_name }}" />
+          {% else %}
+            <span class="spf-avatar">{{ app.borrower.full_name|default:app.borrower.email|slice:":2" }}</span>
+          {% endif %}
+          {% endwith %}
+          <div>
+            <div class="fw-semibold">{{ app.borrower.full_name }}</div>
+            <div class="text-muted small">{{ app.borrower.email }}</div>
+          </div>
+        </div>
+        <div class="text-muted small">{{ app.borrower.phone|default:"No phone" }}</div>
+        <div class="text-muted small mt-1">NRC: {{ app.borrower.nrc_number|default:"—" }}</div>
+        <a href="{% url 'loans:borrower_profile' app.borrower.pk %}"
+           class="btn btn-sm btn-outline-primary w-100 mt-3">
+          <i class="bi bi-person-badge me-1"></i>View Full Profile
+        </a>
+      </div>
+    </div>
+
+    <!-- Reject -->
+    {% if app.status not in 'closed defaulted rejected' %}
+    <div class="card border-0 shadow-sm border-start border-4 border-danger">
+      <div class="card-body">
+        <h6 class="fw-semibold text-danger mb-2">
+          <i class="bi bi-x-circle me-1"></i>Reject Application
+        </h6>
+        <form method="post" action="{% url 'loans:reject_loan' app.pk %}">
+          {% csrf_token %}
+          <div class="mb-2">
+            {{ rejection_form.reason }}
+          </div>
+          <button type="submit" class="btn btn-danger btn-sm w-100"
+            onclick="return confirm('Reject this application?')">
+            Reject
+          </button>
+        </form>
+      </div>
+    </div>
+    {% endif %}
+
+  </div>
+</div>
+{% endblock %}

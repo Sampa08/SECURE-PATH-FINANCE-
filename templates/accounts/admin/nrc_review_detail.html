@@ -1,0 +1,211 @@
+{% extends "base.html" %}
+{% block title %}Review NRC — {{ nrc.user.full_name }} — Secure Path Finance{% endblock %}
+
+{% block content %}
+
+<!-- Breadcrumb -->
+<nav aria-label="breadcrumb" class="mb-3">
+  <ol class="breadcrumb small mb-0">
+    <li class="breadcrumb-item"><a href="{% url 'dashboard:home' %}" class="text-decoration-none">Operations</a></li>
+    <li class="breadcrumb-item"><a href="{% url 'accounts:nrc_review_list' %}" class="text-decoration-none">NRC Verification Queue</a></li>
+    <li class="breadcrumb-item active" aria-current="page">{{ nrc.user.full_name }}</li>
+  </ol>
+</nav>
+
+<!-- Applicant Summary Header -->
+<div class="spf-card mb-4">
+  <div class="spf-card-body">
+    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
+      <div class="d-flex align-items-center gap-3">
+        <span class="spf-avatar spf-avatar-lg">
+          {{ nrc.user.full_name|default:nrc.user.email|slice:":2" }}
+        </span>
+        <div>
+          <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+            <h1 class="h4 fw-bold mb-0">{{ nrc.user.full_name }}</h1>
+            {% if nrc.status == 'approved' %}
+              <span class="spf-badge spf-badge-success">Approved</span>
+            {% elif nrc.status == 'rejected' %}
+              <span class="spf-badge spf-badge-danger">Rejected</span>
+            {% else %}
+              <span class="spf-badge spf-badge-warning">Pending Review</span>
+            {% endif %}
+          </div>
+          <div class="d-flex flex-wrap gap-3 small text-muted">
+            <span><i class="bi bi-envelope me-1"></i>{{ nrc.user.email|default:"—" }}</span>
+            {% if nrc.user.phone %}
+              <span class="spf-mono"><i class="bi bi-telephone me-1"></i>{{ nrc.user.phone }}</span>
+            {% endif %}
+            <span class="spf-mono"><i class="bi bi-person-vcard me-1"></i>NRC: <strong class="text-dark">{{ nrc.user.nrc_number|default:"—" }}</strong></span>
+            <span><i class="bi bi-clock me-1"></i>Submitted {{ nrc.submitted_at|date:"d M Y, H:i" }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="d-flex flex-wrap gap-2 flex-shrink-0">
+        <a href="{% url 'loans:borrower_profile' nrc.user.pk %}" class="btn btn-primary btn-sm">
+          <i class="bi bi-person-badge me-1"></i>Borrower Profile
+        </a>
+        <a href="{% url 'accounts:nrc_review_list' %}" class="btn btn-outline-primary btn-sm">
+          <i class="bi bi-arrow-left me-1"></i>Back to Queue
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <!-- Document Inspection Panels -->
+  <div class="col-lg-8">
+    <div class="spf-card">
+      <div class="spf-card-header">
+        <h2 class="h6 fw-bold mb-0">
+          <i class="bi bi-images text-primary me-2"></i>Submitted Identity Documents
+        </h2>
+        <span class="text-muted small"><i class="bi bi-zoom-in me-1"></i>Click image to enlarge</span>
+      </div>
+      <div class="spf-card-body">
+        <div class="row g-4">
+          <div class="col-md-4">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="fw-bold small text-uppercase text-muted" style="letter-spacing: 0.05em;">Front of NRC</span>
+              <span class="spf-badge spf-badge-neutral">Side A</span>
+            </div>
+            <div class="spf-doc-frame"
+                 data-lightbox-src="/media/{{ nrc.front_image }}"
+                 data-lightbox-title="Front of NRC — {{ nrc.user.full_name }}">
+              <img src="/media/{{ nrc.front_image }}" alt="NRC Front" />
+              <span class="spf-doc-zoom-hint"><i class="bi bi-arrows-fullscreen me-1"></i>Zoom</span>
+            </div>
+          </div>
+
+          <div class="col-md-4">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="fw-bold small text-uppercase text-muted" style="letter-spacing: 0.05em;">Back of NRC</span>
+              <span class="spf-badge spf-badge-neutral">Side B</span>
+            </div>
+            <div class="spf-doc-frame"
+                 data-lightbox-src="/media/{{ nrc.back_image }}"
+                 data-lightbox-title="Back of NRC — {{ nrc.user.full_name }}">
+              <img src="/media/{{ nrc.back_image }}" alt="NRC Back" />
+              <span class="spf-doc-zoom-hint"><i class="bi bi-arrows-fullscreen me-1"></i>Zoom</span>
+            </div>
+          </div>
+
+          <div class="col-md-4">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="fw-bold small text-uppercase text-muted" style="letter-spacing: 0.05em;">Photo of Borrower</span>
+              <span class="spf-badge spf-badge-neutral">Selfie</span>
+            </div>
+            {% if nrc.selfie_image %}
+            <div class="spf-doc-frame"
+                 data-lightbox-src="/media/{{ nrc.selfie_image }}"
+                 data-lightbox-title="Photo of {{ nrc.user.full_name }}">
+              <img src="/media/{{ nrc.selfie_image }}" alt="Borrower photo" />
+              <span class="spf-doc-zoom-hint"><i class="bi bi-arrows-fullscreen me-1"></i>Zoom</span>
+            </div>
+            {% else %}
+            <div class="p-4 text-center text-muted small border rounded-3 bg-light">
+              <i class="bi bi-person-x fs-4 d-block mb-1"></i>No photo uploaded
+            </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Officer Decision Panel -->
+  <div class="col-lg-4">
+    <div class="spf-card mb-3">
+      <div class="spf-card-header">
+        <h2 class="h6 fw-bold mb-0">
+          <i class="bi bi-clipboard2-check text-success me-2"></i>Verification Decision
+        </h2>
+      </div>
+      <div class="spf-card-body">
+        <div class="p-3 rounded-3 bg-light border mb-3 small">
+          <div class="fw-bold text-dark mb-2">Officer Checklist</div>
+          <ul class="list-unstyled mb-0 d-grid gap-1 text-muted">
+            <li><i class="bi bi-check2 text-success me-1"></i>Name matches <strong>{{ nrc.user.full_name }}</strong></li>
+            <li><i class="bi bi-check2 text-success me-1"></i>NRC matches <span class="spf-mono fw-semibold text-dark">{{ nrc.user.nrc_number|default:"—" }}</span></li>
+            <li><i class="bi bi-check2 text-success me-1"></i>Both sides clear, uncropped &amp; original</li>
+            <li><i class="bi bi-check2 text-success me-1"></i>Photo of borrower is clear and matches the NRC</li>
+          </ul>
+        </div>
+
+        <!-- Approve -->
+        <form method="post" class="d-grid mb-2">
+          {% csrf_token %}
+          <input type="hidden" name="decision" value="approve" />
+          <button type="submit"
+                  class="btn btn-success btn-lg"
+                  onclick="return confirm('Approve NRC verification for {{ nrc.user.full_name|escapejs }}?')">
+            <i class="bi bi-patch-check-fill me-2"></i>Approve Identity
+          </button>
+        </form>
+
+        <!-- Reject Toggle -->
+        <div class="d-grid">
+          <button class="btn btn-outline-danger"
+                  type="button"
+                  data-bs-toggle="collapse"
+                  data-bs-target="#rejectForm"
+                  aria-expanded="false"
+                  aria-controls="rejectForm">
+            <i class="bi bi-x-circle me-2"></i>Reject Submission
+          </button>
+        </div>
+
+        <!-- Reject Form -->
+        <div class="collapse mt-3 pt-3 border-top" id="rejectForm">
+          <div class="small fw-semibold text-muted mb-2">Quick reasons:</div>
+          <div class="d-flex flex-wrap gap-1 mb-3">
+            <button type="button" class="spf-reason-chip" data-reject-reason="The uploaded NRC image is blurry or out of focus.">Blurry image</button>
+            <button type="button" class="spf-reason-chip" data-reject-reason="The NRC number on the card does not match the registered profile.">NRC mismatch</button>
+            <button type="button" class="spf-reason-chip" data-reject-reason="Corners or edges of the NRC are cropped or obscured.">Cropped card</button>
+            <button type="button" class="spf-reason-chip" data-reject-reason="Flash glare covers important details on the card.">Glare / reflection</button>
+          </div>
+
+          <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="decision" value="reject" />
+            <div class="mb-3">
+              <label class="form-label" for="rejectReasonInput">
+                Rejection Reason <span class="text-danger">*</span>
+              </label>
+              <textarea name="reason"
+                        id="rejectReasonInput"
+                        class="form-control"
+                        rows="3"
+                        placeholder="Provide a clear reason so the borrower knows what to fix…"
+                        required></textarea>
+            </div>
+            <div class="d-grid">
+              <button type="submit" class="btn btn-danger">
+                Confirm Rejection
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Lightbox Modal for High-Resolution Inspection -->
+<div class="modal fade" id="nrcLightboxModal" tabindex="-1" aria-labelledby="nrcLightboxTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-xl">
+    <div class="modal-content border-0 shadow-lg overflow-hidden">
+      <div class="modal-header bg-dark text-white border-0 py-2 px-3">
+        <h3 class="modal-title h6 fw-bold mb-0" id="nrcLightboxTitle">Document Preview</h3>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body bg-black text-center p-2 p-md-3">
+        <img id="nrcLightboxImg" src="" alt="Enlarged NRC Document" class="img-fluid rounded" style="max-height: 82vh;" />
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,277 @@
+{% extends "base.html" %}
+{% block title %}Borrower Dashboard — Secure Path Finance{% endblock %}
+
+{% block content %}
+
+<!-- Hero Banner -->
+<div class="spf-hero-banner mb-4">
+  <div class="row align-items-center g-3 position-relative" style="z-index: 1;">
+    <div class="col-lg-8">
+      <div class="d-flex align-items-center gap-3 mb-2">
+        <span class="spf-avatar spf-avatar-lg border border-white border-opacity-25">
+          {{ user.full_name|default:user.email|slice:":2" }}
+        </span>
+        <div>
+          <div class="text-white-50 small fw-semibold text-uppercase" style="letter-spacing: 0.06em;">
+            Borrower Account
+          </div>
+          <h1 class="h4 fw-bold mb-0 text-white">{{ user.full_name }}</h1>
+        </div>
+      </div>
+      <div class="d-flex flex-wrap align-items-center gap-2 mt-3">
+        <span class="badge rounded-pill bg-white bg-opacity-10 text-white fw-normal px-3 py-2">
+          <i class="bi bi-envelope me-1"></i>{{ user.email|default:user.phone }}
+        </span>
+        {% if user.nrc_number %}
+        <span class="badge rounded-pill bg-white bg-opacity-10 text-white fw-normal px-3 py-2 spf-mono">
+          <i class="bi bi-person-vcard me-1"></i>NRC: {{ user.nrc_number }}
+        </span>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="col-lg-4 text-lg-end">
+      <a href="{% url 'loans:apply_step1' %}" class="btn btn-light fw-bold px-4 py-2 shadow-sm">
+        <i class="bi bi-plus-circle me-2 text-primary"></i>Apply for a Loan
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- Readiness Stepper -->
+<div class="spf-card mb-4">
+  <div class="spf-card-header">
+    <div>
+      <h2 class="h6 fw-bold mb-0">Account &amp; Borrowing Readiness</h2>
+      <span class="text-muted small">Apply for a collateral-backed loan and track it through to disbursement</span>
+    </div>
+    <span class="spf-badge spf-badge-success">Ready</span>
+  </div>
+  <div class="spf-card-body">
+    <div class="spf-stepper">
+      <div class="spf-step is-done">
+        <span class="spf-step-num"><i class="bi bi-check-lg"></i></span>
+        <div>
+          <div class="fw-bold small">Account Created</div>
+          <div class="text-muted" style="font-size: 0.74rem;">Profile registered</div>
+        </div>
+      </div>
+
+      {% if user.nrc_document %}
+      <div class="spf-step is-done">
+        <span class="spf-step-num"><i class="bi bi-check-lg"></i></span>
+        <div>
+          <div class="fw-bold small">Identity Profile</div>
+          <div class="text-muted" style="font-size: 0.74rem;">
+            {% if user.nrc_document.status == 'approved' %}
+              Verified
+            {% elif user.nrc_document.status == 'rejected' %}
+              <a href="{% url 'accounts:submit_nrc' %}" class="text-danger fw-semibold">Resubmission required →</a>
+            {% else %}
+              Submitted · under review
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <div class="spf-step is-current">
+        <span class="spf-step-num">3</span>
+        <div>
+          <div class="fw-bold small">Apply for Loan</div>
+          <div class="text-muted" style="font-size: 0.74rem;">
+            <a href="{% url 'loans:apply_step1' %}" class="text-primary fw-semibold">
+              Apply Now →
+            </a>
+          </div>
+        </div>
+      </div>
+      {% else %}
+      <div class="spf-step is-current">
+        <span class="spf-step-num">2</span>
+        <div>
+          <div class="fw-bold small">Identity Profile</div>
+          <div class="text-muted" style="font-size: 0.74rem;">
+            <a href="{% url 'accounts:submit_nrc' %}" class="text-primary fw-semibold">
+              Upload NRC &amp; photo →
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="spf-step">
+        <span class="spf-step-num">3</span>
+        <div>
+          <div class="fw-bold small">Apply for Loan</div>
+          <div class="text-muted" style="font-size: 0.74rem;">Available after identity setup</div>
+        </div>
+      </div>
+      {% endif %}
+
+      <div class="spf-step">
+        <span class="spf-step-num">4</span>
+        <div>
+          <div class="fw-bold small">Underwriting &amp; Disbursement</div>
+          <div class="text-muted" style="font-size: 0.74rem;">Officer review and payout</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Portal Modules -->
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2 class="h6 fw-bold text-uppercase text-muted mb-0" style="letter-spacing: 0.06em;">
+    Borrower Services
+  </h2>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl-4">
+    <a href="{% url 'loans:apply_step1' %}" class="text-decoration-none text-dark d-block h-100">
+    <div class="spf-module-card is-active">
+      <div>
+        <div class="d-flex justify-content-between align-items-start mb-3">
+          <span class="spf-stat-icon" style="background: var(--spf-info-bg); color: var(--spf-accent);">
+            <i class="bi bi-file-earmark-plus"></i>
+          </span>
+          <span class="spf-badge spf-badge-success">Available</span>
+        </div>
+        <h3 class="h6 fw-bold mb-1">Apply for Loan</h3>
+        <p class="text-muted small mb-0">
+          Submit a collateral-backed loan request with photos and ownership proof.
+        </p>
+      </div>
+      <div class="mt-3 pt-2 border-top d-flex justify-content-between align-items-center small fw-semibold text-primary">
+        <span>Start Application</span>
+        <i class="bi bi-arrow-right"></i>
+      </div>
+    </div>
+    </a>
+  </div>
+
+  <div class="col-sm-6 col-xl-4">
+    <a href="{% url 'loans:my_applications' %}" class="text-decoration-none text-dark d-block h-100">
+    <div class="spf-module-card is-active">
+      <div>
+        <div class="d-flex justify-content-between align-items-start mb-3">
+          <span class="spf-stat-icon" style="background: var(--spf-info-bg); color: var(--spf-accent);">
+            <i class="bi bi-folder2-open"></i>
+          </span>
+          <span class="spf-badge spf-badge-info">Active</span>
+        </div>
+        <h3 class="h6 fw-bold mb-1">My Applications</h3>
+        <p class="text-muted small mb-0">
+          Track your loan applications, collateral status and loan offers.
+        </p>
+      </div>
+      <div class="mt-3 pt-2 border-top d-flex justify-content-between align-items-center small fw-semibold text-primary">
+        <span>View Applications</span>
+        <i class="bi bi-arrow-right"></i>
+      </div>
+    </div>
+    </a>
+  </div>
+
+  <div class="col-sm-6 col-xl-4">
+    <a href="{% url 'repayments:my_repayments' %}" class="text-decoration-none text-dark d-block h-100">
+    <div class="spf-module-card is-active">
+      <div>
+        <div class="d-flex justify-content-between align-items-start mb-3">
+          <span class="spf-stat-icon" style="background: var(--spf-success-bg); color: var(--spf-success);">
+            <i class="bi bi-calendar2-check"></i>
+          </span>
+          <span class="spf-badge spf-badge-success">Active</span>
+        </div>
+        <h3 class="h6 fw-bold mb-1">Repayment Schedule</h3>
+        <p class="text-muted small mb-0">
+          View upcoming installments, due dates, and upload payment proof.
+        </p>
+      </div>
+      <div class="mt-3 pt-2 border-top d-flex justify-content-between align-items-center small fw-semibold text-primary">
+        <span>View Schedule</span>
+        <i class="bi bi-arrow-right"></i>
+      </div>
+    </div>
+    </a>
+  </div>
+</div>
+
+<!-- Account Summary & Security -->
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="spf-card h-100">
+      <div class="spf-card-header">
+        <h2 class="h6 fw-bold mb-0">
+          <i class="bi bi-person-lines-fill text-primary me-2"></i>Account Profile
+        </h2>
+        <span class="spf-badge spf-badge-neutral">Borrower</span>
+      </div>
+      <div class="spf-card-body">
+        <div class="row g-3">
+          <div class="col-sm-6">
+            <div class="p-3 rounded-3 bg-light border">
+              <div class="text-muted small mb-1">Full Legal Name</div>
+              <div class="fw-bold">{{ user.full_name }}</div>
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="p-3 rounded-3 bg-light border">
+              <div class="text-muted small mb-1">Email Address</div>
+              <div class="fw-bold text-break">{{ user.email|default:"Not provided" }}</div>
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="p-3 rounded-3 bg-light border">
+              <div class="text-muted small mb-1">NRC Number</div>
+              <div class="fw-bold spf-mono">{{ user.nrc_number|default:"Not provided" }}</div>
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="p-3 rounded-3 bg-light border">
+              <div class="text-muted small mb-1">Member Since</div>
+              <div class="fw-bold">{{ user.date_joined|date:"d F Y" }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="spf-card h-100">
+      <div class="spf-card-header">
+        <h2 class="h6 fw-bold mb-0">
+          <i class="bi bi-shield-check text-success me-2"></i>Compliance &amp; Privacy
+        </h2>
+      </div>
+      <div class="spf-card-body d-flex flex-column justify-content-between gap-3">
+        <div class="small text-muted">
+          <p class="mb-2">
+            Your personal records and uploaded identity documents are stored in private, access-controlled storage and audited on every access.
+          </p>
+          <ul class="list-unstyled mb-0 d-grid gap-2">
+            <li class="d-flex align-items-center gap-2">
+              <i class="bi bi-check-circle-fill text-success"></i>
+              <span>Role-restricted staff review</span>
+            </li>
+            <li class="d-flex align-items-center gap-2">
+              <i class="bi bi-check-circle-fill text-success"></i>
+              <span>Audit-logged account events</span>
+            </li>
+            <li class="d-flex align-items-center gap-2">
+              <i class="bi bi-check-circle-fill text-success"></i>
+              <span>Transparent ZMW lending terms</span>
+            </li>
+          </ul>
+        </div>
+        <div class="p-3 rounded-3 border bg-light small">
+          <div class="fw-semibold text-dark mb-1">Need assistance?</div>
+          <div class="text-muted">Contact Secure Path Finance Lusaka support during business hours.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

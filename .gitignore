@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.pyc
+
+# Virtual environment
+.venv/
+venv/
+env/
+
+# Django secrets & local config
+.env
+*.env.local
+
+# Database
+db.sqlite3
+
+# Media uploads (user files — not for version control)
+media/
+
+# Static files collected by collectstatic
+staticfiles/
+
+# Screenshots / temp
+.screenshots/
+
+# Temp fix scripts
+fix_views.py
+
+# OS files
+Thumbs.db
+.DS_Store
+
+# IDE
+.vscode/
+.idea/
+*.swp

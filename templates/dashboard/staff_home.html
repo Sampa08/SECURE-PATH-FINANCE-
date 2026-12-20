@@ -1,0 +1,205 @@
+{% extends "base.html" %}
+{% block title %}Loan Officer Portal — Secure Path Finance{% endblock %}
+
+{% block content %}
+
+<!-- Executive Operations Header -->
+<div class="spf-hero-banner mb-4">
+  <div class="row align-items-center g-3 position-relative" style="z-index: 1;">
+    <div class="col-lg-8">
+      <div class="text-white-50 small fw-semibold text-uppercase mb-1" style="letter-spacing: 0.06em;">
+        Operations &amp; Underwriting
+      </div>
+      <h1 class="h3 fw-bold text-white mb-1">Loan Officer Portal</h1>
+      <p class="text-white-50 small mb-0">
+        Signed in as <strong class="text-white">{{ user.full_name }}</strong>
+        &middot; {{ user.get_role_display }} &middot; {% now "l, d F Y" %}
+      </p>
+    </div>
+    <div class="col-lg-4 text-lg-end">
+      <a href="{% url 'loans:officer_application_list' %}" class="btn btn-light fw-bold px-4 py-2 shadow-sm">
+        <i class="bi bi-file-earmark-text me-2 text-primary"></i>
+        Loan Applications
+        {% if pending_applications %}
+          <span class="badge bg-warning text-dark ms-1">{{ pending_applications }}</span>
+        {% endif %}
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- KPI Summary Cards -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-xl-3">
+    <div class="spf-stat-card">
+      <div class="d-flex justify-content-between align-items-start mb-3">
+        <span class="spf-stat-icon" style="background: var(--spf-warning-bg); color: var(--spf-warning);">
+          <i class="bi bi-file-earmark-text"></i>
+        </span>
+        {% if pending_applications %}
+          <span class="spf-badge spf-badge-warning">Needs Action</span>
+        {% else %}
+          <span class="spf-badge spf-badge-success">Clear</span>
+        {% endif %}
+      </div>
+      <div class="spf-stat-value">{{ pending_applications }}</div>
+      <div class="spf-stat-label mt-1">Applications Awaiting Review</div>
+    </div>
+  </div>
+
+  <div class="col-6 col-xl-3">
+    <div class="spf-stat-card">
+      <div class="d-flex justify-content-between align-items-start mb-3">
+        <span class="spf-stat-icon" style="background: var(--spf-success-bg); color: var(--spf-success);">
+          <i class="bi bi-cash-stack"></i>
+        </span>
+        <span class="spf-badge spf-badge-success">Portfolio</span>
+      </div>
+      <div class="spf-stat-value">{{ active_loans }}</div>
+      <div class="spf-stat-label mt-1">Active Loans</div>
+    </div>
+  </div>
+
+  <div class="col-6 col-xl-3">
+    <div class="spf-stat-card">
+      <div class="d-flex justify-content-between align-items-start mb-3">
+        <span class="spf-stat-icon" style="background: var(--spf-info-bg); color: var(--spf-accent);">
+          <i class="bi bi-people"></i>
+        </span>
+        <span class="spf-badge spf-badge-neutral">Accounts</span>
+      </div>
+      <div class="spf-stat-value">{{ total_borrowers }}</div>
+      <div class="spf-stat-label mt-1">Total Borrowers</div>
+    </div>
+  </div>
+
+  <div class="col-6 col-xl-3">
+    <div class="spf-stat-card">
+      <div class="d-flex justify-content-between align-items-start mb-3">
+        <span class="spf-stat-icon" style="background: var(--spf-gold-100); color: var(--spf-gold-500);">
+          <i class="bi bi-exclamation-triangle"></i>
+        </span>
+        {% if overdue_count %}
+          <span class="spf-badge spf-badge-danger">Arrears</span>
+        {% else %}
+          <span class="spf-badge spf-badge-success">Clear</span>
+        {% endif %}
+      </div>
+      <div class="spf-stat-value">{{ overdue_count }}</div>
+      <div class="spf-stat-label mt-1">Overdue Installments</div>
+    </div>
+  </div>
+</div>
+
+<!-- Main Workspace Grid -->
+<div class="row g-4">
+
+  <!-- Loan Application Queue -->
+  <div class="col-lg-8">
+    <div class="spf-card h-100">
+      <div class="spf-card-header">
+        <div>
+          <h2 class="h6 fw-bold mb-0">
+            <i class="bi bi-clock-history text-warning me-2"></i>Applications Awaiting Review
+          </h2>
+          <span class="text-muted small">Most recent borrower loan applications pending a decision</span>
+        </div>
+        <a href="{% url 'loans:officer_application_list' %}" class="btn btn-sm btn-outline-primary flex-shrink-0">
+          View All <i class="bi bi-arrow-right ms-1"></i>
+        </a>
+      </div>
+
+      {% if recent_applications %}
+      <div class="table-responsive">
+        <table class="table spf-table align-middle">
+          <thead>
+            <tr>
+              <th>Borrower</th>
+              <th>Requested</th>
+              <th>Submitted</th>
+              <th class="text-end">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for app in recent_applications %}
+            <tr>
+              <td>
+                <div class="d-flex align-items-center gap-2">
+                  <span class="spf-avatar" style="width: 34px; height: 34px; font-size: 0.76rem;">
+                    {{ app.borrower.full_name|default:app.borrower.email|slice:":2" }}
+                  </span>
+                  <div>
+                    <div class="fw-semibold text-dark">{{ app.borrower.full_name }}</div>
+                    <div class="text-muted small">{{ app.borrower.email|default:app.borrower.phone|default:"—" }}</div>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <span class="spf-mono fw-semibold">ZMW {{ app.requested_amount|floatformat:2 }}</span>
+              </td>
+              <td class="text-muted small spf-tabular">
+                {{ app.applied_at|date:"d M Y, H:i" }}
+              </td>
+              <td class="text-end">
+                <a href="{% url 'loans:officer_application_detail' app.pk %}"
+                   class="btn btn-sm btn-primary px-3">
+                  Review
+                </a>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="spf-card-body text-center py-5">
+        <div class="spf-stat-icon mx-auto mb-3" style="background: var(--spf-success-bg); color: var(--spf-success); width: 52px; height: 52px;">
+          <i class="bi bi-check2-all fs-4"></i>
+        </div>
+        <h3 class="h6 fw-bold mb-1">Nothing awaiting review</h3>
+        <p class="text-muted small mb-0">There are no pending loan applications right now.</p>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Quick Actions -->
+  <div class="col-lg-4 d-flex flex-column gap-4">
+
+    <div class="spf-card">
+      <div class="spf-card-header">
+        <h2 class="h6 fw-bold mb-0">
+          <i class="bi bi-lightning-charge-fill text-primary me-2"></i>Quick Actions
+        </h2>
+      </div>
+      <div class="spf-card-body d-grid gap-2">
+        <a href="{% url 'loans:officer_application_list' %}"
+           class="btn btn-outline-primary text-start d-flex justify-content-between align-items-center py-2 px-3">
+          <span>
+            <i class="bi bi-file-earmark-text me-2 text-primary"></i>Loan Applications
+          </span>
+          {% if pending_applications %}
+            <span class="badge bg-warning text-dark">{{ pending_applications }}</span>
+          {% else %}
+            <i class="bi bi-chevron-right small text-muted"></i>
+          {% endif %}
+        </a>
+
+        <button type="button" disabled
+                class="btn btn-light border text-start d-flex justify-content-between align-items-center py-2 px-3 text-muted">
+          <span><i class="bi bi-car-front me-2"></i>Collateral Inspections</span>
+          <span class="spf-badge spf-badge-neutral">Module 3</span>
+        </button>
+
+        <button type="button" disabled
+                class="btn btn-light border text-start d-flex justify-content-between align-items-center py-2 px-3 text-muted">
+          <span><i class="bi bi-exclamation-triangle me-2"></i>Overdue Loans</span>
+          <span class="spf-badge spf-badge-neutral">Module 4</span>
+        </button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+{% endblock %}

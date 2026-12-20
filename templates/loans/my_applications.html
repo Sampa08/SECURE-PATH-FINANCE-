@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}My Loan Applications{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h5 class="fw-bold mb-0">My Loan Applications</h5>
+  <a href="{% url 'loans:apply_step1' %}" class="btn btn-primary">
+    <i class="bi bi-plus-lg me-1"></i>New Application
+  </a>
+</div>
+
+{% if applications %}
+<div class="row g-3">
+  {% for app in applications %}
+  <div class="col-12">
+    <div class="card border-0 shadow-sm">
+      <div class="card-body">
+        <div class="row align-items-center">
+          <div class="col-md-3">
+            <div class="text-muted small">Application #{{ app.pk }}</div>
+            <div class="fw-bold fs-5">ZMW {{ app.requested_amount|floatformat:2 }}</div>
+            <div class="text-muted small">{{ app.requested_period_months }} months</div>
+          </div>
+          <div class="col-md-3">
+            {% with c=app.collateral_items.first %}
+            {% if c %}
+            <div class="text-muted small">Collateral</div>
+            <div class="fw-semibold">{{ c.get_category_display }}</div>
+            <div class="text-muted small text-truncate">{{ c.description|truncatechars:40 }}</div>
+            {% endif %}
+            {% endwith %}
+          </div>
+          <div class="col-md-3">
+            <div class="text-muted small">Applied</div>
+            <div>{{ app.applied_at|date:"d M Y" }}</div>
+          </div>
+          <div class="col-md-3 text-md-end mt-2 mt-md-0">
+            <span class="badge bg-{{ app.status_colour }} fs-6 mb-2">
+              {{ app.get_status_display }}
+            </span>
+            <br>
+            <a href="{% url 'loans:application_detail_borrower' app.pk %}"
+               class="btn btn-sm btn-outline-primary">
+              View Details
+            </a>
+            {% if app.status == 'offer_made' %}
+            <span class="badge bg-warning text-dark ms-1">Action Required</span>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="card border-0 shadow-sm">
+  <div class="card-body text-center py-5">
+    <i class="bi bi-file-earmark-plus text-muted" style="font-size:3rem;"></i>
+    <h6 class="mt-3 fw-semibold">No applications yet</h6>
+    <p class="text-muted small">Apply for your first loan to get started.</p>
+    <a href="{% url 'loans:apply_step1' %}" class="btn btn-primary">
+      Apply Now
+    </a>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

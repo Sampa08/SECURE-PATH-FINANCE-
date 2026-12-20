@@ -1,0 +1,23 @@
+Django==4.2.13
+django-environ==0.11.2
+# mysqlclient==2.2.4  # uncomment when switching to MySQL
+django-allauth==0.63.3
+Pillow==10.3.0
+django-storages==1.14.3
+africastalking==1.2.9
+phonenumbers==8.13.37
+django-ratelimit==4.1.0
+whitenoise==6.6.0
+gunicorn==22.0.0
+python-dotenv==1.0.1
+reportlab==4.2.0
+python-dateutil==2.9.0
+Pillow==10.3.0
+django-storages==1.14.3
+africastalking==1.2.9      # SMS gateway — swap to console in dev
+phonenumbers==8.13.37      # phone number validation
+django-ratelimit==4.1.0    # OTP brute-force protection
+whitenoise==6.6.0          # static files in production
+gunicorn==22.0.0
+python-dotenv==1.0.1
+reportlab==4.2.0           # PDF generation (agreements, schedules)

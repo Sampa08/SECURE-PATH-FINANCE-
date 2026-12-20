@@ -1,0 +1,226 @@
+{% extends "base.html" %}
+{% block title %}Apply — Collateral Details{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-9">
+
+    <!-- Header -->
+    <div class="mb-4">
+      <a href="{% url 'loans:apply_step1' %}" class="text-muted small">
+        <i class="bi bi-arrow-left me-1"></i>Back to Step 1
+      </a>
+      <h4 class="fw-bold mt-2 mb-0">Collateral Details</h4>
+      <p class="text-muted small">Step 2 of 2 — Describe what you are offering as security</p>
+    </div>
+
+    <!-- Progress -->
+    <div class="mb-4">
+      <div class="progress" style="height: 6px;">
+        <div class="progress-bar bg-primary" style="width: 100%;"></div>
+      </div>
+      <div class="d-flex justify-content-between mt-1">
+        <span class="small text-muted">1. Loan Details ✓</span>
+        <span class="small fw-semibold text-primary">2. Collateral</span>
+      </div>
+    </div>
+
+    <!-- Loan summary pill -->
+    <div class="alert alert-primary d-flex align-items-center gap-3 mb-4">
+      <i class="bi bi-cash-coin fs-5"></i>
+      <div>
+        <strong>ZMW {{ step1.requested_amount }}</strong> for
+        <strong>{{ step1.requested_period_months }} month{% if step1.requested_period_months != '1' %}s{% endif %}</strong>
+        {% if step1.purpose %} &middot; {{ step1.purpose|truncatechars:60 }}{% endif %}
+      </div>
+    </div>
+
+    <form method="post" enctype="multipart/form-data" novalidate>
+      {% csrf_token %}
+
+      <div class="row g-4">
+
+        <!-- Left: item details -->
+        <div class="col-lg-7">
+
+          <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white py-3 border-bottom">
+              <h6 class="fw-bold mb-0">
+                <i class="bi bi-box-seam me-2 text-primary"></i>Item Details
+              </h6>
+            </div>
+            <div class="card-body p-4">
+
+              <!-- Category -->
+              <div class="mb-3">
+                <label class="form-label fw-semibold">
+                  Collateral Type <span class="text-danger">*</span>
+                </label>
+                {{ form.category }}
+                {% if form.category.errors %}
+                  <div class="text-danger small">{{ form.category.errors.0 }}</div>
+                {% endif %}
+              </div>
+
+              <!-- Description -->
+              <div class="mb-3">
+                <label class="form-label fw-semibold">
+                  Description <span class="text-danger">*</span>
+                </label>
+                {{ form.description }}
+                {% if form.description.errors %}
+                  <div class="text-danger small">{{ form.description.errors.0 }}</div>
+                {% endif %}
+                <div class="form-text">
+                  Include make, model, colour, serial number and current condition.
+                  <br>E.g. "Samsung 55-inch 4K TV, model UA55AU7000, black, working, bought 2022"
+                </div>
+              </div>
+
+              <!-- Estimated value -->
+              <div class="mb-3">
+                <label class="form-label fw-semibold">
+                  Your Estimated Value (ZMW) <span class="text-danger">*</span>
+                </label>
+                <div class="input-group">
+                  <span class="input-group-text fw-bold">ZMW</span>
+                  {{ form.estimated_value_zmw }}
+                </div>
+                {% if form.estimated_value_zmw.errors %}
+                  <div class="text-danger small">{{ form.estimated_value_zmw.errors.0 }}</div>
+                {% endif %}
+                <div class="form-text">
+                  A loan officer will appraise the actual value during the physical inspection.
+                  You can typically borrow up to 70% of the appraised value.
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- Proof of ownership -->
+          <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white py-3 border-bottom">
+              <h6 class="fw-bold mb-0">
+                <i class="bi bi-file-earmark-check me-2 text-success"></i>Proof of Ownership
+              </h6>
+            </div>
+            <div class="card-body p-4">
+              <div class="mb-2">
+                {{ form.proof_of_ownership_doc }}
+                {% if form.proof_of_ownership_doc.errors %}
+                  <div class="text-danger small">{{ form.proof_of_ownership_doc.errors.0 }}</div>
+                {% endif %}
+              </div>
+              <div class="form-text">
+                Upload a photo or PDF of your proof of ownership.
+                <ul class="mt-1 mb-0 ps-3">
+                  <li><strong>Vehicle</strong> — Logbook / registration documents</li>
+                  <li><strong>Property</strong> — Title deed or offer letter</li>
+                  <li><strong>Electronics</strong> — Purchase receipt</li>
+                  <li><strong>Jewellery</strong> — Valuation certificate or receipt</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Right: photos -->
+        <div class="col-lg-5">
+          <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white py-3 border-bottom">
+              <h6 class="fw-bold mb-0">
+                <i class="bi bi-camera me-2 text-warning"></i>Photos
+                <span class="text-muted fw-normal small">(at least 1 required)</span>
+              </h6>
+            </div>
+            <div class="card-body p-4">
+
+              <p class="text-muted small mb-3">
+                Take clear, well-lit photos showing all sides of the item.
+                Maximum 5 MB per photo.
+              </p>
+
+              {% for field, label in photo_fields %}
+              <div class="mb-3">
+                <label class="form-label small fw-semibold">
+                  {{ label }}
+                  {% if forloop.first %}<span class="text-danger">*</span>{% endif %}
+                </label>
+                {{ field }}
+                {% if field.errors %}
+                  <div class="text-danger small">{{ field.errors.0 }}</div>
+                {% endif %}
+                <!-- Preview -->
+                <div class="mt-1 photo-preview" id="preview_{{ forloop.counter }}" style="display:none;">
+                  <img src="" alt="Preview"
+                       class="img-fluid rounded border mt-1"
+                       style="max-height: 120px; object-fit: cover;" />
+                </div>
+              </div>
+              {% endfor %}
+
+            </div>
+          </div>
+
+          <!-- Tips -->
+          <div class="card border-0 shadow-sm mt-3 bg-warning bg-opacity-10">
+            <div class="card-body p-3">
+              <h6 class="fw-semibold small mb-2">
+                <i class="bi bi-lightbulb me-1 text-warning"></i>Photo Tips
+              </h6>
+              <ul class="small mb-0 ps-3 text-muted">
+                <li>Use natural daylight if possible</li>
+                <li>Show the item from front, back and sides</li>
+                <li>Include any serial number or identifying marks</li>
+                <li>Show any damage or wear honestly</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Submit -->
+      <div class="mt-4 d-flex gap-3">
+        <a href="{% url 'loans:apply_step1' %}" class="btn btn-outline-secondary btn-lg">
+          <i class="bi bi-arrow-left me-1"></i>Back
+        </a>
+        <button type="submit" class="btn btn-primary btn-lg flex-grow-1">
+          <i class="bi bi-send me-2"></i>Submit Application
+        </button>
+      </div>
+
+      <p class="text-center text-muted small mt-3">
+        <i class="bi bi-lock-fill me-1"></i>
+        Your documents are stored securely and only accessed by authorised staff.
+      </p>
+
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Live photo preview
+document.querySelectorAll('input[type="file"][accept*="image"]').forEach(function(input, i) {
+  input.addEventListener('change', function () {
+    var preview = document.getElementById('preview_' + (i + 1));
+    if (!preview) return;
+    var file = this.files[0];
+    if (file && file.type.startsWith('image/')) {
+      var reader = new FileReader();
+      reader.onload = function (e) {
+        preview.style.display = 'block';
+        preview.querySelector('img').src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    } else {
+      preview.style.display = 'none';
+    }
+  });
+});
+</script>
+{% endblock %}

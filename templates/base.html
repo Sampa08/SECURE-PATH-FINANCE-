@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b1f3a" />
+  <meta name="description" content="Secure Path Finance — Collateral-Based Loans in Zambia" />
+  <link rel="manifest" href="/static/pwa/manifest.json" />
+  <link rel="icon" href="/static/icons/icon-192.png" />
+
+  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Bootstrap 5 & Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+
+  <link rel="stylesheet" href="/static/css/app.css?v=20261217" />
+
+  <title>{% block title %}Secure Path Finance{% endblock %}</title>
+</head>
+<body>
+
+{% if user.is_authenticated %}
+  <!-- ========================================================
+       Authenticated Portal Shell (Sidebar + Topbar + Workspace)
+       ======================================================== -->
+  <div class="spf-shell">
+
+    <!-- Sidebar (Desktop fixed rail / Mobile offcanvas) -->
+    <aside class="spf-sidebar offcanvas-lg offcanvas-start d-flex flex-column"
+           tabindex="-1"
+           id="spfSidebar"
+           aria-labelledby="spfSidebarLabel">
+
+      <div class="d-flex align-items-center justify-content-between">
+        <a class="spf-sidebar-brand flex-grow-1" href="{% url 'dashboard:home' %}">
+          <span class="spf-brand-mark">
+            <img src="/static/icons/icon-192.png" alt="Secure Path Finance" />
+          </span>
+          <div>
+            <div class="spf-brand-title" id="spfSidebarLabel">Secure Path</div>
+            <div class="spf-brand-sub">Finance Ltd</div>
+          </div>
+        </a>
+        <button type="button"
+                class="btn-close btn-close-white d-lg-none me-3"
+                data-bs-dismiss="offcanvas"
+                data-bs-target="#spfSidebar"
+                aria-label="Close navigation"></button>
+      </div>
+
+      {% with current_url=request.resolver_match.url_name %}
+      <div class="flex-grow-1 py-2">
+
+        {% if user.is_loan_officer %}
+          <div class="spf-nav-section-label">Operations</div>
+          <ul class="spf-nav-list">
+            <li>
+              <a class="spf-nav-link {% if current_url == 'home' %}active{% endif %}"
+                 href="{% url 'dashboard:home' %}">
+                <span class="spf-nav-link-inner">
+                  <i class="bi bi-grid-1x2-fill"></i>
+                  <span>Overview</span>
+                </span>
+              </a>
+            </li>
+          </ul>
+
+          <div class="spf-nav-section-label">Lending Modules</div>
+          <ul class="spf-nav-list">
+            <li>
+              <a class="spf-nav-link {% if current_url == 'officer_application_list' or current_url == 'officer_application_detail' %}active{% endif %}"
+                 href="{% url 'loans:officer_application_list' %}">
+                <span class="spf-nav-link-inner">
+                  <i class="bi bi-file-earmark-text"></i>
+                  <span>Loan Underwriting</span>
+                </span>
+              </a>
+            </li>
+            <li>
+              <a class="spf-nav-link {% if current_url == 'borrower_list' or current_url == 'borrower_profile' %}active{% endif %}"
+                 href="{% url 'loans:borrower_list' %}">
+                <span class="spf-nav-link-inner">
+                  <i class="bi bi-people"></i>
+                  <span>Borrower Profiles</span>
+                </span>
+              </a>
+            </li>
+            <li>
+              <span class="spf-nav-link is-upcoming" aria-disabled="true">
+                <span class="spf-nav-link-inner">
+                  <i class="bi bi-car-front"></i>
+                  <span>Collateral Registry</span>
+                </span>
+                <span class="spf-nav-pill spf-nav-pill-soon">Soon</span>
+              </span>
+            </li>
+            <li>
+              <span class="spf-nav-link is-upcoming" aria-disabled="true">
+                <span class="spf-nav-link-inner">
+                  <i class="bi bi-receipt"></i>
+                  <span>Collections &amp; Arrears</span>
+                </span>
+                <span class="spf-nav-pill spf-nav-pill-soon">Soon</span>
+              </span>
+            </li>
+          </ul>
+
+          {% if user.is_staff %}
+          <div class="spf-nav-section-label">Administration</div>
+          <ul class="spf-nav-list">
+            <li>
+              <a class="spf-nav-link" href="/admin/">
+                <span class="spf-nav-link-inner">
+                  <i class="bi bi-sliders"></i>
+                  <span>System Admin</span>
+                </span>
+              </a>
+            </li>
+          </ul>
+          {% endif %}
+
+        {% else %}
+          <div class="spf-nav-section-label">Borrower Portal</div>
+          <ul class="spf-nav-list">
+            <li>
+              <a class="spf-nav-link {% if current_url == 'home' %}active{% endif %}"
+                 href="{% url 'dashboard:home' %}">
+                <span class="spf-nav-link-inner">
+                  <i class="bi bi-grid-1x2-fill"></i>
+                  <span>Dashboard</span>
+                </span>
+              </a>
+            </li>
+            <li>
+              <a class="spf-nav-link {% if current_url == 'submit_nrc' %}active{% endif %}"
+                 href="{% url 'accounts:submit_nrc' %}">
+                <span class="spf-nav-link-inner">
+                  <i class="bi bi-person-vcard"></i>
+                  <span>Identity Profile</span>
+                </span>
+              </a>
+            </li>
+          </ul>
+
+          <div class="spf-nav-section-label">Loans &amp; Repayments</div>
+          <ul class="spf-nav-list">
+            <li>
+              <a class="spf-nav-link {% if current_url == 'apply_step1' %}active{% endif %}"
+                 href="{% url 'loans:apply_step1' %}">
+                <span class="spf-nav-link-inner">
+                  <i class="bi bi-plus-circle"></i>
+                  <span>Apply for Loan</span>
+                </span>
+              </a>
+            </li>
+            <li>
+              <a class="spf-nav-link {% if current_url == 'my_applications' or current_url == 'application_detail_borrower' %}active{% endif %}"
+                 href="{% url 'loans:my_applications' %}">
+                <span class="spf-nav-link-inner">
+                  <i class="bi bi-folder2-open"></i>
+                  <span>My Applications</span>
+                </span>
+              </a>
+            </li>
+            <li>
+              <a class="spf-nav-link {% if current_url == 'my_repayments' or current_url == 'schedule_detail' %}active{% endif %}"
+                 href="{% url 'repayments:my_repayments' %}">
+                <span class="spf-nav-link-inner">
+                  <i class="bi bi-calendar2-check"></i>
+                  <span>Repayment Schedule</span>
+                </span>
+              </a>
+            </li>
+          </ul>
+        {% endif %}
+
+      </div>
+      {% endwith %}
+
+      <div class="spf-sidebar-footer">
+        <div class="spf-security-chip d-flex align-items-center gap-2">
+          <i class="bi bi-lock-fill text-warning"></i>
+          <div>
+            <div class="text-white fw-semibold" style="font-size: 0.74rem;">256-bit Protected</div>
+            <div style="font-size: 0.68rem;">Lusaka, Zambia &middot; ZMW</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="spf-main">
+
+      <!-- Sticky Topbar -->
+      <header class="spf-topbar justify-content-between">
+        <div class="d-flex align-items-center gap-3">
+          <button class="btn btn-sm btn-outline-secondary d-lg-none"
+                  type="button"
+                  data-bs-toggle="offcanvas"
+                  data-bs-target="#spfSidebar"
+                  aria-controls="spfSidebar"
+                  aria-label="Open menu">
+            <i class="bi bi-list fs-5"></i>
+          </button>
+
+          {% if user.is_loan_officer %}
+            <span class="spf-portal-tag">
+              <span class="spf-portal-dot staff"></span>
+              Loan Officer Portal
+            </span>
+          {% else %}
+            <span class="spf-portal-tag">
+              <span class="spf-portal-dot"></span>
+              Borrower Portal
+            </span>
+          {% endif %}
+        </div>
+
+        <div class="d-flex align-items-center gap-3">
+          <span class="text-muted small d-none d-md-inline">
+            <i class="bi bi-calendar3 me-1"></i>{% now "D, d M Y" %}
+          </span>
+
+          <!-- User Menu -->
+          <div class="dropdown">
+            <a class="spf-user-btn dropdown-toggle"
+               href="#"
+               id="userDropdown"
+               role="button"
+               data-bs-toggle="dropdown"
+               aria-expanded="false">
+              <span class="spf-avatar">
+                {{ user.full_name|default:user.email|slice:":2" }}
+              </span>
+              <span class="d-none d-sm-block text-start lh-sm pe-1">
+                <span class="d-block fw-semibold" style="font-size: 0.84rem;">
+                  {{ user.full_name|default:user.email }}
+                </span>
+                <span class="d-block text-muted" style="font-size: 0.7rem;">
+                  {{ user.get_role_display }}
+                </span>
+              </span>
+            </a>
+
+            <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-3 mt-2 p-2"
+                style="min-width: 240px;"
+                aria-labelledby="userDropdown">
+              <li class="px-2 py-2">
+                <div class="fw-bold small text-dark">{{ user.full_name|default:"User" }}</div>
+                <div class="text-muted" style="font-size: 0.76rem;">{{ user.email|default:user.phone }}</div>
+                <span class="badge bg-light text-dark border mt-1" style="font-size: 0.68rem;">
+                  {{ user.get_role_display }}
+                </span>
+              </li>
+              <li><hr class="dropdown-divider my-1" /></li>
+              <li>
+                <a class="dropdown-item rounded-2 py-2 small" href="{% url 'dashboard:home' %}">
+                  <i class="bi bi-grid-1x2 me-2 text-muted"></i>Dashboard
+                </a>
+              </li>
+              {% if user.is_loan_officer %}
+              <li>
+                <a class="dropdown-item rounded-2 py-2 small" href="{% url 'loans:officer_application_list' %}">
+                  <i class="bi bi-file-earmark-text me-2 text-muted"></i>Loan Applications
+                </a>
+              </li>
+              {% endif %}
+              {% if user.is_borrower %}
+              <li>
+                <a class="dropdown-item rounded-2 py-2 small" href="{% url 'loans:my_applications' %}">
+                  <i class="bi bi-clock-history me-2 text-muted"></i>My Loans
+                </a>
+              </li>
+              {% endif %}
+              <li><hr class="dropdown-divider my-1" /></li>
+              <li>
+                <a class="dropdown-item rounded-2 py-2 small text-danger fw-semibold" href="{% url 'accounts:logout' %}">
+                  <i class="bi bi-box-arrow-right me-2"></i>Sign Out
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </header>
+
+      <!-- Flash Messages -->
+      {% if messages %}
+      <div class="container-fluid px-3 px-lg-4 pt-3" style="max-width: 1320px;">
+        {% for msg in messages %}
+        <div class="alert alert-{% if msg.tags == 'error' %}danger{% else %}{{ msg.tags|default:'info' }}{% endif %} alert-dismissible fade show spf-alert d-flex align-items-center gap-2 mb-2"
+             role="alert"
+             data-autohide="true">
+          {% if msg.tags == 'success' %}
+            <i class="bi bi-check-circle-fill fs-5"></i>
+          {% elif msg.tags == 'error' %}
+            <i class="bi bi-exclamation-octagon-fill fs-5"></i>
+          {% elif msg.tags == 'warning' %}
+            <i class="bi bi-exclamation-triangle-fill fs-5"></i>
+          {% else %}
+            <i class="bi bi-info-circle-fill fs-5"></i>
+          {% endif %}
+          <div class="flex-grow-1">{{ msg }}</div>
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <!-- Page Content -->
+      <main class="spf-content">
+{% else %}
+  <!-- ========================================================
+       Unauthenticated / Auth Portal Shell
+       ======================================================== -->
+  <div class="spf-auth-shell">
+    <aside class="spf-auth-aside">
+      <div>
+        <a href="/" class="d-inline-flex align-items-center gap-3 text-decoration-none text-white">
+          <span class="spf-brand-mark" style="width: 44px; height: 44px;">
+            <img src="/static/icons/icon-192.png" alt="Secure Path Finance" />
+          </span>
+          <div>
+            <div class="fw-bold fs-5 lh-sm">Secure Path Finance</div>
+            <div class="spf-brand-sub">Lusaka, Zambia</div>
+          </div>
+        </a>
+
+        <div class="mt-4 mt-lg-5 pt-lg-2">
+          <span class="badge rounded-pill px-3 py-2 mb-3"
+                style="background: rgba(197, 155, 39, 0.16); color: #f3d26a; border: 1px solid rgba(197, 155, 39, 0.3);">
+            Trusted Collateral Lending
+          </span>
+          <h2 class="fw-bold display-6 fs-2 lh-sm mb-3">
+            Transparent financing backed by your assets.
+          </h2>
+          <p class="text-white-50 mb-4" style="font-size: 0.95rem; max-width: 400px;">
+            Fast digital onboarding, secure identity document handling, and clear repayment tracking in one unified portal.
+          </p>
+        </div>
+
+        <div class="d-none d-lg-grid gap-3 mt-4">
+          <div class="spf-auth-feature">
+            <span class="spf-auth-feature-icon"><i class="bi bi-shield-lock"></i></span>
+            <div>
+              <div class="fw-semibold small text-white">Protected KYC Verification</div>
+              <div class="text-white-50" style="font-size: 0.8rem;">
+                NRC documents are stored privately and reviewed only by authorised loan officers.
+              </div>
+            </div>
+          </div>
+          <div class="spf-auth-feature">
+            <span class="spf-auth-feature-icon"><i class="bi bi-speedometer2"></i></span>
+            <div>
+              <div class="fw-semibold small text-white">Real-Time Status Tracking</div>
+              <div class="text-white-50" style="font-size: 0.8rem;">
+                Follow every stage from identity verification through loan approval and repayment.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="d-none d-lg-flex justify-content-between align-items-center pt-4 mt-4 border-top border-white border-opacity-10 small text-white-50">
+        <span>&copy; {% now "Y" %} Secure Path Finance Ltd</span>
+        <span>Zambia &middot; Private Portal</span>
+      </div>
+    </aside>
+
+    <main class="spf-auth-main">
+      {% if messages %}
+      <div class="mx-auto w-100 mb-3" style="max-width: 460px;">
+        {% for msg in messages %}
+        <div class="alert alert-{% if msg.tags == 'error' %}danger{% else %}{{ msg.tags|default:'info' }}{% endif %} alert-dismissible fade show spf-alert d-flex align-items-center gap-2 mb-2"
+             role="alert"
+             data-autohide="true">
+          <i class="bi bi-info-circle-fill"></i>
+          <div class="flex-grow-1">{{ msg }}</div>
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+{% endif %}
+
+      {% block content %}{% endblock %}
+
+{% if user.is_authenticated %}
+      </main>
+
+      <!-- Footer -->
+      <footer class="spf-footer d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2">
+        <div>
+          &copy; {% now "Y" %} <strong>Secure Path Finance Ltd</strong> &middot; Lusaka, Zambia
+        </div>
+        <div class="text-muted">
+          Collateral-Backed Lending Platform
+        </div>
+      </footer>
+
+    </div>
+  </div>
+{% else %}
+    </main>
+  </div>
+{% endif %}
+
+  <!-- Bootstrap JS bundle -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/static/js/app.js?v=20261217"></script>
+
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

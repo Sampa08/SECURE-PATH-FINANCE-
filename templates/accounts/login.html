@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Sign In — Secure Path Finance{% endblock %}
+
+{% block content %}
+<div class="spf-auth-card">
+  <div class="mb-4">
+    <span class="spf-badge spf-badge-info mb-2">
+      <i class="bi bi-shield-lock-fill"></i> Portal Access
+    </span>
+    <h1 class="h4 fw-bold mb-1">Welcome back</h1>
+    <p class="text-muted small mb-0">
+      Sign in with your registered email and password to access your portal.
+    </p>
+  </div>
+
+  <form method="post" novalidate>
+    {% csrf_token %}
+
+    {% if form.non_field_errors %}
+    <div class="alert alert-danger py-2 px-3 small rounded-3 mb-3">
+      {{ form.non_field_errors.0 }}
+    </div>
+    {% endif %}
+
+    <div class="mb-3">
+      <label class="form-label" for="{{ form.email.id_for_label }}">Email Address</label>
+      {{ form.email }}
+      {% if form.email.errors %}
+        <div class="text-danger small mt-1">
+          <i class="bi bi-exclamation-circle me-1"></i>{{ form.email.errors.0 }}
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="mb-4">
+      <label class="form-label" for="{{ form.password.id_for_label }}">Password</label>
+      <div class="spf-password-wrap">
+        {{ form.password }}
+        <button type="button"
+                class="spf-password-toggle"
+                data-toggle-password
+                aria-label="Show password">
+          <i class="bi bi-eye"></i>
+        </button>
+      </div>
+      {% if form.password.errors %}
+        <div class="text-danger small mt-1">
+          <i class="bi bi-exclamation-circle me-1"></i>{{ form.password.errors.0 }}
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="d-grid">
+      <button type="submit" class="btn btn-primary btn-lg">
+        Sign In <i class="bi bi-arrow-right ms-1"></i>
+      </button>
+    </div>
+  </form>
+
+  <div class="border-top mt-4 pt-3 text-center">
+    <p class="small text-muted mb-0">
+      New to Secure Path Finance?
+      <a href="{% url 'accounts:register' %}" class="fw-semibold text-decoration-none">
+        Create borrower account
+      </a>
+    </p>
+  </div>
+</div>
+{% endblock %}
