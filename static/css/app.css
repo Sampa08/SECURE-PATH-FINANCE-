@@ -955,3 +955,13 @@ input[inputmode="numeric"] {
   font-size: 0.9rem;
   box-shadow: var(--spf-shadow-xs);
 }
+
+/* Clickable card rows */
+.hover-card {
+  cursor: pointer;
+  transition: box-shadow 0.15s ease, transform 0.15s ease;
+}
+.hover-card:hover {
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.10) !important;
+  transform: translateY(-2px);
+}

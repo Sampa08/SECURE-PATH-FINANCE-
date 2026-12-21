@@ -22,25 +22,73 @@
 
 <div class="row g-4">
 
-  <!-- Left: main content -->
+  <!-- Left: application info -->
   <div class="col-lg-8">
 
     <!-- Loan details -->
     <div class="card border-0 shadow-sm mb-4">
       <div class="card-header bg-white py-3">
-        <h6 class="fw-bold mb-0"><i class="bi bi-cash-coin me-2"></i>Loan Details</h6>
+        <h6 class="fw-bold mb-0"><i class="bi bi-cash-coin me-2"></i>Loan Request</h6>
       </div>
       <div class="card-body">
         <dl class="row mb-0">
           <dt class="col-sm-4 text-muted">Requested Amount</dt>
-          <dd class="col-sm-8 fw-semibold">ZMW {{ app.requested_amount|floatformat:2 }}</dd>
+          <dd class="col-sm-8 fw-semibold fs-5">ZMW {{ app.requested_amount|floatformat:2 }}</dd>
           <dt class="col-sm-4 text-muted">Period</dt>
-          <dd class="col-sm-8">{{ app.requested_period_months }} months</dd>
+          <dd class="col-sm-8">{{ app.requested_period_months }} week(s)</dd>
           <dt class="col-sm-4 text-muted">Purpose</dt>
           <dd class="col-sm-8">{{ app.purpose|default:"Not stated" }}</dd>
+          <dt class="col-sm-4 text-muted">Employment</dt>
+          <dd class="col-sm-8">{{ app.employment_status|default:"—" }}</dd>
+          <dt class="col-sm-4 text-muted">Monthly Income</dt>
+          <dd class="col-sm-8">{% if app.monthly_income %}ZMW {{ app.monthly_income|floatformat:2 }}{% else %}—{% endif %}</dd>
         </dl>
       </div>
     </div>
+
+    <!-- Approved terms (if already approved) -->
+    {% if app.status == 'approved' or app.status == 'disbursed' %}
+    <div class="card border-0 shadow-sm mb-4 border-start border-5 border-success">
+      <div class="card-header bg-white py-3">
+        <h6 class="fw-bold mb-0 text-success"><i class="bi bi-check-circle me-2"></i>Approved Terms</h6>
+      </div>
+      <div class="card-body">
+        <div class="row g-3 text-center">
+          <div class="col-md-3">
+            <div class="text-muted small">Approved Amount</div>
+            <div class="fw-bold fs-5 text-success">ZMW {{ app.approved_amount|floatformat:2 }}</div>
+          </div>
+          <div class="col-md-3">
+            <div class="text-muted small">Period</div>
+            <div class="fw-bold fs-5">{{ app.approved_period_weeks }} week(s)</div>
+          </div>
+          <div class="col-md-3">
+            <div class="text-muted small">Interest Rate</div>
+            <div class="fw-bold fs-5">{{ app.interest_rate_percent }}%</div>
+          </div>
+          <div class="col-md-3">
+            <div class="text-muted small">Total Repayable</div>
+            <div class="fw-bold fs-5">ZMW {{ app.total_repayable|floatformat:2 }}</div>
+          </div>
+        </div>
+
+        {% if app.status == 'approved' %}
+        <div class="mt-4 d-flex justify-content-end">
+          <button type="button" class="btn btn-success px-4"
+                  data-bs-toggle="modal" data-bs-target="#disburseModal">
+            <i class="bi bi-cash me-1"></i>Record Disbursement
+          </button>
+        </div>
+        {% endif %}
+
+        {% if app.status == 'disbursed' %}
+        <div class="alert alert-success mt-3 mb-0">
+          <i class="bi bi-check-circle me-1"></i>Loan has been disbursed.
+        </div>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
 
     <!-- Collateral -->
     {% if collateral %}
@@ -62,8 +110,9 @@
         <div class="row g-2 mb-3">
           {% for photo in collateral.photos %}
           <div class="col-6 col-md-3">
-            <a href="/media/{{ photo }}" target="_blank">
-              <img src="/media/{{ photo }}" class="img-fluid rounded border" alt="Photo" />
+            <a href="{{ photo.url }}" target="_blank">
+              <img src="{{ photo.url }}" class="img-fluid rounded border" alt="Photo"
+                   style="object-fit:cover; height:120px; width:100%;" />
             </a>
           </div>
           {% endfor %}
@@ -74,14 +123,13 @@
         <div class="mb-3">
           <div class="fw-semibold small mb-1"><i class="bi bi-camera-video me-1"></i>Video</div>
           <video controls class="rounded border w-100" style="max-height:300px;">
-            <source src="/media/{{ collateral.video }}" />
-            Your browser does not support video playback.
+            <source src="{{ collateral.video.url }}" />
           </video>
         </div>
         {% endif %}
 
         {% if collateral.proof_of_ownership_doc %}
-        <a href="/media/{{ collateral.proof_of_ownership_doc }}" target="_blank"
+        <a href="{{ collateral.proof_of_ownership_doc.url }}" target="_blank"
            class="btn btn-sm btn-outline-secondary">
           <i class="bi bi-file-earmark me-1"></i>View Proof of Ownership
         </a>
@@ -89,28 +137,21 @@
 
         <!-- Delivery info -->
         <div class="mt-3 p-3 rounded-3 {% if collateral.delivery_method == 'yango_spf' %}bg-warning bg-opacity-10 border border-warning{% else %}bg-light{% endif %}">
-          <div class="fw-semibold small mb-1">
-            <i class="bi bi-truck me-1"></i>Delivery Method
-          </div>
+          <div class="fw-semibold small mb-1"><i class="bi bi-truck me-1"></i>Delivery Method</div>
           <div class="small">{{ collateral.get_delivery_method_display|default:"Not specified" }}</div>
-
           {% if collateral.delivery_method == 'yango_spf' %}
           <div class="mt-2">
             {% if collateral.yango_delivery_cost_zmw %}
-              <span class="badge bg-warning text-dark">
-                Yango fare: ZMW {{ collateral.yango_delivery_cost_zmw }} — added to loan
-              </span>
+              <span class="badge bg-warning text-dark">Yango fare: ZMW {{ collateral.yango_delivery_cost_zmw }} — added to loan</span>
             {% else %}
               <form method="post" action="{% url 'loans:set_yango_cost' app.pk %}" class="d-flex gap-2 align-items-center mt-2">
                 {% csrf_token %}
                 <input type="number" name="yango_cost" step="0.01" min="0"
-                       class="form-control form-control-sm" style="max-width:120px;"
-                       placeholder="ZMW fare" required />
+                       class="form-control form-control-sm" style="max-width:120px;" placeholder="ZMW fare" required />
                 <button type="submit" class="btn btn-warning btn-sm">
                   <i class="bi bi-plus-circle me-1"></i>Add to Loan
                 </button>
               </form>
-              <div class="form-text">Enter the actual Yango fare to add it to the loan total.</div>
             {% endif %}
           </div>
           {% endif %}
@@ -119,177 +160,12 @@
     </div>
     {% endif %}
 
-    <!-- Inspection form -->
-    {% if app.status == 'applied' or app.status == 'inspected' %}
-    <div class="card border-0 shadow-sm mb-4">
-      <div class="card-header bg-white py-3">
-        <h6 class="fw-bold mb-0">
-          <i class="bi bi-clipboard-check me-2"></i>
-          {% if inspection %}Edit Inspection{% else %}Record Inspection{% endif %}
-        </h6>
-      </div>
-      <div class="card-body">
-        {% if inspection %}
-        <div class="alert alert-success mb-3">
-          <i class="bi bi-check-circle me-2"></i>
-          Inspected by {{ inspection.inspector.full_name }} on
-          {{ inspection.inspected_at|date:"d M Y" }}.
-          Appraised value: <strong>ZMW {{ inspection.appraised_value_zmw|floatformat:2 }}</strong>
-          ({{ inspection.get_condition_display }})
-        </div>
-        {% endif %}
-
-        <form method="post" action="{% url 'loans:record_inspection' app.pk %}">
-          {% csrf_token %}
-          <div class="row g-3">
-            <div class="col-md-6">
-              <label class="form-label fw-semibold">Appraised Value (ZMW) <span class="text-danger">*</span></label>
-              {{ inspection_form.appraised_value_zmw }}
-              {% if inspection_form.appraised_value_zmw.errors %}
-                <div class="text-danger small">{{ inspection_form.appraised_value_zmw.errors.0 }}</div>
-              {% endif %}
-            </div>
-            <div class="col-md-6">
-              <label class="form-label fw-semibold">Condition <span class="text-danger">*</span></label>
-              {{ inspection_form.condition }}
-            </div>
-            <div class="col-md-6">
-              <label class="form-label fw-semibold">Custody Arrangement <span class="text-danger">*</span></label>
-              {{ inspection_form.custody_type }}
-            </div>
-            <div class="col-md-6">
-              <label class="form-label fw-semibold">Storage Location <span class="text-danger">*</span></label>
-              {{ inspection_form.storage_location }}
-            </div>
-            <div class="col-md-6">
-              <label class="form-label fw-semibold">Handover Date</label>
-              {{ inspection_form.handover_date }}
-            </div>
-            <div class="col-12">
-              <label class="form-label fw-semibold">Notes</label>
-              {{ inspection_form.notes }}
-            </div>
-          </div>
-          <div class="mt-3">
-            <button type="submit" class="btn btn-info text-white">
-              <i class="bi bi-clipboard-check me-1"></i>Save Inspection
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
-    {% endif %}
-
-    <!-- Offer form -->
-    {% if app.status == 'inspected' and not offer %}
-    <div class="card border-0 shadow-sm mb-4">
-      <div class="card-header bg-white py-3">
-        <h6 class="fw-bold mb-0"><i class="bi bi-envelope-paper me-2"></i>Make a Loan Offer</h6>
-      </div>
-      <div class="card-body">
-        {% if inspection %}
-        <div class="alert alert-info small mb-3">
-          Appraised value: <strong>ZMW {{ inspection.appraised_value_zmw|floatformat:2 }}</strong>
-          {% if app.product %}
-          &nbsp;&middot;&nbsp;
-          Max offer at {{ app.product.loan_to_value_ratio|floatformat:0 }}% LTV:
-          <strong>ZMW {% widthratio inspection.appraised_value_zmw 1 app.product.loan_to_value_ratio %}</strong>
-          {% endif %}
-        </div>
-        {% endif %}
-
-        <form method="post" action="{% url 'loans:make_offer' app.pk %}">
-          {% csrf_token %}
-          <div class="row g-3">
-            <div class="col-md-4">
-              <label class="form-label fw-semibold">Offer Amount (ZMW)</label>
-              {{ offer_form.offered_amount }}
-            </div>
-            <div class="col-md-4">
-              <label class="form-label fw-semibold">Period</label>
-              {{ offer_form.period_months }}
-            </div>
-            <div class="col-md-4">
-              <label class="form-label fw-semibold">Interest Rate (%)</label>
-              {{ offer_form.interest_rate_percent }}
-              <div class="form-text">Auto-set by period. Override if needed.</div>
-            </div>
-            <div class="col-12">
-              <label class="form-label fw-semibold">Notes for Borrower</label>
-              {{ offer_form.notes }}
-            </div>
-          </div>
-          <div class="mt-3">
-            <button type="submit" class="btn btn-primary">
-              <i class="bi bi-send me-1"></i>Send Offer to Borrower
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
-    {% endif %}
-
-    <!-- Existing offer -->
-    {% if offer %}
-    <div class="card border-0 shadow-sm mb-4">
-      <div class="card-header bg-white py-3">
-        <h6 class="fw-bold mb-0"><i class="bi bi-envelope-open me-2"></i>Loan Offer Sent</h6>
-      </div>
-      <div class="card-body">
-        <div class="row g-2 text-center">
-          <div class="col-3">
-            <div class="text-muted small">Amount</div>
-            <div class="fw-bold">ZMW {{ offer.offered_amount|floatformat:2 }}</div>
-          </div>
-          <div class="col-3">
-            <div class="text-muted small">Monthly</div>
-            <div class="fw-bold">ZMW {{ offer.monthly_payment|floatformat:2 }}</div>
-          </div>
-          <div class="col-3">
-            <div class="text-muted small">Period</div>
-            <div class="fw-bold">{{ offer.period_months }} week(s)</div>
-          </div>
-          <div class="col-3">
-            <div class="text-muted small">Total</div>
-            <div class="fw-bold">ZMW {{ offer.total_repayable|floatformat:2 }}</div>
-          </div>
-        </div>
-        <div class="mt-3">
-          <span class="text-muted small">Borrower response: </span>
-          <span class="badge
-            {% if offer.borrower_response == 'accepted' %}bg-success
-            {% elif offer.borrower_response == 'declined' %}bg-danger
-            {% else %}bg-warning text-dark{% endif %}">
-            {{ offer.get_borrower_response_display }}
-          </span>
-        </div>
-      </div>
-    </div>
-    {% endif %}
-
-    <!-- Disburse -->
-    {% if app.status == 'signed' %}
-    <div class="card border-0 shadow-sm mb-4 border-start border-5 border-success">
-      <div class="card-body d-flex justify-content-between align-items-center">
-        <div>
-          <div class="fw-semibold">Agreement signed — ready to disburse</div>
-          <div class="text-muted small">Record disbursement once money is sent to borrower.</div>
-        </div>
-        <form method="post" action="{% url 'loans:disburse_loan' app.pk %}">
-          {% csrf_token %}
-          <button type="submit" class="btn btn-success"
-            onclick="return confirm('Confirm disbursement for Loan #{{ app.pk }}?')">
-            <i class="bi bi-cash me-1"></i>Record Disbursement
-          </button>
-        </form>
-      </div>
-    </div>
-    {% endif %}
-
   </div>
 
-  <!-- Right: actions -->
+  <!-- Right: borrower info + actions -->
   <div class="col-lg-4">
+
+    <!-- Borrower -->
     <div class="card border-0 shadow-sm mb-4">
       <div class="card-header bg-white py-3">
         <h6 class="fw-bold mb-0"><i class="bi bi-person me-2"></i>Borrower</h6>
@@ -318,27 +194,192 @@
       </div>
     </div>
 
-    <!-- Reject -->
-    {% if app.status not in 'closed defaulted rejected' %}
+    <!-- Approve / Reject actions (only for pending applications) -->
+    {% if app.status == 'applied' %}
+    <div class="card border-0 shadow-sm mb-4 border-start border-4 border-success">
+      <div class="card-body">
+        <h6 class="fw-semibold text-success mb-1"><i class="bi bi-check-circle me-1"></i>Approve</h6>
+        <p class="text-muted small mb-3">The borrower will receive an SMS notification once approved.</p>
+        <button type="button" class="btn btn-success w-100"
+                data-bs-toggle="modal" data-bs-target="#approveModal">
+          <i class="bi bi-check-lg me-1"></i>Approve Application
+        </button>
+      </div>
+    </div>
+
     <div class="card border-0 shadow-sm border-start border-4 border-danger">
       <div class="card-body">
-        <h6 class="fw-semibold text-danger mb-2">
-          <i class="bi bi-x-circle me-1"></i>Reject Application
-        </h6>
-        <form method="post" action="{% url 'loans:reject_loan' app.pk %}">
-          {% csrf_token %}
-          <div class="mb-2">
-            {{ rejection_form.reason }}
-          </div>
-          <button type="submit" class="btn btn-danger btn-sm w-100"
-            onclick="return confirm('Reject this application?')">
-            Reject
-          </button>
-        </form>
+        <h6 class="fw-semibold text-danger mb-1"><i class="bi bi-x-circle me-1"></i>Reject</h6>
+        <p class="text-muted small mb-3">The borrower will receive an SMS with the rejection reason.</p>
+        <button type="button" class="btn btn-danger w-100"
+                data-bs-toggle="modal" data-bs-target="#rejectModal">
+          <i class="bi bi-x-lg me-1"></i>Reject Application
+        </button>
+      </div>
+    </div>
+    {% endif %}
+
+    {% if app.status == 'rejected' %}
+    <div class="card border-0 shadow-sm border-start border-4 border-danger">
+      <div class="card-body">
+        <h6 class="fw-semibold text-danger mb-1"><i class="bi bi-x-circle me-1"></i>Rejected</h6>
+        <p class="text-muted small mb-0">{{ app.rejection_reason }}</p>
       </div>
     </div>
     {% endif %}
 
   </div>
 </div>
+
+
+<!-- ================================================================== -->
+<!-- APPROVE MODAL                                                        -->
+<!-- ================================================================== -->
+{% if app.status == 'applied' %}
+<div class="modal fade" id="approveModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg">
+      <div class="modal-header border-0 pb-0">
+        <div class="d-flex align-items-center gap-2">
+          <div class="rounded-circle bg-success bg-opacity-10 p-2">
+            <i class="bi bi-check-circle-fill text-success fs-5"></i>
+          </div>
+          <h5 class="modal-title fw-bold mb-0">Approve Loan Application</h5>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body pt-3">
+        <div class="rounded-3 bg-light p-3 mb-4">
+          <div class="fw-semibold">{{ app.borrower.full_name }}</div>
+          <div class="text-muted small">
+            Requested: ZMW {{ app.requested_amount|floatformat:2 }} &middot; {{ app.requested_period_months }} week(s)
+          </div>
+        </div>
+
+        <form id="approveForm" method="post" action="{% url 'loans:approve_loan' app.pk %}">
+          {% csrf_token %}
+          <div class="row g-3">
+            <div class="col-12">
+              <label class="form-label fw-semibold">Approved Amount (ZMW) <span class="text-danger">*</span></label>
+              {{ approval_form.approved_amount }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Repayment Period <span class="text-danger">*</span></label>
+              {{ approval_form.period_weeks }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Interest Rate (%)</label>
+              {{ approval_form.interest_rate_percent }}
+              <div class="form-text">{{ approval_form.interest_rate_percent.help_text }}</div>
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-semibold">Notes to borrower</label>
+              {{ approval_form.notes }}
+            </div>
+          </div>
+          <div class="alert alert-info small mt-3 mb-0">
+            <i class="bi bi-phone me-1"></i>
+            The borrower will receive an SMS confirming approval with the loan terms.
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer border-0 pt-0">
+        <button type="button" class="btn btn-light px-4" data-bs-dismiss="modal">Cancel</button>
+        <button type="submit" form="approveForm" class="btn btn-success px-4">
+          <i class="bi bi-check-lg me-1"></i>Confirm Approval
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ================================================================== -->
+<!-- REJECT MODAL                                                         -->
+<!-- ================================================================== -->
+<div class="modal fade" id="rejectModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg">
+      <div class="modal-header border-0 pb-0">
+        <div class="d-flex align-items-center gap-2">
+          <div class="rounded-circle bg-danger bg-opacity-10 p-2">
+            <i class="bi bi-x-circle-fill text-danger fs-5"></i>
+          </div>
+          <h5 class="modal-title fw-bold mb-0">Reject Application</h5>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body pt-3">
+        <div class="rounded-3 bg-light p-3 mb-3">
+          <div class="fw-semibold">{{ app.borrower.full_name }}</div>
+          <div class="text-muted small">ZMW {{ app.requested_amount|floatformat:2 }} &middot; {{ app.requested_period_months }} week(s)</div>
+        </div>
+        <form id="rejectForm" method="post" action="{% url 'loans:reject_loan' app.pk %}">
+          {% csrf_token %}
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Rejection Reason <span class="text-danger">*</span></label>
+            {{ rejection_form.reason }}
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Additional notes <span class="text-muted fw-normal">(optional)</span></label>
+            {{ rejection_form.notes }}
+          </div>
+          <div class="alert alert-warning small py-2 mb-0">
+            <i class="bi bi-phone me-1"></i>
+            The borrower will receive an SMS with the rejection reason.
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer border-0 pt-0">
+        <button type="button" class="btn btn-light px-4" data-bs-dismiss="modal">Cancel</button>
+        <button type="submit" form="rejectForm" class="btn btn-danger px-4">
+          <i class="bi bi-x-lg me-1"></i>Confirm Rejection
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+
+<!-- ================================================================== -->
+<!-- DISBURSE MODAL                                                       -->
+<!-- ================================================================== -->
+{% if app.status == 'approved' %}
+<div class="modal fade" id="disburseModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg">
+      <div class="modal-header border-0 pb-0">
+        <div class="d-flex align-items-center gap-2">
+          <div class="rounded-circle bg-success bg-opacity-10 p-2">
+            <i class="bi bi-cash-stack text-success fs-5"></i>
+          </div>
+          <h5 class="modal-title fw-bold mb-0">Confirm Disbursement</h5>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body pt-3">
+        <p class="text-muted mb-2">Confirm that the funds have been sent to the borrower.</p>
+        <div class="rounded-3 bg-light p-3">
+          <div class="fw-semibold">{{ app.borrower.full_name }}</div>
+          <div class="text-muted small">
+            ZMW {{ app.approved_amount|floatformat:2 }} &middot;
+            Total repayable: ZMW {{ app.total_repayable|floatformat:2 }}
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer border-0 pt-0">
+        <button type="button" class="btn btn-light px-4" data-bs-dismiss="modal">Cancel</button>
+        <form method="post" action="{% url 'loans:disburse_loan' app.pk %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-success px-4">
+            <i class="bi bi-cash me-1"></i>Yes, Mark as Disbursed
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+
 {% endblock %}

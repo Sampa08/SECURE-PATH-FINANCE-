@@ -2,7 +2,7 @@ from .models import User
 
 
 class EmailBackend:
-    """Authenticate with email + password."""
+    """Kept for staff/admin who still use email + password via Django admin."""
 
     def authenticate(self, request, email=None, password=None, **kwargs):
         if not email or not password:
@@ -22,17 +22,21 @@ class EmailBackend:
             return None
 
 
-class PhoneBackend:
-    """Authenticate with phone number (kept for OTP flow later)."""
+class PhoneOTPBackend:
+    """
+    Authenticate a user purely by their phone number.
+    OTP verification is done in the view before calling auth.login();
+    this backend just looks up the user so Django can log them in.
+    """
 
-    def authenticate(self, request, phone=None, password=None, **kwargs):
+    def authenticate(self, request, phone=None, **kwargs):
         if not phone:
             return None
         try:
             user = User.objects.get(phone=phone)
         except User.DoesNotExist:
             return None
-        if password and user.check_password(password):
+        if user.is_active:
             return user
         return None
 

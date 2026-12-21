@@ -43,9 +43,7 @@ class LoanProduct(models.Model):
 class LoanApplication(models.Model):
     # Status choices — enforced by service layer
     APPLIED     = "applied"
-    INSPECTED   = "inspected"
-    OFFER_MADE  = "offer_made"
-    SIGNED      = "signed"
+    APPROVED    = "approved"
     DISBURSED   = "disbursed"
     REPAYING    = "repaying"
     CLOSED      = "closed"
@@ -54,9 +52,7 @@ class LoanApplication(models.Model):
 
     STATUS_CHOICES = [
         (APPLIED,    "Applied"),
-        (INSPECTED,  "Inspected"),
-        (OFFER_MADE, "Offer Made"),
-        (SIGNED,     "Signed"),
+        (APPROVED,   "Approved"),
         (DISBURSED,  "Disbursed"),
         (REPAYING,   "Repaying"),
         (CLOSED,     "Closed"),
@@ -64,12 +60,31 @@ class LoanApplication(models.Model):
         (REJECTED,   "Rejected"),
     ]
 
-    # Status colour map for templates
+    # Borrower-friendly labels
+    BORROWER_STATUS_LABELS = {
+        APPLIED:    "Under Review",
+        APPROVED:   "Approved",
+        DISBURSED:  "Disbursed",
+        REPAYING:   "Active Loan",
+        CLOSED:     "Closed",
+        DEFAULTED:  "Defaulted",
+        REJECTED:   "Declined",
+    }
+
+    BORROWER_STATUS_COLOURS = {
+        APPLIED:    "secondary",
+        APPROVED:   "success",
+        DISBURSED:  "success",
+        REPAYING:   "success",
+        CLOSED:     "dark",
+        DEFAULTED:  "danger",
+        REJECTED:   "danger",
+    }
+
+    # Status colour map for officer templates
     STATUS_COLOURS = {
         APPLIED:    "secondary",
-        INSPECTED:  "info",
-        OFFER_MADE: "primary",
-        SIGNED:     "primary",
+        APPROVED:   "success",
         DISBURSED:  "success",
         REPAYING:   "success",
         CLOSED:     "dark",
@@ -90,6 +105,10 @@ class LoanApplication(models.Model):
     purpose = models.TextField(blank=True, help_text="What the loan will be used for")
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default=APPLIED)
     rejection_reason = models.TextField(blank=True)
+    approved_amount = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
+    approved_period_weeks = models.PositiveIntegerField(null=True, blank=True)
+    interest_rate_percent = models.DecimalField(max_digits=5, decimal_places=2, null=True, blank=True)
+    total_repayable = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
     employment_status = models.CharField(max_length=30, blank=True)
     monthly_income = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
     contact_phone = models.CharField(max_length=20, blank=True)
@@ -111,6 +130,14 @@ class LoanApplication(models.Model):
     @property
     def status_colour(self):
         return self.STATUS_COLOURS.get(self.status, "secondary")
+
+    @property
+    def borrower_status_label(self):
+        return self.BORROWER_STATUS_LABELS.get(self.status, self.get_status_display())
+
+    @property
+    def borrower_status_colour(self):
+        return self.BORROWER_STATUS_COLOURS.get(self.status, "secondary")
 
     @property
     def collateral(self):

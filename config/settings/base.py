@@ -132,9 +132,9 @@ AUTH_USER_MODEL = "accounts.User"
 # Authentication
 # ---------------------------------------------------------------------------
 AUTHENTICATION_BACKENDS = [
-    "django.contrib.auth.backends.ModelBackend",
-    "apps.accounts.backends.EmailBackend",
-    "apps.accounts.backends.PhoneBackend",
+    "django.contrib.auth.backends.ModelBackend",  # kept for Django admin
+    "apps.accounts.backends.EmailBackend",         # kept for staff email login
+    "apps.accounts.backends.PhoneOTPBackend",      # primary — borrower OTP login
 ]
 
 LOGIN_URL = "accounts:login"

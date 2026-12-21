@@ -84,8 +84,8 @@ class CollateralItem(models.Model):
 
     DELIVERY_CHOICES = [
         (DELIVERY_PERSONAL,   "I will bring it to your office personally"),
-        (DELIVERY_YANGO_SELF, "I will send it via Yango (I pay the fare)"),
-        (DELIVERY_YANGO_SPF,  "I will send it via Yango (Secure Path Finance pays the fare)"),
+        (DELIVERY_YANGO_SELF, "I will arrange and pay for delivery myself"),
+        (DELIVERY_YANGO_SPF,  "Secure Path Finance will arrange and pay for delivery"),
     ]
 
     delivery_method = models.CharField(

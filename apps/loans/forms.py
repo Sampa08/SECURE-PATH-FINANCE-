@@ -166,11 +166,11 @@ class LoanApplicationForm(forms.Form):
 
     # --- Delivery ---
     DELIVERY_CHOICES = [
-        ("yango_self", "I will send it via Yango — I pay the fare"),
-        ("yango_spf",  "I will send it via Yango — Secure Path Finance pays the fare"),
+        ("yango_self", "I will arrange and pay for delivery myself"),
+        ("yango_spf",  "I need Secure Path Finance to arrange and pay for delivery"),
     ]
     delivery_method = forms.ChoiceField(
-        label="How will you deliver the collateral?",
+        label="How will you deliver the collateral to us?",
         choices=DELIVERY_CHOICES,
         initial="yango_self",
         widget=forms.RadioSelect(),
@@ -213,6 +213,44 @@ class CollateralForm(forms.ModelForm):
         ]
 
 
+class ApprovalForm(forms.Form):
+    """Loan officer approves an application with the agreed terms."""
+    PERIOD_CHOICES = [
+        ("1", "1 Week — 15% interest"),
+        ("2", "2 Weeks — 20% interest"),
+        ("3", "3 Weeks — 25% interest"),
+        ("4", "4 Weeks — 30% interest"),
+    ]
+
+    approved_amount = forms.DecimalField(
+        label="Approved Amount (ZMW)",
+        min_value=Decimal("1"),
+        decimal_places=2,
+        widget=forms.NumberInput(attrs={"class": "form-control",
+                                        "placeholder": "e.g. 5000"}),
+    )
+    period_weeks = forms.ChoiceField(
+        label="Repayment Period",
+        choices=PERIOD_CHOICES,
+        widget=forms.Select(attrs={"class": "form-select"}),
+    )
+    interest_rate_percent = forms.DecimalField(
+        label="Interest Rate (%)",
+        min_value=Decimal("0.1"),
+        max_value=Decimal("100"),
+        decimal_places=2,
+        initial=Decimal("15.00"),
+        widget=forms.NumberInput(attrs={"class": "form-control"}),
+        help_text="Auto-filled based on period. Override only if needed.",
+    )
+    notes = forms.CharField(
+        label="Notes to borrower (optional)",
+        required=False,
+        widget=forms.Textarea(attrs={"class": "form-control", "rows": 2,
+                                     "placeholder": "Any extra detail for the borrower..."}),
+    )
+
+
 class InspectionForm(forms.Form):
     """Loan officer records the physical inspection."""
     appraised_value_zmw = forms.DecimalField(
@@ -227,18 +265,6 @@ class InspectionForm(forms.Form):
                  ("excellent", "Excellent"), ("good", "Good"),
                  ("fair", "Fair"), ("poor", "Poor")],
         widget=forms.Select(attrs={"class": "form-select"}),
-    )
-    custody_type = forms.ChoiceField(
-        label="Custody Arrangement",
-        choices=CollateralItem.CUSTODY_CHOICES,
-        widget=forms.Select(attrs={"class": "form-select"}),
-    )
-    storage_location = forms.CharField(
-        label="Storage Location",
-        widget=forms.TextInput(attrs={
-            "class": "form-control",
-            "placeholder": "e.g. SPF Office — Plot 15, Cairo Road, Lusaka",
-        }),
     )
     handover_date = forms.DateField(
         label="Handover Date",
@@ -288,10 +314,29 @@ class LoanOfferForm(forms.Form):
 
 
 class RejectionForm(forms.Form):
-    reason = forms.CharField(
+    REASON_CHOICES = [
+        ("", "— Select a reason —"),
+        ("insufficient_collateral", "Collateral value is insufficient"),
+        ("poor_collateral_condition", "Collateral is in poor condition"),
+        ("unverifiable_collateral", "Collateral ownership cannot be verified"),
+        ("low_income", "Insufficient or unverifiable income"),
+        ("high_risk", "Application assessed as high risk"),
+        ("incomplete_documents", "Required documents are missing or incomplete"),
+        ("existing_debt", "Applicant has existing unpaid obligations"),
+        ("identity_mismatch", "Identity verification failed"),
+        ("other", "Other (see notes below)"),
+    ]
+
+    reason = forms.ChoiceField(
         label="Rejection Reason",
+        choices=REASON_CHOICES,
+        widget=forms.Select(attrs={"class": "form-select"}),
+    )
+    notes = forms.CharField(
+        label="Additional notes to borrower (optional)",
+        required=False,
         widget=forms.Textarea(attrs={
             "class": "form-control", "rows": 3,
-            "placeholder": "Explain why this application is being rejected...",
+            "placeholder": "Any extra detail you want the borrower to know...",
         }),
     )

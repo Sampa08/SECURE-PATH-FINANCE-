@@ -13,7 +13,9 @@
 <div class="row g-3">
   {% for app in applications %}
   <div class="col-12">
-    <div class="card border-0 shadow-sm">
+    <a href="{% url 'loans:application_detail_borrower' app.pk %}"
+       class="text-decoration-none text-dark">
+    <div class="card border-0 shadow-sm hover-card">
       <div class="card-body">
         <div class="row align-items-center">
           <div class="col-md-3">
@@ -35,21 +37,18 @@
             <div>{{ app.applied_at|date:"d M Y" }}</div>
           </div>
           <div class="col-md-3 text-md-end mt-2 mt-md-0">
-            <span class="badge bg-{{ app.status_colour }} fs-6 mb-2">
-              {{ app.get_status_display }}
+            <span class="badge bg-{{ app.borrower_status_colour }} fs-6 mb-2">
+              {{ app.borrower_status_label }}
             </span>
-            <br>
-            <a href="{% url 'loans:application_detail_borrower' app.pk %}"
-               class="btn btn-sm btn-outline-primary">
-              View Details
-            </a>
             {% if app.status == 'offer_made' %}
+            <br>
             <span class="badge bg-warning text-dark ms-1">Action Required</span>
             {% endif %}
           </div>
         </div>
       </div>
     </div>
+    </a>
   </div>
   {% endfor %}
 </div>
