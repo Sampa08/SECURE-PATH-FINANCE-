@@ -14,6 +14,10 @@ Flat-rate interest on principal, single lump-sum repayment.
 from decimal import Decimal, ROUND_HALF_UP
 from apps.audit.utils import log_action
 from apps.accounts.sms import send_sms
+from apps.notifications.utils import (
+    notify_loan_applied, notify_loan_approved,
+    notify_loan_rejected, notify_loan_disbursed,
+)
 from .models import LoanApplication
 
 PERIOD_RATES = {
@@ -72,6 +76,7 @@ def submit_application(borrower, product, requested_amount, requested_period_mon
             f"We will review it and notify you shortly."
         ),
     )
+    notify_loan_applied(app)
     return app
 
 
@@ -126,6 +131,7 @@ def approve_application(application, officer, approved_amount, period_weeks,
             + (f" Note: {notes}" if notes else "")
         ),
     )
+    notify_loan_approved(application)
     return application
 
 
@@ -154,6 +160,7 @@ def reject_application(application, officer, reason, notes="", request=None):
             f"Contact us for more information."
         ),
     )
+    notify_loan_rejected(application)
 
 
 def record_disbursement(application, officer, request=None):
@@ -179,3 +186,4 @@ def record_disbursement(application, officer, request=None):
             f"Please repay on time to avoid penalties."
         ),
     )
+    notify_loan_disbursed(application)

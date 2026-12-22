@@ -9,6 +9,7 @@ urlpatterns = [
     path("loans/", include("apps.loans.urls", namespace="loans")),
     path("collateral/", include("apps.collateral.urls", namespace="collateral")),
     path("repayments/", include("apps.repayments.urls", namespace="repayments")),
+    path("notifications/", include("apps.notifications.urls", namespace="notifications")),
     path("media/", include("apps.accounts.media_urls")),
     path("", RedirectView.as_view(pattern_name="dashboard:home", permanent=False)),
 ]

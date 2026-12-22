@@ -132,9 +132,9 @@ AUTH_USER_MODEL = "accounts.User"
 # Authentication
 # ---------------------------------------------------------------------------
 AUTHENTICATION_BACKENDS = [
-    "django.contrib.auth.backends.ModelBackend",  # kept for Django admin
-    "apps.accounts.backends.EmailBackend",         # kept for staff email login
-    "apps.accounts.backends.PhoneOTPBackend",      # primary — borrower OTP login
+    "django.contrib.auth.backends.ModelBackend",
+    "apps.accounts.backends.EmailBackend",
+    "apps.accounts.backends.PhoneOTPBackend",
 ]
 
 LOGIN_URL = "accounts:login"
@@ -184,10 +184,15 @@ OTP_LENGTH = env.int("OTP_LENGTH", default=6)
 # ---------------------------------------------------------------------------
 # SMS backend
 # ---------------------------------------------------------------------------
-SMS_BACKEND = env("SMS_BACKEND", default="console")  # 'console' | 'africastalking'
+SMS_BACKEND = env("SMS_BACKEND", default="console")  # 'console' | 'africastalking' | 'zambox'
 AT_USERNAME = env("AT_USERNAME", default="sandbox")
 AT_API_KEY = env("AT_API_KEY", default="")
 AT_SENDER_ID = env("AT_SENDER_ID", default="SPFinance")
+
+# Zambox (https://zambox.zambrite.com) — local Zambian SMS/OTP gateway
+ZAMBOX_API_KEY = env("ZAMBOX_API_KEY", default="")
+ZAMBOX_SENDER_ID = env("ZAMBOX_SENDER_ID", default="")  # approved sender ID; blank → ZAMSMS
+ZAMBOX_API_URL = env("ZAMBOX_API_URL", default="https://zambox.zambrite.com")
 
 # ---------------------------------------------------------------------------
 # Session security

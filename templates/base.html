@@ -225,6 +225,33 @@
             <i class="bi bi-calendar3 me-1"></i>{% now "D, d M Y" %}
           </span>
 
+          <!-- Notification Bell -->
+          <div class="dropdown" id="notifDropdown">
+            <button class="btn btn-sm btn-outline-secondary position-relative"
+                    type="button"
+                    id="notifBell"
+                    data-bs-toggle="dropdown"
+                    aria-expanded="false"
+                    aria-label="Notifications">
+              <i class="bi bi-bell fs-5"></i>
+              <span id="notifBadge"
+                    class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger d-none"
+                    style="font-size:0.6rem;">0</span>
+            </button>
+            <div class="dropdown-menu dropdown-menu-end shadow border-0 rounded-3 p-0"
+                 style="min-width:320px; max-height:420px; overflow-y:auto;"
+                 aria-labelledby="notifBell">
+              <div class="d-flex justify-content-between align-items-center px-3 py-2 border-bottom">
+                <span class="fw-semibold small">Notifications</span>
+                <button class="btn btn-link btn-sm text-muted text-decoration-none p-0"
+                        id="markAllRead">Mark all read</button>
+              </div>
+              <div id="notifList">
+                <div class="text-center text-muted small py-4">No new notifications</div>
+              </div>
+            </div>
+          </div>
+
           <!-- User Menu -->
           <div class="dropdown">
             <a class="spf-user-btn dropdown-toggle"
@@ -411,6 +438,74 @@
   <!-- Bootstrap JS bundle -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="/static/js/app.js?v=20261217"></script>
+
+  {% if user.is_authenticated %}
+  <script>
+    // ── Notification bell ──────────────────────────────────────────
+    const FEED_URL     = "{% url 'notifications:feed' %}";
+    const READ_ALL_URL = "{% url 'notifications:mark_all_read' %}";
+    const CSRF         = "{{ csrf_token }}";
+
+    function loadNotifications() {
+      fetch(FEED_URL)
+        .then(r => r.json())
+        .then(data => {
+          const badge = document.getElementById("notifBadge");
+          const list  = document.getElementById("notifList");
+
+          if (data.count > 0) {
+            badge.textContent = data.count > 9 ? "9+" : data.count;
+            badge.classList.remove("d-none");
+          } else {
+            badge.classList.add("d-none");
+          }
+
+          if (data.notifications.length === 0) {
+            list.innerHTML = '<div class="text-center text-muted small py-4">No new notifications</div>';
+            return;
+          }
+
+          list.innerHTML = data.notifications.map(n => `
+            <div class="d-flex gap-2 px-3 py-2 border-bottom notif-item"
+                 data-id="${n.id}" style="cursor:pointer;">
+              <div class="mt-1 flex-shrink-0">
+                <span class="badge bg-${n.colour}-subtle text-${n.colour} rounded-circle p-2">
+                  <i class="bi ${n.icon}"></i>
+                </span>
+              </div>
+              <div class="flex-grow-1">
+                <div class="fw-semibold small">${n.title}</div>
+                <div class="text-muted" style="font-size:0.78rem;">${n.body}</div>
+                <div class="text-muted" style="font-size:0.70rem;">${n.created_at}</div>
+              </div>
+            </div>
+          `).join("");
+
+          // Mark individual as read on click
+          list.querySelectorAll(".notif-item").forEach(el => {
+            el.addEventListener("click", () => {
+              fetch(`/notifications/${el.dataset.id}/read/`, {
+                method: "POST",
+                headers: { "X-CSRFToken": CSRF },
+              }).then(() => loadNotifications());
+            });
+          });
+        });
+    }
+
+    // Mark all read
+    document.getElementById("markAllRead").addEventListener("click", () => {
+      fetch(READ_ALL_URL, {
+        method: "POST",
+        headers: { "X-CSRFToken": CSRF },
+      }).then(() => loadNotifications());
+    });
+
+    // Load on page load and every 30 seconds
+    loadNotifications();
+    setInterval(loadNotifications, 30000);
+  </script>
+  {% endif %}
 
   {% block extra_js %}{% endblock %}
 </body>

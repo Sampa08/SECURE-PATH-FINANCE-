@@ -1,8 +1,11 @@
 from decimal import Decimal
+import os, uuid
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, redirect, get_object_or_404
 from django.views.decorators.http import require_http_methods
+from django.conf import settings
+from django.core.files.base import ContentFile
 
 from apps.accounts.decorators import staff_required
 from apps.collateral.models import CollateralItem
@@ -14,6 +17,49 @@ from .services import (
     submit_application, approve_application,
     reject_application, record_disbursement,
 )
+
+
+# ---------------------------------------------------------------------------
+# Helpers — temporary file storage so uploaded images survive validation errors
+# ---------------------------------------------------------------------------
+
+def _save_tmp_files(files, session, key):
+    """Save uploaded files to a temp folder and store paths in the session."""
+    tmp_dir = os.path.join(settings.MEDIA_ROOT, "tmp")
+    os.makedirs(tmp_dir, exist_ok=True)
+    paths = []
+    for f in files:
+        ext = os.path.splitext(f.name)[1]
+        fname = f"{uuid.uuid4().hex}{ext}"
+        full = os.path.join(tmp_dir, fname)
+        with open(full, "wb") as dest:
+            for chunk in f.chunks():
+                dest.write(chunk)
+        paths.append({"path": full, "name": f.name})
+    session[key] = paths
+    session.modified = True
+
+
+def _load_tmp_files(session, key):
+    """Re-open previously saved temp files as file-like objects."""
+    from django.core.files.uploadedfile import SimpleUploadedFile
+    result = []
+    for item in session.get(key, []):
+        if os.path.exists(item["path"]):
+            with open(item["path"], "rb") as f:
+                result.append(SimpleUploadedFile(item["name"], f.read()))
+    return result
+
+
+def _clear_tmp_files(session, *keys):
+    """Delete temp files and remove session keys."""
+    for key in keys:
+        for item in session.pop(key, []):
+            try:
+                os.remove(item["path"])
+            except OSError:
+                pass
+    session.modified = True
 
 
 # ===========================================================================
@@ -32,57 +78,80 @@ def apply_step1(request):
         )
         return redirect("accounts:submit_nrc")
 
+    # Restore any previously saved temp files so the user sees them on re-render
+    saved_photos = _load_tmp_files(request.session, "_tmp_photos")
+    saved_video  = _load_tmp_files(request.session, "_tmp_video")
+    saved_proof  = _load_tmp_files(request.session, "_tmp_proof")
+
     form = LoanApplicationForm(request.POST or None, request.FILES or None)
 
-    if request.method == "POST" and form.is_valid():
-        d = form.cleaned_data
-        product = LoanProduct.objects.filter(is_active=True).first()
+    if request.method == "POST":
+        # Collect uploaded files — fall back to previously saved ones if none uploaded
+        photos = request.FILES.getlist("photos") or saved_photos
+        video  = request.FILES.get("video")  or (saved_video[0]  if saved_video  else None)
+        proof  = request.FILES.get("proof_of_ownership") or (saved_proof[0] if saved_proof else None)
 
-        app = submit_application(
-            borrower=request.user,
-            product=product,
-            requested_amount=d["requested_amount"],
-            requested_period_months=d["requested_period_months"],
-            purpose=d["purpose"],
-            request=request,
-        )
+        if form.is_valid():
+            if len(photos) < 3:
+                form.add_error("photos", "Please upload at least 3 photos (front, back and sides).")
+            else:
+                d = form.cleaned_data
+                product = LoanProduct.objects.filter(is_active=True).first()
 
-        app.employment_status = d.get("employment_status", "")
-        app.monthly_income = d.get("monthly_income")
-        app.contact_phone = d.get("contact_phone", "")
-        app.save(update_fields=["employment_status", "monthly_income",
-                                 "contact_phone", "updated_at"])
+                app = submit_application(
+                    borrower=request.user,
+                    product=product,
+                    requested_amount=d["requested_amount"],
+                    requested_period_months=d["requested_period_months"],
+                    purpose=d["purpose"],
+                    request=request,
+                )
 
-        photos = request.FILES.getlist("photos")
-        if len(photos) < 3:
-            form.add_error("photos", "Please upload at least 3 photos (front, back and sides).")
-            return render(request, "loans/apply.html", {"form": form})
+                app.employment_status = d.get("employment_status", "")
+                app.monthly_income    = d.get("monthly_income")
+                app.contact_phone     = d.get("contact_phone", "")
+                app.save(update_fields=["employment_status", "monthly_income",
+                                        "contact_phone", "updated_at"])
 
-        collateral = CollateralItem(
-            application=app,
-            category=d["collateral_category"],
-            description=d["collateral_description"],
-            estimated_value_zmw=d["estimated_value"],
-        )
-        if len(photos) > 0: collateral.photo_1 = photos[0]
-        if len(photos) > 1: collateral.photo_2 = photos[1]
-        if len(photos) > 2: collateral.photo_3 = photos[2]
-        if len(photos) > 3: collateral.photo_4 = photos[3]
-        if d.get("proof_of_ownership"):
-            collateral.proof_of_ownership_doc = d["proof_of_ownership"]
-        if d.get("video"):
-            collateral.video = d["video"]
-        collateral.delivery_method = d.get("delivery_method", "yango_self")
-        collateral.save()
+                collateral = CollateralItem(
+                    application=app,
+                    category=d["collateral_category"],
+                    description=d["collateral_description"],
+                    estimated_value_zmw=d["estimated_value"],
+                )
+                if len(photos) > 0: collateral.photo_1 = photos[0]
+                if len(photos) > 1: collateral.photo_2 = photos[1]
+                if len(photos) > 2: collateral.photo_3 = photos[2]
+                if len(photos) > 3: collateral.photo_4 = photos[3]
+                if proof:  collateral.proof_of_ownership_doc = proof
+                if video:  collateral.video = video
+                collateral.delivery_method = d.get("delivery_method", "yango_self")
+                collateral.save()
 
-        messages.success(
-            request,
-            f"Your application #{app.pk} has been submitted. "
-            "We will review it and notify you."
-        )
-        return redirect("loans:my_applications")
+                # Clean up temp files
+                _clear_tmp_files(request.session, "_tmp_photos", "_tmp_video", "_tmp_proof")
 
-    return render(request, "loans/apply.html", {"form": form})
+                messages.success(
+                    request,
+                    f"Your application #{app.pk} has been submitted. "
+                    "We will review it and notify you."
+                )
+                return redirect("loans:my_applications")
+
+        # Validation failed — save any newly uploaded files so they survive the reload
+        if request.FILES.getlist("photos"):
+            _save_tmp_files(request.FILES.getlist("photos"), request.session, "_tmp_photos")
+        if request.FILES.get("video"):
+            _save_tmp_files([request.FILES["video"]], request.session, "_tmp_video")
+        if request.FILES.get("proof_of_ownership"):
+            _save_tmp_files([request.FILES["proof_of_ownership"]], request.session, "_tmp_proof")
+
+    return render(request, "loans/apply.html", {
+        "form": form,
+        "saved_photo_count": len(saved_photos),
+        "has_saved_video": bool(saved_video),
+        "has_saved_proof": bool(saved_proof),
+    })
 
 
 def apply_step2(request):

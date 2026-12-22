@@ -3,161 +3,48 @@ from django.contrib import messages, auth
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, redirect, get_object_or_404
 from django.views.decorators.http import require_http_methods
-from django.utils import timezone
 
-from .forms import PhoneForm, OTPForm, RegistrationForm, NRCDocumentForm
+from .forms import EmailLoginForm, RegisterEmailForm, OTPForm, NRCDocumentForm
 from .models import User, OTPCode, NRCDocument
 from .services import approve_nrc, reject_nrc
 from .decorators import staff_required
-from .sms import send_sms
 from apps.audit.utils import log_action
 
 logger = logging.getLogger(__name__)
 
 
 # ---------------------------------------------------------------------------
-# Helpers
-# ---------------------------------------------------------------------------
-
-def _create_and_send_otp(user):
-    """Invalidate old OTPs, create a fresh one and send it via SMS."""
-    OTPCode.objects.filter(user=user, is_used=False).update(is_used=True)
-    otp = OTPCode.objects.create(user=user)
-    send_sms(
-        phone=user.phone or "",
-        message=(
-            f"Your Secure Path Finance verification code is: {otp.code}\n"
-            f"It expires in 10 minutes. Do not share it with anyone."
-        ),
-    )
-    return otp
-
-
-# ---------------------------------------------------------------------------
-# Step 1 — Enter phone number
+# Login — email + password
 # ---------------------------------------------------------------------------
 
 @require_http_methods(["GET", "POST"])
 def login_view(request):
-    """
-    Phone-number entry page.
-    - If the number is registered → send OTP and go to verify page.
-    - If not registered → redirect to register page with the number pre-filled.
-    """
     if request.user.is_authenticated:
         return redirect("dashboard:home")
 
-    form = PhoneForm(request.POST or None)
+    form = EmailLoginForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
-        phone = form.cleaned_data["phone"]
+        email = form.cleaned_data["email"]
+        password = form.cleaned_data["password"]
 
-        try:
-            user = User.objects.get(phone=phone)
-        except User.DoesNotExist:
-            # New number — send to registration
-            request.session["pending_phone"] = phone
-            return redirect("accounts:register")
+        user = auth.authenticate(request, email=email, password=password)
+        if user is None:
+            messages.error(request, "Incorrect email or password.")
+            return render(request, "accounts/login.html", {"form": form})
 
-        _create_and_send_otp(user)
-        request.session["otp_phone"] = phone
-        request.session["otp_purpose"] = "login"
-        return redirect("accounts:verify_otp")
-
-    return render(request, "accounts/login.html", {"form": form})
-
-
-# ---------------------------------------------------------------------------
-# Step 2 — Verify OTP
-# ---------------------------------------------------------------------------
-
-@require_http_methods(["GET", "POST"])
-def verify_otp_view(request):
-    phone = request.session.get("otp_phone")
-    purpose = request.session.get("otp_purpose", "login")
-
-    if not phone:
-        return redirect("accounts:login")
-
-    form = OTPForm(request.POST or None)
-    if request.method == "POST" and form.is_valid():
-        code = form.cleaned_data["code"]
-
-        try:
-            user = User.objects.get(phone=phone)
-        except User.DoesNotExist:
-            messages.error(request, "Session expired. Please start again.")
-            return redirect("accounts:login")
-
-        otp = (
-            OTPCode.objects
-            .filter(user=user, is_used=False)
-            .order_by("-created_at")
-            .first()
-        )
-
-        if not otp or otp.code != code:
-            messages.error(request, "Incorrect code. Please try again.")
-            return render(request, "accounts/verify_otp.html", {
-                "form": form, "phone": phone,
-            })
-
-        if otp.is_expired:
-            messages.error(request, "That code has expired. Request a new one.")
-            return render(request, "accounts/verify_otp.html", {
-                "form": form, "phone": phone,
-            })
-
-        # Mark OTP used
-        otp.is_used = True
-        otp.save(update_fields=["is_used"])
-
-        # Mark phone verified
-        if not user.is_phone_verified:
-            user.is_phone_verified = True
-            user.save(update_fields=["is_phone_verified"])
-
-        # Log them in
-        user.backend = "apps.accounts.backends.PhoneOTPBackend"
         auth.login(request, user)
-        log_action(action="account.login_otp", actor=user, request=request)
-
-        # Clean up session keys
-        request.session.pop("otp_phone", None)
-        request.session.pop("otp_purpose", None)
+        log_action(action="account.login", actor=user, request=request)
 
         next_url = request.GET.get("next", "")
         if next_url:
             return redirect(next_url)
         return redirect("dashboard:home")
 
-    return render(request, "accounts/verify_otp.html", {
-        "form": form,
-        "phone": phone,
-    })
+    return render(request, "accounts/login.html", {"form": form})
 
 
 # ---------------------------------------------------------------------------
-# Resend OTP
-# ---------------------------------------------------------------------------
-
-@require_http_methods(["POST"])
-def resend_otp(request):
-    phone = request.session.get("otp_phone")
-    if not phone:
-        return redirect("accounts:login")
-
-    try:
-        user = User.objects.get(phone=phone)
-    except User.DoesNotExist:
-        return redirect("accounts:login")
-
-    _create_and_send_otp(user)
-    messages.success(request, "A new code has been sent to your phone.")
-    return redirect("accounts:verify_otp")
-
-
-# ---------------------------------------------------------------------------
-# Register — new user
+# Register — email + password
 # ---------------------------------------------------------------------------
 
 @require_http_methods(["GET", "POST"])
@@ -165,39 +52,25 @@ def register(request):
     if request.user.is_authenticated:
         return redirect("dashboard:home")
 
-    # Phone may have been carried over from login page
-    prefill_phone = request.session.get("pending_phone", "")
-
-    form = RegistrationForm(request.POST or None, initial={"phone": prefill_phone})
+    form = RegisterEmailForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
-        phone = form.cleaned_data.get("phone") or prefill_phone
-
-        if not phone:
-            form.add_error("phone", "A phone number is required.")
-            return render(request, "accounts/register.html", {"form": form})
-
-        # Create the user (no password needed)
         user = form.save(commit=False)
-        user.phone = phone
+        user.email = form.cleaned_data["email"].lower()
+        user.set_password(form.cleaned_data["password1"])
         user.role = User.BORROWER
-        user.set_unusable_password()
         user.save()
 
         log_action(action="account.registered", actor=user, target=user)
 
-        # Send OTP to verify the number
-        _create_and_send_otp(user)
-        request.session["otp_phone"] = phone
-        request.session["otp_purpose"] = "register"
-        request.session.pop("pending_phone", None)
+        user.backend = "apps.accounts.backends.EmailBackend"
+        auth.login(request, user)
+        messages.success(
+            request,
+            "Account created! Please upload your NRC and a photo of yourself to continue.",
+        )
+        return redirect("accounts:submit_nrc")
 
-        messages.success(request, "Account created! Please verify your phone number.")
-        return redirect("accounts:verify_otp")
-
-    return render(request, "accounts/register.html", {
-        "form": form,
-        "prefill_phone": prefill_phone,
-    })
+    return render(request, "accounts/register.html", {"form": form})
 
 
 # ---------------------------------------------------------------------------
@@ -212,8 +85,14 @@ def logout_view(request):
 
 
 # ---------------------------------------------------------------------------
-# Complete profile (stub — kept for URL compatibility)
+# OTP stubs (kept for URL compatibility)
 # ---------------------------------------------------------------------------
+
+def verify_otp_view(request):
+    return redirect("accounts:login")
+
+def resend_otp(request):
+    return redirect("accounts:login")
 
 def complete_profile(request):
     return redirect("dashboard:home")

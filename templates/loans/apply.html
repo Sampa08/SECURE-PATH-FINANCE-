@@ -115,6 +115,13 @@
                   <i class="bi bi-images me-1 text-primary"></i>Photos <span class="text-danger">*</span>
                   <span class="fw-normal text-muted small">(minimum 3, up to 4)</span>
                 </label>
+                {% if saved_photo_count %}
+                <div class="alert alert-success py-2 small mb-2">
+                  <i class="bi bi-check-circle me-1"></i>
+                  <strong>{{ saved_photo_count }} photo{{ saved_photo_count|pluralize }} already saved</strong>
+                  — you don't need to re-upload. Select new ones only if you want to replace them.
+                </div>
+                {% endif %}
                 {{ form.photos }}
                 {% if form.photos.errors %}<div class="text-danger small mt-1">{{ form.photos.errors.0 }}</div>{% endif %}
                 <div class="form-text">
@@ -131,6 +138,12 @@
                   <i class="bi bi-camera-video me-1 text-danger"></i>Video
                   <span class="fw-normal text-muted small">(recommended)</span>
                 </label>
+                {% if has_saved_video %}
+                <div class="alert alert-success py-2 small mb-2">
+                  <i class="bi bi-check-circle me-1"></i>
+                  <strong>Video already saved</strong> — leave blank to keep it, or upload a new one to replace it.
+                </div>
+                {% endif %}
                 {{ form.video }}
                 {% if form.video.errors %}<div class="text-danger small mt-1">{{ form.video.errors.0 }}</div>{% endif %}
                 <div class="form-text">Short clip showing all angles. MP4/MOV, max 50 MB.</div>
@@ -140,6 +153,12 @@
                 <label class="form-label fw-semibold">
                   <i class="bi bi-file-earmark-check me-1 text-success"></i>Proof of Ownership
                 </label>
+                {% if has_saved_proof %}
+                <div class="alert alert-success py-2 small mb-2">
+                  <i class="bi bi-check-circle me-1"></i>
+                  <strong>Proof of ownership already saved</strong> — leave blank to keep it.
+                </div>
+                {% endif %}
                 {{ form.proof_of_ownership }}
                 {% if form.proof_of_ownership.errors %}<div class="text-danger small">{{ form.proof_of_ownership.errors.0 }}</div>{% endif %}
                 <div class="form-text">Vehicle → logbook &nbsp;|&nbsp; Property → title deed &nbsp;|&nbsp; Electronics → receipt &nbsp;|&nbsp; Jewellery → valuation cert.</div>
@@ -434,7 +453,7 @@
   const agreeBox      = document.getElementById('agreeCheckbox');
 
   function updateSubmitBtn() {
-    var photoOk = photosInput && photosInput.files.length >= 3;
+    var photoOk = (photosInput && photosInput.files.length >= 3) || {{ saved_photo_count|default:0 }} >= 3;
     var agreed  = agreeBox && agreeBox.checked;
     if (submitBtn) submitBtn.disabled = !(photoOk && agreed);
   }
