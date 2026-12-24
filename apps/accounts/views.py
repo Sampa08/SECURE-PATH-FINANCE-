@@ -2,7 +2,9 @@ import logging
 from django.contrib import messages, auth
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, redirect, get_object_or_404
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_http_methods
+from django_ratelimit.decorators import ratelimit
 
 from .forms import EmailLoginForm, RegisterEmailForm, OTPForm, NRCDocumentForm
 from .models import User, OTPCode, NRCDocument
@@ -17,12 +19,20 @@ logger = logging.getLogger(__name__)
 # Login — email + password
 # ---------------------------------------------------------------------------
 
+@ratelimit(key="ip", rate="10/m", method="POST", block=False)
+@ratelimit(key="post:email", rate="5/m", method="POST", block=False)
 @require_http_methods(["GET", "POST"])
 def login_view(request):
     if request.user.is_authenticated:
         return redirect("dashboard:home")
 
     form = EmailLoginForm(request.POST or None)
+
+    if getattr(request, "limited", False):
+        log_action(action="account.login_throttled", request=request)
+        messages.error(request, "Too many attempts. Please wait a minute and try again.")
+        return render(request, "accounts/login.html", {"form": form})
+
     if request.method == "POST" and form.is_valid():
         email = form.cleaned_data["email"]
         password = form.cleaned_data["password"]
@@ -35,8 +45,13 @@ def login_view(request):
         auth.login(request, user)
         log_action(action="account.login", actor=user, request=request)
 
+        # Only ever redirect to a same-host URL (blocks open-redirect phishing).
         next_url = request.GET.get("next", "")
-        if next_url:
+        if next_url and url_has_allowed_host_and_scheme(
+            next_url,
+            allowed_hosts={request.get_host()},
+            require_https=request.is_secure(),
+        ):
             return redirect(next_url)
         return redirect("dashboard:home")
 
@@ -47,12 +62,19 @@ def login_view(request):
 # Register — email + password
 # ---------------------------------------------------------------------------
 
+@ratelimit(key="ip", rate="5/h", method="POST", block=False)
 @require_http_methods(["GET", "POST"])
 def register(request):
     if request.user.is_authenticated:
         return redirect("dashboard:home")
 
     form = RegisterEmailForm(request.POST or None)
+
+    if getattr(request, "limited", False):
+        log_action(action="account.register_throttled", request=request)
+        messages.error(request, "Too many sign-up attempts. Please try again later.")
+        return render(request, "accounts/register.html", {"form": form})
+
     if request.method == "POST" and form.is_valid():
         user = form.save(commit=False)
         user.email = form.cleaned_data["email"].lower()
@@ -173,21 +195,27 @@ def serve_private_media(request, filepath):
     from django.http import FileResponse, Http404
     from django.conf import settings
 
-    full_path = os.path.normpath(os.path.join(settings.MEDIA_ROOT, filepath))
+    media_root = os.path.realpath(str(settings.MEDIA_ROOT))
+    full_path = os.path.realpath(os.path.join(media_root, filepath))
 
-    if not full_path.startswith(str(settings.MEDIA_ROOT)):
+    # Containment check — defeats "../" traversal and symlink escapes.
+    try:
+        if os.path.commonpath([media_root, full_path]) != media_root:
+            raise Http404
+    except ValueError:
         raise Http404
-    if not os.path.exists(full_path):
+    if not os.path.isfile(full_path):
         raise Http404
 
     user = request.user
     if user.role == User.BORROWER:
-        media_root = str(settings.MEDIA_ROOT)
         allowed_prefixes = [
             os.path.join(media_root, "nrc", f"user_{user.pk}"),
             os.path.join(media_root, "proof_of_payment", f"user_{user.pk}"),
         ]
-        allowed = any(full_path.startswith(p) for p in allowed_prefixes)
+        allowed = any(
+            full_path == p or full_path.startswith(p + os.sep) for p in allowed_prefixes
+        )
 
         if not allowed:
             rel_parts = os.path.relpath(full_path, media_root).replace("\\", "/").split("/")
@@ -210,4 +238,13 @@ def serve_private_media(request, filepath):
             raise Http404
 
     content_type, _ = mimetypes.guess_type(full_path)
-    return FileResponse(open(full_path, "rb"), content_type=content_type or "application/octet-stream")
+    response = FileResponse(
+        open(full_path, "rb"), content_type=content_type or "application/octet-stream"
+    )
+    response["X-Content-Type-Options"] = "nosniff"
+    if not (content_type or "").startswith("image/"):
+        # Force download for non-images so uploaded docs can't render inline.
+        response["Content-Disposition"] = (
+            f'attachment; filename="{os.path.basename(full_path)}"'
+        )
+    return response
