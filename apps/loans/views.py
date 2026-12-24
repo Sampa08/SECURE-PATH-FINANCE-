@@ -112,11 +112,16 @@ def apply_step1(request):
         video  = request.FILES.get("video")  or (saved_video[0]  if saved_video  else None)
         proof  = request.FILES.get("proof_of_ownership") or (saved_proof[0] if saved_proof else None)
 
+        COLLATERAL_THRESHOLD = Decimal("500")
+
         if form.is_valid():
-            if len(photos) < 3:
+            d = form.cleaned_data
+            needs_collateral = d["requested_amount"] > COLLATERAL_THRESHOLD
+
+            # Enforce 3-photo minimum only when collateral is required
+            if needs_collateral and len(photos) < 3:
                 form.add_error("photos", "Please upload at least 3 photos (front, back and sides).")
             else:
-                d = form.cleaned_data
                 product = LoanProduct.objects.filter(is_active=True).first()
 
                 app = submit_application(
@@ -134,20 +139,21 @@ def apply_step1(request):
                 app.save(update_fields=["employment_status", "monthly_income",
                                         "contact_phone", "updated_at"])
 
-                collateral = CollateralItem(
-                    application=app,
-                    category=d["collateral_category"],
-                    description=d["collateral_description"],
-                    estimated_value_zmw=d["estimated_value"],
-                )
-                if len(photos) > 0: collateral.photo_1 = photos[0]
-                if len(photos) > 1: collateral.photo_2 = photos[1]
-                if len(photos) > 2: collateral.photo_3 = photos[2]
-                if len(photos) > 3: collateral.photo_4 = photos[3]
-                if proof:  collateral.proof_of_ownership_doc = proof
-                if video:  collateral.video = video
-                collateral.delivery_method = d.get("delivery_method", "yango_self")
-                collateral.save()
+                if needs_collateral:
+                    collateral = CollateralItem(
+                        application=app,
+                        category=d["collateral_category"],
+                        description=d["collateral_description"],
+                        estimated_value_zmw=d["estimated_value"],
+                    )
+                    if len(photos) > 0: collateral.photo_1 = photos[0]
+                    if len(photos) > 1: collateral.photo_2 = photos[1]
+                    if len(photos) > 2: collateral.photo_3 = photos[2]
+                    if len(photos) > 3: collateral.photo_4 = photos[3]
+                    if proof:  collateral.proof_of_ownership_doc = proof
+                    if video:  collateral.video = video
+                    collateral.delivery_method = d.get("delivery_method", "yango_self")
+                    collateral.save()
 
                 # Clean up temp files
                 _clear_tmp_files(request.session, "_tmp_photos", "_tmp_video", "_tmp_proof")
@@ -172,6 +178,7 @@ def apply_step1(request):
         "saved_photo_count": len(saved_photos),
         "has_saved_video": bool(saved_video),
         "has_saved_proof": bool(saved_proof),
+        "collateral_threshold": 500,
     })
 
 

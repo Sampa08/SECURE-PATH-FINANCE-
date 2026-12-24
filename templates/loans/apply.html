@@ -97,6 +97,20 @@
             </div>
           </div>
 
+          <!-- No-collateral notice (shown for amounts ≤ 500) -->
+          <div id="noCollateralNotice" class="spf-card mb-4" style="display:none;">
+            <div class="spf-card-body d-flex align-items-start gap-3">
+              <i class="bi bi-check-circle-fill text-success fs-5 flex-shrink-0 mt-1"></i>
+              <div>
+                <div class="fw-semibold mb-1" style="color: var(--spf-text);">No collateral required</div>
+                <div class="spf-meta">Loans of ZMW 500 or less do not require collateral. You can proceed straight to the loan agreement.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Collateral sections — only shown when amount > 500 -->
+          <div id="collateralSections">
+
           <!-- 03 Collateral Details -->
           <div class="spf-card mb-4">
             <div class="spf-card-header">
@@ -225,6 +239,8 @@
             </div>
           </div>
 
+          </div><!-- end #collateralSections -->
+
           <!-- 06 Loan Agreement -->
           <div class="spf-card mb-4" id="agreementCard">
             <div class="spf-card-header">
@@ -264,7 +280,7 @@
             </button>
           </div>
           <p class="spf-meta-xs mb-5">
-            Submission is locked until at least 3 asset photos are attached and the loan agreement is accepted.
+            For loans over ZMW 500, submission is locked until at least 3 asset photos are attached and the loan agreement is accepted. For loans of ZMW 500 or less, only the loan agreement acceptance is required.
           </p>
 
         </div>
@@ -449,6 +465,8 @@
 </style>
 <script>
 (function () {
+  const COLLATERAL_THRESHOLD = {{ collateral_threshold|default:500 }};
+
   const amountInput  = document.getElementById('id_requested_amount');
   const calcMonthly  = document.getElementById('calcMonthly');
   const calcAmount   = document.getElementById('calcAmount');
@@ -456,6 +474,9 @@
   const calcRate     = document.getElementById('calcRate');
   const calcInterest = document.getElementById('calcInterest');
   const calcTotal    = document.getElementById('calcTotal');
+
+  const collateralSections  = document.getElementById('collateralSections');
+  const noCollateralNotice  = document.getElementById('noCollateralNotice');
 
   const RATES  = {1: 0.15, 2: 0.20, 3: 0.25, 4: 0.30};
   const LABELS = {1: '1 Week', 2: '2 Weeks', 3: '3 Weeks', 4: '4 Weeks'};
@@ -467,6 +488,18 @@
   function getWeeks() {
     const c = document.querySelector('input[name="requested_period_months"]:checked');
     return c ? parseInt(c.value) : 1;
+  }
+
+  function needsCollateral() {
+    const p = parseFloat(amountInput ? amountInput.value : 0) || 0;
+    return p > COLLATERAL_THRESHOLD;
+  }
+
+  function toggleCollateral() {
+    const show = needsCollateral();
+    if (collateralSections) collateralSections.style.display = show ? '' : 'none';
+    if (noCollateralNotice) noCollateralNotice.style.display = (amountInput && amountInput.value && !show) ? '' : 'none';
+    updateSubmitBtn();
   }
 
   function recalc() {
@@ -491,11 +524,12 @@
     if (calcTotal)    calcTotal.textContent    = zmw(total);
   }
 
-  if (amountInput) amountInput.addEventListener('input', recalc);
+  if (amountInput) amountInput.addEventListener('input', function() { recalc(); toggleCollateral(); });
   document.querySelectorAll('input[name="requested_period_months"]').forEach(function(r) {
     r.addEventListener('change', recalc);
   });
   recalc();
+  toggleCollateral();
 
   const photosInput   = document.getElementById('id_photos');
   const previewStrip  = document.getElementById('photoPreviewStrip');
@@ -504,7 +538,10 @@
   const agreeBox      = document.getElementById('agreeCheckbox');
 
   function updateSubmitBtn() {
-    var photoOk = (photosInput && photosInput.files.length >= 3) || {{ saved_photo_count|default:0 }} >= 3;
+    var requiresCollateral = needsCollateral();
+    var photoOk = !requiresCollateral ||
+                  (photosInput && photosInput.files.length >= 3) ||
+                  {{ saved_photo_count|default:0 }} >= 3;
     var agreed  = agreeBox && agreeBox.checked;
     if (submitBtn) submitBtn.disabled = !(photoOk && agreed);
   }

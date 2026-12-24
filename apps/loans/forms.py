@@ -107,14 +107,16 @@ class LoanApplicationForm(forms.Form):
         }),
     )
 
-    # --- Collateral ---
+    # --- Collateral (only required when requested_amount > 500) ---
     collateral_category = forms.ChoiceField(
         label="Type of collateral",
+        required=False,
         choices=[("", "— Select —")] + list(CollateralItem.CATEGORY_CHOICES),
         widget=forms.Select(attrs={"class": "form-select"}),
     )
     collateral_description = forms.CharField(
         label="Describe the item",
+        required=False,
         widget=forms.Textarea(attrs={
             "class": "form-control",
             "rows": 3,
@@ -128,6 +130,7 @@ class LoanApplicationForm(forms.Form):
         label="Your estimated value (ZMW)",
         min_value=Decimal("1"),
         decimal_places=2,
+        required=False,
         widget=forms.NumberInput(attrs={
             "class": "form-control",
             "placeholder": "e.g. 8000",
@@ -156,6 +159,7 @@ class LoanApplicationForm(forms.Form):
     # Single multi-image upload field (front, back, sides — min 3)
     photos = MultipleFileField(
         label="Photos of Collateral",
+        required=False,
         widget=MultipleFileInput(attrs={
             "class": "form-control",
             "accept": "image/*",
@@ -171,6 +175,7 @@ class LoanApplicationForm(forms.Form):
     ]
     delivery_method = forms.ChoiceField(
         label="How will you deliver the collateral to us?",
+        required=False,
         choices=DELIVERY_CHOICES,
         initial="yango_self",
         widget=forms.RadioSelect(),
@@ -182,14 +187,28 @@ class LoanApplicationForm(forms.Form):
         error_messages={"required": "You must read and agree to the loan agreement before submitting."},
     )
 
+    # Threshold above which collateral is required
+    COLLATERAL_THRESHOLD = Decimal("500")
+
+    def clean(self):
+        cleaned = super().clean()
+        amount = cleaned.get("requested_amount")
+
+        if amount and amount > self.COLLATERAL_THRESHOLD:
+            if not cleaned.get("collateral_category"):
+                self.add_error("collateral_category", "Asset category is required for loans over ZMW 500.")
+            if not cleaned.get("collateral_description"):
+                self.add_error("collateral_description", "Asset description is required for loans over ZMW 500.")
+            if not cleaned.get("estimated_value"):
+                self.add_error("estimated_value", "Estimated value is required for loans over ZMW 500.")
+
+        return cleaned
+
     def clean_photos(self):
-        # Django's FileField only captures one file when multiple=True
-        # We handle multiple files in the view via request.FILES.getlist
-        # This just validates the first file is present
-        f = self.cleaned_data.get("photos")
-        if not f:
-            raise forms.ValidationError("Please upload at least 3 photos.")
-        return f
+        # Django's FileField only captures one file when multiple=True.
+        # Validation against the 3-photo minimum is enforced in the view
+        # (which has access to request.FILES.getlist). Here we just pass through.
+        return self.cleaned_data.get("photos")
 
     def _check_size(self, f, max_mb=5):
         if f and hasattr(f, "size") and f.size > max_mb * 1024 * 1024:
