@@ -1,15 +1,13 @@
 {% extends "base.html" %}
-{% block title %}Create Account — Secure Path Finance{% endblock %}
+{% block title %}Open Account — Secure Path Finance{% endblock %}
 
 {% block content %}
-<div class="spf-auth-card" style="max-width: 500px;">
+<div class="spf-auth-card is-wide">
   <div class="mb-4">
-    <span class="spf-badge spf-badge-info mb-2">
-      <i class="bi bi-person-plus-fill"></i> Step 1 of 2 &middot; Account Setup
-    </span>
-    <h1 class="h4 fw-bold mb-1">Create your account</h1>
-    <p class="text-muted small mb-0">
-      Enter your details exactly as shown on your Zambian National Registration Card.
+    <span class="spf-kicker spf-kicker-brass d-block mb-2">Step 1 of 2 &middot; Registration</span>
+    <h1 class="spf-page-title-serif mb-2">Create borrower account</h1>
+    <p class="spf-meta mb-0">
+      Provide your legal details exactly as printed on your Zambian National Registration Card.
     </p>
   </div>
 
@@ -17,16 +15,17 @@
     {% csrf_token %}
 
     {% if form.non_field_errors %}
-    <div class="alert alert-danger py-2 px-3 small rounded-3 mb-3">
-      {{ form.non_field_errors.0 }}
+    <div class="alert alert-danger spf-alert d-flex align-items-center gap-2 mb-3" role="alert">
+      <i class="bi bi-exclamation-circle-fill flex-shrink-0"></i>
+      <span>{{ form.non_field_errors.0 }}</span>
     </div>
     {% endif %}
 
     <div class="mb-3">
-      <label class="form-label" for="{{ form.full_name.id_for_label }}">Full Name</label>
+      <label class="form-label" for="{{ form.full_name.id_for_label }}">Full legal name</label>
       {{ form.full_name }}
       {% if form.full_name.errors %}
-        <div class="text-danger small mt-1">
+        <div class="text-danger spf-meta-xs mt-1">
           <i class="bi bi-exclamation-circle me-1"></i>{{ form.full_name.errors.0 }}
         </div>
       {% endif %}
@@ -34,19 +33,19 @@
 
     <div class="row g-3 mb-3">
       <div class="col-sm-6">
-        <label class="form-label" for="{{ form.email.id_for_label }}">Email Address</label>
+        <label class="form-label" for="{{ form.email.id_for_label }}">Email address</label>
         {{ form.email }}
         {% if form.email.errors %}
-          <div class="text-danger small mt-1">
+          <div class="text-danger spf-meta-xs mt-1">
             <i class="bi bi-exclamation-circle me-1"></i>{{ form.email.errors.0 }}
           </div>
         {% endif %}
       </div>
       <div class="col-sm-6">
-        <label class="form-label" for="{{ form.nrc_number.id_for_label }}">NRC Number</label>
+        <label class="form-label" for="{{ form.nrc_number.id_for_label }}">NRC number</label>
         {{ form.nrc_number }}
         {% if form.nrc_number.errors %}
-          <div class="text-danger small mt-1">
+          <div class="text-danger spf-meta-xs mt-1">
             <i class="bi bi-exclamation-circle me-1"></i>{{ form.nrc_number.errors.0 }}
           </div>
         {% endif %}
@@ -63,7 +62,7 @@
         </button>
       </div>
       {% if form.password1.errors %}
-        <div class="text-danger small mt-1">
+        <div class="text-danger spf-meta-xs mt-1">
           <i class="bi bi-exclamation-circle me-1"></i>{{ form.password1.errors.0 }}
         </div>
       {% endif %}
@@ -71,7 +70,7 @@
     </div>
 
     <div class="mb-4">
-      <label class="form-label" for="{{ form.password2.id_for_label }}">Confirm Password</label>
+      <label class="form-label" for="{{ form.password2.id_for_label }}">Confirm password</label>
       <div class="spf-password-wrap">
         {{ form.password2 }}
         <button type="button" class="spf-password-toggle" data-toggle-password aria-label="Show password">
@@ -79,7 +78,7 @@
         </button>
       </div>
       {% if form.password2.errors %}
-        <div class="text-danger small mt-1">
+        <div class="text-danger spf-meta-xs mt-1">
           <i class="bi bi-exclamation-circle me-1"></i>{{ form.password2.errors.0 }}
         </div>
       {% endif %}
@@ -87,13 +86,13 @@
 
     <div class="d-grid">
       <button type="submit" class="btn btn-primary btn-lg">
-        Continue to NRC Upload <i class="bi bi-arrow-right ms-1"></i>
+        Continue to identity setup <i class="bi bi-arrow-right ms-1"></i>
       </button>
     </div>
   </form>
 
-  <div class="border-top mt-4 pt-3 text-center">
-    <p class="small text-muted mb-0">
+  <div class="pt-4 mt-4 border-top">
+    <p class="spf-meta text-center mb-0">
       Already have an account?
       <a href="{% url 'accounts:login' %}" class="fw-semibold text-decoration-none">Sign in</a>
     </p>

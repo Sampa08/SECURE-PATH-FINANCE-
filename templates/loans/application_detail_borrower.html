@@ -1,96 +1,155 @@
 {% extends "base.html" %}
-{% block title %}Loan Application #{{ app.pk }}{% endblock %}
+{% block title %}Application #{{ app.pk }} — Secure Path Finance{% endblock %}
 
 {% block content %}
-<div class="mb-3">
-  <a href="{% url 'loans:my_applications' %}" class="text-muted small">
-    <i class="bi bi-arrow-left me-1"></i>My Applications
-  </a>
+<div class="spf-page-head has-rule">
+  <div>
+    <a href="{% url 'loans:my_applications' %}" class="spf-back-link">
+      <i class="bi bi-arrow-left"></i>My applications
+    </a>
+    <h1 class="spf-page-title-serif">Application #{{ app.pk }}</h1>
+    <p class="spf-page-sub">Submitted <span class="spf-mono">{{ app.applied_at|date:"d M Y" }}</span></p>
+  </div>
+  <span class="spf-badge bg-{{ app.borrower_status_colour }}">{{ app.borrower_status_label }}</span>
 </div>
 
 <div class="row g-4">
   <!-- Left column -->
   <div class="col-lg-8">
 
-    <!-- Status banner -->
-    <div class="card border-0 shadow-sm mb-4 border-start border-5 border-{{ app.borrower_status_colour }}">
-      <div class="card-body d-flex justify-content-between align-items-center">
-        <div>
-          <div class="text-muted small">Application #{{ app.pk }} &middot; {{ app.applied_at|date:"d M Y" }}</div>
-          <h5 class="fw-bold mb-0">ZMW {{ app.requested_amount|floatformat:2 }}</h5>
-          <div class="text-muted small">{{ app.requested_period_months }} week(s) &middot; {{ app.purpose|default:"No purpose stated" }}</div>
-        </div>
-        <span class="badge bg-{{ app.borrower_status_colour }} fs-6">{{ app.borrower_status_label }}</span>
+    <!-- Overview Ledger Strip -->
+    <div class="spf-metrics cols-3 mb-4">
+      <div class="spf-metric">
+        <div class="spf-metric-label">Requested amount</div>
+        <div class="spf-metric-value is-compact">ZMW {{ app.requested_amount|floatformat:2 }}</div>
+      </div>
+      <div class="spf-metric">
+        <div class="spf-metric-label">Requested tenor</div>
+        <div class="spf-metric-value is-compact">{{ app.requested_period_months }} wk{% if app.requested_period_months != 1 %}s{% endif %}</div>
+      </div>
+      <div class="spf-metric">
+        <div class="spf-metric-label">Status</div>
+        <div class="spf-metric-value is-compact" style="font-family: var(--spf-font-sans); font-weight: 600;">{{ app.borrower_status_label }}</div>
       </div>
     </div>
 
-    <!-- Approved terms -->
-    {% if app.status == 'approved' or app.status == 'disbursed' %}
-    <div class="card border-0 shadow-sm mb-4 border-start border-5 border-success">
-      <div class="card-header bg-white py-3">
-        <h6 class="fw-bold mb-0 text-success">
-          <i class="bi bi-check-circle me-2"></i>Your Loan Has Been Approved
-        </h6>
+    {% if app.purpose %}
+    <div class="spf-card mb-4">
+      <div class="spf-card-header">
+        <h2 class="spf-card-title">Stated purpose</h2>
       </div>
-      <div class="card-body">
-        <div class="row g-3 text-center mb-3">
-          <div class="col-6 col-md-3">
-            <div class="text-muted small">Approved Amount</div>
-            <div class="fw-bold fs-5 text-success">ZMW {{ app.approved_amount|floatformat:2 }}</div>
-          </div>
-          <div class="col-6 col-md-3">
-            <div class="text-muted small">Period</div>
-            <div class="fw-bold fs-5">{{ app.approved_period_weeks }} week(s)</div>
-          </div>
-          <div class="col-6 col-md-3">
-            <div class="text-muted small">Interest</div>
-            <div class="fw-bold fs-5">{{ app.interest_rate_percent }}%</div>
-          </div>
-          <div class="col-6 col-md-3">
-            <div class="text-muted small">Total Repayable</div>
-            <div class="fw-bold fs-5">ZMW {{ app.total_repayable|floatformat:2 }}</div>
-          </div>
+      <div class="spf-card-body">
+        <p class="mb-0" style="color: var(--spf-text-secondary);">{{ app.purpose }}</p>
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Approved Terms / Printable Institutional Summary -->
+    {% if app.status == 'approved' or app.status == 'disbursed' or app.status == 'repaying' or app.status == 'closed' %}
+    <div class="spf-card spf-term-sheet mb-4 overflow-hidden" id="loanReceipt">
+      <div class="spf-card-header">
+        <div class="d-flex align-items-center gap-2">
+          <img src="/static/icons/logo-mark.svg" alt="" width="24" height="24" class="rounded-1 d-none d-print-inline-block" />
+          <h2 class="spf-card-title">Approved loan summary</h2>
         </div>
-        {% if app.status == 'approved' %}
-        <div class="alert alert-success mb-0">
-          <i class="bi bi-info-circle me-2"></i>
-          Our team will contact you shortly to arrange the disbursement of your funds.
+        <button onclick="window.print()" class="btn btn-sm btn-outline-secondary spf-no-print">
+          <i class="bi bi-printer me-1"></i>Print summary
+        </button>
+      </div>
+
+      <div class="spf-term-total">
+        <div>
+          <div class="spf-field-label mb-0">Total repayable</div>
+          {% if collateral.yango_delivery_cost_zmw %}
+            <div class="spf-meta-xs">Includes ZMW {{ collateral.yango_delivery_cost_zmw|floatformat:2 }} Yango delivery fee</div>
+          {% else %}
+            <div class="spf-meta-xs">Reference #SPF-{{ app.pk }}</div>
+          {% endif %}
         </div>
-        {% else %}
-        <div class="alert alert-success mb-0">
-          <i class="bi bi-check-circle me-2"></i>
-          Your loan funds have been disbursed. Please repay ZMW {{ app.total_repayable|floatformat:2 }} within {{ app.approved_period_weeks }} week(s).
+        <div class="spf-term-total-val text-success">ZMW {{ app.total_repayable|floatformat:2 }}</div>
+      </div>
+
+      <div class="spf-card-body">
+        <div class="spf-field-label mb-2">Loan terms</div>
+        <div class="spf-kv">
+          <span class="spf-kv-key">Requested amount</span>
+          <span class="spf-kv-val spf-mono">ZMW {{ app.requested_amount|floatformat:2 }}</span>
+        </div>
+        <div class="spf-kv">
+          <span class="spf-kv-key">Approved amount</span>
+          <span class="spf-kv-val spf-mono text-success">ZMW {{ app.approved_amount|floatformat:2 }}</span>
+        </div>
+        <div class="spf-kv">
+          <span class="spf-kv-key">Repayment period</span>
+          <span class="spf-kv-val">{{ app.approved_period_weeks }} week(s)</span>
+        </div>
+        <div class="spf-kv">
+          <span class="spf-kv-key">Interest rate</span>
+          <span class="spf-kv-val spf-mono">{{ app.interest_rate_percent }}% flat</span>
+        </div>
+        {% if app.approved_amount and app.interest_rate_percent %}
+        <div class="spf-kv">
+          <span class="spf-kv-key">Interest charge</span>
+          <span class="spf-kv-val spf-mono">ZMW {% widthratio app.approved_amount 100 app.interest_rate_percent %}</span>
         </div>
         {% endif %}
+        {% if collateral.yango_delivery_cost_zmw %}
+        <div class="spf-kv">
+          <span class="spf-kv-key">Yango delivery fee</span>
+          <span class="spf-kv-val spf-mono text-warning">+ ZMW {{ collateral.yango_delivery_cost_zmw|floatformat:2 }}</span>
+        </div>
+        {% endif %}
+
+        {% if collateral %}
+        <hr class="spf-rule my-3" />
+        <div class="spf-field-label mb-2">Collateral reference</div>
+        <div class="spf-kv">
+          <span class="spf-kv-key">Category</span>
+          <span class="spf-kv-val">{{ collateral.get_category_display }}</span>
+        </div>
+        <div class="spf-kv">
+          <span class="spf-kv-key">Description</span>
+          <span class="spf-kv-val">{{ collateral.description|truncatechars:50 }}</span>
+        </div>
+        <div class="spf-kv pb-0">
+          <span class="spf-kv-key">Borrower estimate</span>
+          <span class="spf-kv-val spf-mono">ZMW {{ collateral.estimated_value_zmw|floatformat:2 }}</span>
+        </div>
+        {% endif %}
+
+        <div class="spf-meta-xs text-center mt-4 pt-3 border-top">
+          Digital loan summary issued by <strong>Secure Path Finance Ltd</strong>, Lusaka, Zambia. Retain for your records.
+        </div>
       </div>
     </div>
     {% endif %}
 
     <!-- Collateral -->
     {% if collateral %}
-    <div class="card border-0 shadow-sm">
-      <div class="card-header bg-white py-3">
-        <h6 class="fw-bold mb-0">
-          <i class="bi bi-box-seam me-2"></i>Your Collateral
-        </h6>
+    <div class="spf-card spf-no-print">
+      <div class="spf-card-header">
+        <h2 class="spf-card-title">Collateral pledged</h2>
       </div>
-      <div class="card-body">
-        <dl class="row mb-0">
-          <dt class="col-sm-4 text-muted">Type</dt>
-          <dd class="col-sm-8">{{ collateral.get_category_display }}</dd>
-          <dt class="col-sm-4 text-muted">Description</dt>
-          <dd class="col-sm-8">{{ collateral.description }}</dd>
-          <dt class="col-sm-4 text-muted">Your Estimate</dt>
-          <dd class="col-sm-8">ZMW {{ collateral.estimated_value_zmw|floatformat:2 }}</dd>
-        </dl>
+      <div class="spf-card-body">
+        <div class="spf-kv pt-0">
+          <span class="spf-kv-key">Category</span>
+          <span class="spf-kv-val">{{ collateral.get_category_display }}</span>
+        </div>
+        <div class="spf-kv">
+          <span class="spf-kv-key">Description</span>
+          <span class="spf-kv-val">{{ collateral.description }}</span>
+        </div>
+        <div class="spf-kv {% if not collateral.photos %}pb-0{% endif %}">
+          <span class="spf-kv-key">Borrower estimate</span>
+          <span class="spf-kv-val spf-mono">ZMW {{ collateral.estimated_value_zmw|floatformat:2 }}</span>
+        </div>
 
         {% if collateral.photos %}
         <div class="row g-2 mt-3">
           {% for photo in collateral.photos %}
           <div class="col-6 col-md-3">
             <a href="{{ photo.url }}" target="_blank" rel="noopener noreferrer">
-              <img src="{{ photo.url }}" class="img-fluid rounded border" alt="Collateral photo"
-                   style="object-fit:cover; height:160px; width:100%;" />
+              <img src="{{ photo.url }}" class="spf-thumb" alt="Collateral photo" />
             </a>
           </div>
           {% endfor %}
@@ -102,85 +161,88 @@
 
   </div>
 
-  <!-- Right column: progress -->
-  <div class="col-lg-4">
-    <div class="card border-0 shadow-sm">
-      <div class="card-header bg-white py-3">
-        <h6 class="fw-bold mb-0"><i class="bi bi-clock-history me-2"></i>Application Progress</h6>
+  <!-- Right column: timeline -->
+  <div class="col-lg-4 spf-no-print">
+    <div class="spf-card">
+      <div class="spf-card-header">
+        <h2 class="spf-card-title">Application progress</h2>
       </div>
-      <div class="card-body p-3">
+      <div class="spf-card-body">
         {% with s=app.status %}
+        <ol class="spf-timeline">
 
-        <!-- Step 1: Submitted -->
-        <div class="d-flex align-items-center gap-3 mb-4">
-          <i class="bi bi-check-circle-fill text-success fs-4"></i>
-          <div>
-            <div class="fw-semibold small">Application Submitted</div>
-            <div class="text-muted" style="font-size:0.75rem;">{{ app.applied_at|date:"d M Y" }}</div>
-          </div>
-        </div>
-
-        <!-- Step 2: Under Review -->
-        <div class="d-flex align-items-center gap-3 mb-4">
-          {% if s == 'applied' %}
-            <i class="bi bi-arrow-right-circle-fill text-primary fs-4"></i>
+          <li class="spf-timeline-item is-done">
+            <span class="spf-timeline-dot"><i class="bi bi-check-lg"></i></span>
             <div>
-              <div class="fw-semibold small">Under Review</div>
-              <div class="text-muted" style="font-size:0.75rem;">Our team is reviewing your application</div>
+              <div class="fw-medium small" style="color: var(--spf-text);">Application submitted</div>
+              <div class="spf-meta-xs spf-mono">{{ app.applied_at|date:"d M Y" }}</div>
             </div>
-          {% elif s in 'approved disbursed repaying closed' %}
-            <i class="bi bi-check-circle-fill text-success fs-4"></i>
-            <div><div class="fw-semibold small text-muted">Reviewed</div></div>
-          {% elif s == 'rejected' %}
-            <i class="bi bi-x-circle-fill text-danger fs-4"></i>
-            <div>
-              <div class="fw-semibold small text-danger">Declined</div>
-              <div class="text-muted" style="font-size:0.75rem;">{{ app.rejection_reason }}</div>
-            </div>
-          {% else %}
-            <i class="bi bi-circle text-muted fs-4"></i>
-            <div><div class="text-muted small">Under Review</div></div>
-          {% endif %}
-        </div>
+          </li>
 
-        <!-- Step 3: Approved -->
-        <div class="d-flex align-items-center gap-3 mb-4">
-          {% if s == 'approved' %}
-            <i class="bi bi-arrow-right-circle-fill text-primary fs-4"></i>
+          <li class="spf-timeline-item {% if s == 'applied' %}is-current{% elif s in 'approved disbursed repaying closed' %}is-done{% elif s == 'rejected' %}is-error{% endif %}">
+            <span class="spf-timeline-dot">
+              {% if s in 'approved disbursed repaying closed' %}<i class="bi bi-check-lg"></i>{% elif s == 'rejected' %}<i class="bi bi-x-lg"></i>{% else %}2{% endif %}
+            </span>
             <div>
-              <div class="fw-semibold small">Loan Approved</div>
-              <div class="text-muted" style="font-size:0.75rem;">We will contact you to arrange disbursement</div>
+              {% if s == 'applied' %}
+                <div class="fw-medium small" style="color: var(--spf-text);">Under review</div>
+                <div class="spf-meta-xs">An officer is assessing your application and collateral.</div>
+              {% elif s in 'approved disbursed repaying closed' %}
+                <div class="fw-medium small text-muted">Reviewed</div>
+              {% elif s == 'rejected' %}
+                <div class="fw-medium small text-danger">Declined</div>
+                <div class="spf-meta-xs mt-1">{{ app.rejection_reason }}</div>
+              {% else %}
+                <div class="spf-meta small">Under review</div>
+              {% endif %}
             </div>
-          {% elif s in 'disbursed repaying closed' %}
-            <i class="bi bi-check-circle-fill text-success fs-4"></i>
-            <div><div class="fw-semibold small text-muted">Approved</div></div>
-          {% else %}
-            <i class="bi bi-circle text-muted fs-4"></i>
-            <div><div class="text-muted small">Loan Approved</div></div>
-          {% endif %}
-        </div>
+          </li>
 
-        <!-- Step 4: Disbursed -->
-        <div class="d-flex align-items-center gap-3">
-          {% if s == 'disbursed' or s == 'repaying' %}
-            <i class="bi bi-arrow-right-circle-fill text-primary fs-4"></i>
+          <li class="spf-timeline-item {% if s == 'approved' %}is-current{% elif s in 'disbursed repaying closed' %}is-done{% endif %}">
+            <span class="spf-timeline-dot">
+              {% if s in 'disbursed repaying closed' %}<i class="bi bi-check-lg"></i>{% else %}3{% endif %}
+            </span>
             <div>
-              <div class="fw-semibold small">Funds Disbursed</div>
-              <div class="text-muted" style="font-size:0.75rem;">Repay within {{ app.approved_period_weeks }} week(s)</div>
+              {% if s == 'approved' %}
+                <div class="fw-medium small" style="color: var(--spf-text);">Approved</div>
+                <div class="spf-meta-xs">Our office will contact you regarding collateral handover and payout.</div>
+              {% elif s in 'disbursed repaying closed' %}
+                <div class="fw-medium small text-muted">Approved</div>
+              {% else %}
+                <div class="spf-meta small">Approval</div>
+              {% endif %}
             </div>
-          {% elif s == 'closed' %}
-            <i class="bi bi-check-circle-fill text-success fs-4"></i>
-            <div><div class="fw-semibold small text-muted">Loan Repaid & Closed</div></div>
-          {% else %}
-            <i class="bi bi-circle text-muted fs-4"></i>
-            <div><div class="text-muted small">Funds Disbursed</div></div>
-          {% endif %}
-        </div>
+          </li>
 
+          <li class="spf-timeline-item {% if s == 'disbursed' or s == 'repaying' %}is-current{% elif s == 'closed' %}is-done{% endif %}">
+            <span class="spf-timeline-dot">
+              {% if s == 'closed' %}<i class="bi bi-check-lg"></i>{% else %}4{% endif %}
+            </span>
+            <div>
+              {% if s == 'disbursed' or s == 'repaying' %}
+                <div class="fw-medium small" style="color: var(--spf-text);">Funds disbursed</div>
+                <div class="spf-meta-xs">Due within {{ app.approved_period_weeks }} week(s).</div>
+              {% elif s == 'closed' %}
+                <div class="fw-medium small text-muted">Repaid &amp; closed</div>
+              {% else %}
+                <div class="spf-meta small">Disbursement</div>
+              {% endif %}
+            </div>
+          </li>
+
+        </ol>
         {% endwith %}
       </div>
     </div>
   </div>
-
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<style>
+@media print {
+  .col-lg-4, .spf-page-head, .spf-no-print { display: none !important; }
+  .col-lg-8 { width: 100% !important; flex: 0 0 100% !important; max-width: 100% !important; }
+}
+</style>
 {% endblock %}

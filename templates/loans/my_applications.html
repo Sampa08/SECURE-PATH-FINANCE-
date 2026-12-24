@@ -1,67 +1,97 @@
 {% extends "base.html" %}
-{% block title %}My Loan Applications{% endblock %}
+{% block title %}My Applications — Secure Path Finance{% endblock %}
 
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-4">
-  <h5 class="fw-bold mb-0">My Loan Applications</h5>
+<div class="spf-page-head has-rule">
+  <div>
+    <span class="spf-kicker spf-kicker-brass d-block mb-1">Financing History</span>
+    <h1 class="spf-page-title-serif">My applications</h1>
+    <p class="spf-page-sub">Track the status and approved terms of every loan request you have submitted.</p>
+  </div>
+  {% if has_outstanding %}
+  <span class="btn btn-outline-secondary disabled" title="You have an outstanding loan">
+    <i class="bi bi-lock me-1"></i>New application
+  </span>
+  {% else %}
   <a href="{% url 'loans:apply_step1' %}" class="btn btn-primary">
-    <i class="bi bi-plus-lg me-1"></i>New Application
+    <i class="bi bi-plus-lg me-1"></i>New application
   </a>
+  {% endif %}
 </div>
 
 {% if applications %}
-<div class="row g-3">
-  {% for app in applications %}
-  <div class="col-12">
-    <a href="{% url 'loans:application_detail_borrower' app.pk %}"
-       class="text-decoration-none text-dark">
-    <div class="card border-0 shadow-sm hover-card">
-      <div class="card-body">
-        <div class="row align-items-center">
-          <div class="col-md-3">
-            <div class="text-muted small">Application #{{ app.pk }}</div>
-            <div class="fw-bold fs-5">ZMW {{ app.requested_amount|floatformat:2 }}</div>
-            <div class="text-muted small">{{ app.requested_period_months }} months</div>
-          </div>
-          <div class="col-md-3">
+<div class="spf-card">
+  <div class="table-responsive">
+    <table class="table spf-table align-middle">
+      <thead>
+        <tr>
+          <th>Ref</th>
+          <th class="text-end">Requested</th>
+          <th>Tenor</th>
+          <th>Collateral</th>
+          <th>Submitted</th>
+          <th>Status</th>
+          <th class="text-end"></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for app in applications %}
+        <tr data-href="{% url 'loans:application_detail_borrower' app.pk %}">
+          <td class="spf-mono spf-meta">#{{ app.pk }}</td>
+          <td class="text-end spf-mono fw-medium" style="color: var(--spf-text);">
+            ZMW {{ app.requested_amount|floatformat:2 }}
+          </td>
+          <td class="spf-mono spf-meta">
+            {{ app.requested_period_months }} wk{% if app.requested_period_months != 1 %}s{% endif %}
+          </td>
+          <td>
             {% with c=app.collateral_items.first %}
-            {% if c %}
-            <div class="text-muted small">Collateral</div>
-            <div class="fw-semibold">{{ c.get_category_display }}</div>
-            <div class="text-muted small text-truncate">{{ c.description|truncatechars:40 }}</div>
-            {% endif %}
+              {% if c %}
+                <div class="fw-medium" style="color: var(--spf-text);">{{ c.get_category_display }}</div>
+                <div class="spf-meta-xs text-truncate" style="max-width: 240px;">{{ c.description|truncatechars:42 }}</div>
+              {% else %}
+                <span class="spf-meta">—</span>
+              {% endif %}
             {% endwith %}
-          </div>
-          <div class="col-md-3">
-            <div class="text-muted small">Applied</div>
-            <div>{{ app.applied_at|date:"d M Y" }}</div>
-          </div>
-          <div class="col-md-3 text-md-end mt-2 mt-md-0">
-            <span class="badge bg-{{ app.borrower_status_colour }} fs-6 mb-2">
-              {{ app.borrower_status_label }}
-            </span>
+          </td>
+          <td class="spf-meta spf-mono" style="font-size: 0.78125rem;">{{ app.applied_at|date:"d M Y" }}</td>
+          <td>
+            <span class="spf-badge bg-{{ app.borrower_status_colour }}">{{ app.borrower_status_label }}</span>
             {% if app.status == 'offer_made' %}
-            <br>
-            <span class="badge bg-warning text-dark ms-1">Action Required</span>
+              <span class="spf-badge spf-badge-warning ms-1">Action required</span>
             {% endif %}
-          </div>
-        </div>
-      </div>
-    </div>
-    </a>
+          </td>
+          <td class="text-end">
+            <a href="{% url 'loans:application_detail_borrower' app.pk %}"
+               class="btn btn-sm btn-outline-secondary"
+               onclick="event.stopPropagation();">
+              View
+            </a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
   </div>
-  {% endfor %}
 </div>
 {% else %}
-<div class="card border-0 shadow-sm">
-  <div class="card-body text-center py-5">
-    <i class="bi bi-file-earmark-plus text-muted" style="font-size:3rem;"></i>
-    <h6 class="mt-3 fw-semibold">No applications yet</h6>
-    <p class="text-muted small">Apply for your first loan to get started.</p>
-    <a href="{% url 'loans:apply_step1' %}" class="btn btn-primary">
-      Apply Now
-    </a>
+<div class="spf-card">
+  <div class="spf-empty">
+    <i class="bi bi-file-earmark-plus"></i>
+    <h2 class="spf-empty-title">No applications yet</h2>
+    <p class="spf-meta mb-3">Submit your first collateral-backed loan request to get started.</p>
+    <a href="{% url 'loans:apply_step1' %}" class="btn btn-primary btn-sm">Apply for a loan</a>
   </div>
 </div>
 {% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.querySelectorAll('tr[data-href]').forEach(function (row) {
+    row.addEventListener('click', function () {
+      window.location.href = this.dataset.href;
+    });
+  });
+</script>
 {% endblock %}

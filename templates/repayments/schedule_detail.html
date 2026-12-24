@@ -2,100 +2,85 @@
 {% block title %}Repayment Schedule — Loan #{{ app.pk }}{% endblock %}
 
 {% block content %}
-<div class="mb-3">
-  <a href="{% url 'repayments:my_repayments' %}" class="text-muted small">
-    <i class="bi bi-arrow-left me-1"></i>My Repayments
-  </a>
-</div>
-
-<div class="d-flex justify-content-between align-items-start mb-4">
+<div class="spf-page-head has-rule">
   <div>
-    <h5 class="fw-bold mb-0">Loan #{{ app.pk }} — Repayment Schedule</h5>
-    <span class="text-muted small">
-      ZMW {{ app.offer.offered_amount|floatformat:2 }} at
-      {{ app.offer.interest_rate_percent }}% / month over
+    <a href="{% url 'repayments:my_repayments' %}" class="spf-back-link">
+      <i class="bi bi-arrow-left"></i>Repayments
+    </a>
+    <h1 class="spf-page-title-serif">Loan #{{ app.pk }} schedule</h1>
+    <p class="spf-page-sub spf-mono">
+      ZMW {{ app.offer.offered_amount|floatformat:2 }} &middot;
+      {{ app.offer.interest_rate_percent }}% / month &middot;
       {{ app.offer.period_months }} months
-    </span>
+    </p>
   </div>
-  <span class="badge bg-{{ app.status_colour }} fs-6">{{ app.get_status_display }}</span>
+  <span class="spf-badge bg-{{ app.status_colour }}">{{ app.get_status_display }}</span>
 </div>
 
 <div class="row g-4">
 
-  <!-- Left: schedule table -->
+  <!-- Left: schedule + history -->
   <div class="col-lg-8">
 
-    <!-- Summary cards -->
-    <div class="row g-3 mb-4">
-      <div class="col-6 col-md-3">
-        <div class="card border-0 shadow-sm text-center p-3">
-          <div class="text-muted small">Monthly Payment</div>
-          <div class="fw-bold">ZMW {{ app.offer.monthly_payment|floatformat:2 }}</div>
-        </div>
+    <!-- Ledger Summary Strip -->
+    <div class="spf-metrics cols-4 mb-4">
+      <div class="spf-metric">
+        <div class="spf-metric-label">Monthly</div>
+        <div class="spf-metric-value is-compact">ZMW {{ app.offer.monthly_payment|floatformat:2 }}</div>
       </div>
-      <div class="col-6 col-md-3">
-        <div class="card border-0 shadow-sm text-center p-3">
-          <div class="text-muted small">Paid</div>
-          <div class="fw-bold text-success">{{ schedule.paid_count }}/{{ schedule.total_installments }}</div>
-        </div>
+      <div class="spf-metric">
+        <div class="spf-metric-label">Paid</div>
+        <div class="spf-metric-value is-compact is-success">{{ schedule.paid_count }}/{{ schedule.total_installments }}</div>
       </div>
-      <div class="col-6 col-md-3">
-        <div class="card border-0 shadow-sm text-center p-3">
-          <div class="text-muted small">Total Paid</div>
-          <div class="fw-bold text-success">ZMW {{ schedule.total_paid|floatformat:2 }}</div>
-        </div>
+      <div class="spf-metric">
+        <div class="spf-metric-label">Total paid</div>
+        <div class="spf-metric-value is-compact is-success">ZMW {{ schedule.total_paid|floatformat:2 }}</div>
       </div>
-      <div class="col-6 col-md-3">
-        <div class="card border-0 shadow-sm text-center p-3">
-          <div class="text-muted small">Outstanding</div>
-          <div class="fw-bold text-danger">ZMW {{ schedule.total_outstanding|floatformat:2 }}</div>
-        </div>
+      <div class="spf-metric">
+        <div class="spf-metric-label">Outstanding</div>
+        <div class="spf-metric-value is-compact {% if schedule.total_outstanding > 0 %}is-danger{% endif %}">ZMW {{ schedule.total_outstanding|floatformat:2 }}</div>
       </div>
     </div>
 
     <!-- Installment table -->
-    <div class="card border-0 shadow-sm mb-4">
-      <div class="card-header bg-white py-3">
-        <h6 class="fw-bold mb-0">
-          <i class="bi bi-table me-2"></i>Installment Schedule
-        </h6>
+    <div class="spf-card mb-4">
+      <div class="spf-card-header">
+        <h2 class="spf-card-title">Installment ledger</h2>
       </div>
       <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
-          <thead class="table-light">
+        <table class="table spf-table align-middle">
+          <thead>
             <tr>
               <th>#</th>
-              <th>Due Date</th>
-              <th>Principal</th>
-              <th>Interest</th>
-              <th>Total Due</th>
+              <th>Due date</th>
+              <th class="text-end">Principal</th>
+              <th class="text-end">Interest</th>
+              <th class="text-end">Total due</th>
               <th>Status</th>
-              <th></th>
+              <th class="text-end"></th>
             </tr>
           </thead>
           <tbody>
             {% for inst in installments %}
-            <tr class="{% if inst.status == 'overdue' %}table-danger{% elif inst.status == 'paid' %}table-success bg-opacity-25{% endif %}">
-              <td class="text-muted small">{{ inst.installment_number }}</td>
-              <td>{{ inst.due_date|date:"d M Y" }}</td>
-              <td>ZMW {{ inst.principal_zmw|floatformat:2 }}</td>
-              <td>ZMW {{ inst.interest_zmw|floatformat:2 }}</td>
-              <td class="fw-semibold">ZMW {{ inst.total_due_zmw|floatformat:2 }}</td>
+            <tr class="{% if inst.status == 'overdue' %}table-danger{% elif inst.status == 'paid' %}table-success{% endif %}">
+              <td class="spf-mono spf-meta">{{ inst.installment_number }}</td>
+              <td class="spf-mono" style="font-size: 0.8125rem;">{{ inst.due_date|date:"d M Y" }}</td>
+              <td class="text-end spf-mono">ZMW {{ inst.principal_zmw|floatformat:2 }}</td>
+              <td class="text-end spf-mono">ZMW {{ inst.interest_zmw|floatformat:2 }}</td>
+              <td class="text-end spf-mono fw-semibold" style="color: var(--spf-text);">ZMW {{ inst.total_due_zmw|floatformat:2 }}</td>
               <td>
-                <span class="badge bg-{{ inst.status_colour }}">
+                <span class="spf-badge bg-{{ inst.status_colour }}">
                   {{ inst.get_status_display }}
                 </span>
               </td>
-              <td>
+              <td class="text-end">
                 {% if inst.status != 'paid' and inst.status != 'waived' %}
                 <button class="btn btn-sm btn-outline-primary"
                         onclick="openPayModal({{ inst.pk }}, {{ inst.installment_number }}, '{{ inst.total_due_zmw }}', '{{ inst.due_date|date:'d M Y' }}')">
-                  <i class="bi bi-upload me-1"></i>Pay
+                  Record payment
                 </button>
                 {% else %}
-                <span class="text-success small">
-                  <i class="bi bi-check-circle-fill"></i>
-                </span>
+                <i class="bi bi-check-lg text-success" aria-label="Paid"></i>
                 {% endif %}
               </td>
             </tr>
@@ -107,35 +92,33 @@
 
     <!-- Payment history -->
     {% if payments %}
-    <div class="card border-0 shadow-sm">
-      <div class="card-header bg-white py-3">
-        <h6 class="fw-bold mb-0">
-          <i class="bi bi-receipt me-2"></i>Payment History
-        </h6>
+    <div class="spf-card">
+      <div class="spf-card-header">
+        <h2 class="spf-card-title">Payment history</h2>
       </div>
       <div class="table-responsive">
-        <table class="table align-middle mb-0">
-          <thead class="table-light">
+        <table class="table spf-table align-middle">
+          <thead>
             <tr>
               <th>Date</th>
-              <th>Amount</th>
+              <th class="text-end">Amount</th>
               <th>Method</th>
               <th>Reference</th>
-              <th>Verified</th>
+              <th>Status</th>
             </tr>
           </thead>
           <tbody>
             {% for pmt in payments %}
             <tr>
-              <td>{{ pmt.payment_date|date:"d M Y" }}</td>
-              <td class="fw-semibold">ZMW {{ pmt.amount_zmw|floatformat:2 }}</td>
+              <td class="spf-mono" style="font-size: 0.8125rem;">{{ pmt.payment_date|date:"d M Y" }}</td>
+              <td class="text-end spf-mono fw-medium" style="color: var(--spf-text);">ZMW {{ pmt.amount_zmw|floatformat:2 }}</td>
               <td>{{ pmt.get_payment_method_display }}</td>
-              <td class="text-muted small">{{ pmt.reference_number|default:"—" }}</td>
+              <td class="spf-meta spf-mono">{{ pmt.reference_number|default:"—" }}</td>
               <td>
                 {% if pmt.is_verified %}
-                  <span class="badge bg-success">Verified</span>
+                  <span class="spf-badge spf-badge-success">Verified</span>
                 {% else %}
-                  <span class="badge bg-warning text-dark">Pending</span>
+                  <span class="spf-badge spf-badge-warning">Pending</span>
                 {% endif %}
               </td>
             </tr>
@@ -148,37 +131,34 @@
 
   </div>
 
-  <!-- Right: payment info -->
+  <!-- Right: payment channels -->
   <div class="col-lg-4">
-    <div class="card border-0 shadow-sm">
-      <div class="card-header bg-white py-3">
-        <h6 class="fw-bold mb-0">
-          <i class="bi bi-info-circle me-2 text-primary"></i>Payment Information
-        </h6>
+    <div class="spf-card spf-term-sheet">
+      <div class="spf-card-header">
+        <h2 class="spf-card-title">Payment channels</h2>
       </div>
-      <div class="card-body small">
-        <p class="text-muted">Pay via any of these methods and upload proof:</p>
-        <ul class="list-unstyled mb-3">
-          <li class="mb-2">
-            <i class="bi bi-phone-fill text-warning me-2"></i>
-            <strong>MTN MoMo:</strong> 0971 000 000
-          </li>
-          <li class="mb-2">
-            <i class="bi bi-phone-fill text-danger me-2"></i>
-            <strong>Airtel Money:</strong> 0961 000 000
-          </li>
-          <li class="mb-2">
-            <i class="bi bi-bank me-2 text-primary"></i>
-            <strong>Bank:</strong> Zanaco — Acc 1234567890
-          </li>
-          <li>
-            <i class="bi bi-cash me-2 text-success"></i>
-            <strong>Cash:</strong> At our office, Mon–Fri 08:00–17:00
-          </li>
-        </ul>
-        <div class="alert alert-warning small mb-0">
-          <i class="bi bi-exclamation-triangle me-1"></i>
-          Always upload your payment proof. Payments are confirmed after officer verification.
+      <div class="spf-card-body">
+        <p class="spf-meta mb-3">Transfer using any channel below, then submit your payment reference and proof.</p>
+
+        <div class="spf-kv pt-0">
+          <span class="spf-kv-key">MTN MoMo</span>
+          <span class="spf-kv-val spf-mono">0971 000 000</span>
+        </div>
+        <div class="spf-kv">
+          <span class="spf-kv-key">Airtel Money</span>
+          <span class="spf-kv-val spf-mono">0961 000 000</span>
+        </div>
+        <div class="spf-kv">
+          <span class="spf-kv-key">Zanaco Bank</span>
+          <span class="spf-kv-val spf-mono">1234567890</span>
+        </div>
+        <div class="spf-kv pb-0">
+          <span class="spf-kv-key">Cash office</span>
+          <span class="spf-kv-val">Mon&ndash;Fri, 08:00&ndash;17:00</span>
+        </div>
+
+        <div class="spf-callout mt-3">
+          Payments are marked settled once verified by a Secure Path Finance officer against bank or mobile money records.
         </div>
       </div>
     </div>
@@ -187,13 +167,14 @@
 </div>
 
 <!-- Payment Modal -->
-<div class="modal fade" id="payModal" tabindex="-1">
-  <div class="modal-dialog">
+<div class="modal fade" id="payModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content">
       <div class="modal-header">
-        <h6 class="modal-title fw-bold">
-          <i class="bi bi-upload me-2"></i>Record Payment — Installment <span id="modalInstNum"></span>
-        </h6>
+        <div>
+          <span class="spf-kicker spf-kicker-brass d-block">Payment Submission</span>
+          <h5 class="modal-title mt-1">Installment #<span id="modalInstNum"></span></h5>
+        </div>
         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
       </div>
       <form method="post" action="{% url 'repayments:upload_payment' app.pk %}"
@@ -202,25 +183,24 @@
         <input type="hidden" name="installment_id" id="modalInstId" />
         <div class="modal-body">
 
-          <div class="alert alert-info small mb-3">
-            Installment #<span id="modalInstNum2"></span> due
-            <strong id="modalDueDate"></strong> —
-            ZMW <strong id="modalDueAmount"></strong>
+          <div class="spf-panel-muted mb-3">
+            <div class="spf-meta-xs">Installment #<span id="modalInstNum2"></span> due <strong id="modalDueDate"></strong></div>
+            <div class="spf-mono fw-semibold mt-1" style="color: var(--spf-text);">ZMW <span id="modalDueAmount"></span></div>
           </div>
 
           <div class="mb-3">
-            <label class="form-label fw-semibold">Amount Paid (ZMW) *</label>
+            <label class="form-label">Amount paid (ZMW) <span class="text-danger">*</span></label>
             <input type="number" name="amount_zmw" id="modalAmount"
                    class="form-control" step="0.01" min="1" required />
           </div>
 
           <div class="mb-3">
-            <label class="form-label fw-semibold">Date Paid *</label>
+            <label class="form-label">Date paid <span class="text-danger">*</span></label>
             <input type="date" name="payment_date" class="form-control" required />
           </div>
 
           <div class="mb-3">
-            <label class="form-label fw-semibold">Payment Method *</label>
+            <label class="form-label">Payment method <span class="text-danger">*</span></label>
             <select name="payment_method" class="form-select" required>
               <option value="mobile_money">Mobile Money</option>
               <option value="bank_transfer">Bank Transfer</option>
@@ -229,25 +209,22 @@
           </div>
 
           <div class="mb-3">
-            <label class="form-label fw-semibold">Reference / Transaction Number</label>
-            <input type="text" name="reference_number" class="form-control"
-                   placeholder="e.g. MTN MoMo transaction ID" />
+            <label class="form-label">Transaction reference</label>
+            <input type="text" name="reference_number" class="form-control spf-mono"
+                   placeholder="e.g. MoMo transaction ID" />
           </div>
 
-          <div class="mb-3">
-            <label class="form-label fw-semibold">Proof of Payment</label>
+          <div class="mb-0">
+            <label class="form-label">Proof of payment</label>
             <input type="file" name="proof_of_payment" class="form-control"
                    accept="image/*,.pdf" />
-            <div class="form-text">Screenshot or PDF. Max 5 MB.</div>
+            <div class="form-text">Screenshot or PDF receipt. Maximum 5 MB.</div>
           </div>
 
         </div>
         <div class="modal-footer">
-          <button type="button" class="btn btn-outline-secondary"
-                  data-bs-dismiss="modal">Cancel</button>
-          <button type="submit" class="btn btn-primary">
-            <i class="bi bi-send me-1"></i>Submit Payment
-          </button>
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-primary px-4">Submit payment</button>
         </div>
       </form>
     </div>
@@ -259,12 +236,12 @@
 {% block extra_js %}
 <script>
 function openPayModal(instId, instNum, dueAmount, dueDate) {
-  document.getElementById('modalInstId').value   = instId;
-  document.getElementById('modalInstNum').textContent  = instNum;
-  document.getElementById('modalInstNum2').textContent = instNum;
+  document.getElementById('modalInstId').value          = instId;
+  document.getElementById('modalInstNum').textContent   = instNum;
+  document.getElementById('modalInstNum2').textContent  = instNum;
   document.getElementById('modalDueAmount').textContent = dueAmount;
   document.getElementById('modalDueDate').textContent   = dueDate;
-  document.getElementById('modalAmount').value = dueAmount;
+  document.getElementById('modalAmount').value          = dueAmount;
   var modal = new bootstrap.Modal(document.getElementById('payModal'));
   modal.show();
 }

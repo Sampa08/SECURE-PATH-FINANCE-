@@ -1,315 +1,362 @@
 {% extends "base.html" %}
-{% block title %}Apply for a Loan — Secure Path Finance{% endblock %}
+{% block title %}Apply for Loan — Secure Path Finance{% endblock %}
 
 {% block content %}
 <div class="row justify-content-center">
-  <div class="col-lg-10">
+  <div class="col-xl-11">
 
-    <div class="mb-4">
-      <a href="{% url 'dashboard:home' %}" class="text-muted small">
-        <i class="bi bi-arrow-left me-1"></i>Dashboard
-      </a>
-      <h4 class="fw-bold mt-2 mb-0">Apply for a Collateral Loan</h4>
-      <p class="text-muted small">Fill in all sections. A loan officer will review your application.</p>
+    <!-- Header -->
+    <div class="spf-page-head has-rule">
+      <div>
+        <a href="{% url 'dashboard:home' %}" class="spf-back-link">
+          <i class="bi bi-arrow-left"></i>Back to overview
+        </a>
+        <h1 class="spf-page-title-serif">Loan application</h1>
+        <p class="spf-page-sub">
+          Complete each section below. Every application is reviewed by a loan officer before approval and disbursement.
+        </p>
+      </div>
+      <span class="spf-badge spf-badge-neutral no-dot">ZMW &middot; 1&ndash;4 Weeks</span>
     </div>
 
     <form method="post" enctype="multipart/form-data" novalidate id="applyForm">
       {% csrf_token %}
-      <div class="row g-4">
+      <div class="row g-4 align-items-start">
 
-        <!-- ===== LEFT COLUMN ===== -->
+        <!-- ===== LEFT COLUMN: FORM SECTIONS ===== -->
         <div class="col-lg-7">
 
-          <!-- Section 1: Loan Details -->
-          <div class="card border-0 shadow-sm mb-4">
-            <div class="card-header bg-white border-bottom py-3">
-              <h6 class="fw-bold mb-0"><span class="badge bg-primary rounded-circle me-2">1</span>Loan Details</h6>
+          <!-- 01 Loan Details -->
+          <div class="spf-card mb-4">
+            <div class="spf-card-header">
+              <h2 class="spf-card-title"><span class="spf-section-num">01</span>Loan details</h2>
             </div>
-            <div class="card-body p-4">
-              <div class="mb-3">
-                <label class="form-label fw-semibold">Amount (ZMW) <span class="text-danger">*</span></label>
-                <div class="input-group"><span class="input-group-text fw-bold">ZMW</span>{{ form.requested_amount }}</div>
-                {% if form.requested_amount.errors %}<div class="text-danger small mt-1">{{ form.requested_amount.errors.0 }}</div>{% endif %}
-                <div class="form-text">Between ZMW 200 and ZMW 500,000</div>
+            <div class="spf-card-body">
+              <div class="mb-4">
+                <label class="form-label" for="id_requested_amount">Requested amount (ZMW) <span class="text-danger">*</span></label>
+                <div class="input-group">
+                  <span class="input-group-text">ZMW</span>
+                  {{ form.requested_amount }}
+                </div>
+                {% if form.requested_amount.errors %}<div class="text-danger spf-meta-xs mt-1">{{ form.requested_amount.errors.0 }}</div>{% endif %}
+                <div class="form-text">Minimum ZMW 200 &middot; Maximum ZMW 500,000.</div>
               </div>
-              <div class="mb-3">
-                <label class="form-label fw-semibold">Repayment Period <span class="text-danger">*</span></label>
-                <div class="row g-2">
+
+              <div class="mb-4">
+                <label class="form-label d-block">Repayment period <span class="text-danger">*</span></label>
+                <div class="spf-period-grid">
                   {% for value, label in form.requested_period_months.field.choices %}
-                  <div class="col-6">
+                  <div>
                     <input type="radio" class="btn-check" name="requested_period_months"
                            id="period_{{ value }}" value="{{ value }}"
-                           {% if forloop.first %}checked{% endif %} />
-                    <label class="btn btn-outline-primary w-100 text-start px-3" for="period_{{ value }}">{{ label }}</label>
+                           {% if form.requested_period_months.value|stringformat:"s" == value|stringformat:"s" %}checked{% elif not form.requested_period_months.value and forloop.first %}checked{% endif %} />
+                    <label class="spf-period-option w-100" for="period_{{ value }}">
+                      <span class="spf-period-label">{{ value }} week{% if value != "1" %}s{% endif %}</span>
+                      <span class="spf-period-rate">
+                        {% if value == "1" %}15%{% elif value == "2" %}20%{% elif value == "3" %}25%{% elif value == "4" %}30%{% else %}{{ label }}{% endif %}
+                      </span>
+                    </label>
                   </div>
                   {% endfor %}
                 </div>
               </div>
+
               <div class="mb-0">
-                <label class="form-label fw-semibold">Purpose <span class="text-danger">*</span></label>
+                <label class="form-label" for="{{ form.purpose.id_for_label }}">Purpose of loan <span class="text-danger">*</span></label>
                 {{ form.purpose }}
-                {% if form.purpose.errors %}<div class="text-danger small">{{ form.purpose.errors.0 }}</div>{% endif %}
+                {% if form.purpose.errors %}<div class="text-danger spf-meta-xs mt-1">{{ form.purpose.errors.0 }}</div>{% endif %}
               </div>
             </div>
           </div>
 
-          <!-- Section 2: Financial Info -->
-          <div class="card border-0 shadow-sm mb-4">
-            <div class="card-header bg-white border-bottom py-3">
-              <h6 class="fw-bold mb-0"><span class="badge bg-primary rounded-circle me-2">2</span>Financial Information</h6>
+          <!-- 02 Financial Information -->
+          <div class="spf-card mb-4">
+            <div class="spf-card-header">
+              <h2 class="spf-card-title"><span class="spf-section-num">02</span>Financial information</h2>
             </div>
-            <div class="card-body p-4">
+            <div class="spf-card-body">
               <div class="row g-3">
                 <div class="col-md-6">
-                  <label class="form-label fw-semibold">Employment Status <span class="text-danger">*</span></label>
+                  <label class="form-label" for="{{ form.employment_status.id_for_label }}">Employment status <span class="text-danger">*</span></label>
                   {{ form.employment_status }}
-                  {% if form.employment_status.errors %}<div class="text-danger small">{{ form.employment_status.errors.0 }}</div>{% endif %}
+                  {% if form.employment_status.errors %}<div class="text-danger spf-meta-xs mt-1">{{ form.employment_status.errors.0 }}</div>{% endif %}
                 </div>
                 <div class="col-md-6">
-                  <label class="form-label fw-semibold">Monthly Income (ZMW)</label>
-                  <div class="input-group"><span class="input-group-text">ZMW</span>{{ form.monthly_income }}</div>
+                  <label class="form-label" for="{{ form.monthly_income.id_for_label }}">Monthly income (ZMW)</label>
+                  <div class="input-group">
+                    <span class="input-group-text">ZMW</span>
+                    {{ form.monthly_income }}
+                  </div>
                 </div>
                 <div class="col-md-6">
-                  <label class="form-label fw-semibold">Contact Phone</label>
+                  <label class="form-label" for="{{ form.contact_phone.id_for_label }}">Contact phone</label>
                   {{ form.contact_phone }}
-                  <div class="form-text">Number the officer should call</div>
+                  <div class="form-text">Direct number for the reviewing officer.</div>
                 </div>
               </div>
             </div>
           </div>
 
-          <!-- Section 3: Collateral -->
-          <div class="card border-0 shadow-sm mb-4">
-            <div class="card-header bg-white border-bottom py-3">
-              <h6 class="fw-bold mb-0"><span class="badge bg-primary rounded-circle me-2">3</span>Collateral Details</h6>
+          <!-- 03 Collateral Details -->
+          <div class="spf-card mb-4">
+            <div class="spf-card-header">
+              <h2 class="spf-card-title"><span class="spf-section-num">03</span>Collateral asset</h2>
             </div>
-            <div class="card-body p-4">
+            <div class="spf-card-body">
               <div class="mb-3">
-                <label class="form-label fw-semibold">Type <span class="text-danger">*</span></label>
+                <label class="form-label" for="{{ form.collateral_category.id_for_label }}">Asset category <span class="text-danger">*</span></label>
                 {{ form.collateral_category }}
-                {% if form.collateral_category.errors %}<div class="text-danger small">{{ form.collateral_category.errors.0 }}</div>{% endif %}
+                {% if form.collateral_category.errors %}<div class="text-danger spf-meta-xs mt-1">{{ form.collateral_category.errors.0 }}</div>{% endif %}
               </div>
               <div class="mb-3">
-                <label class="form-label fw-semibold">Description <span class="text-danger">*</span></label>
+                <label class="form-label" for="{{ form.collateral_description.id_for_label }}">Description <span class="text-danger">*</span></label>
                 {{ form.collateral_description }}
-                {% if form.collateral_description.errors %}<div class="text-danger small">{{ form.collateral_description.errors.0 }}</div>{% endif %}
-                <div class="form-text">Make, model, colour, serial number and condition.</div>
+                {% if form.collateral_description.errors %}<div class="text-danger spf-meta-xs mt-1">{{ form.collateral_description.errors.0 }}</div>{% endif %}
+                <div class="form-text">Specify make, model, colour, serial number, and physical condition.</div>
               </div>
               <div class="mb-0">
-                <label class="form-label fw-semibold">Your Estimated Value (ZMW) <span class="text-danger">*</span></label>
-                <div class="input-group"><span class="input-group-text">ZMW</span>{{ form.estimated_value }}</div>
-                {% if form.estimated_value.errors %}<div class="text-danger small">{{ form.estimated_value.errors.0 }}</div>{% endif %}
+                <label class="form-label" for="{{ form.estimated_value.id_for_label }}">Estimated market value (ZMW) <span class="text-danger">*</span></label>
+                <div class="input-group">
+                  <span class="input-group-text">ZMW</span>
+                  {{ form.estimated_value }}
+                </div>
+                {% if form.estimated_value.errors %}<div class="text-danger spf-meta-xs mt-1">{{ form.estimated_value.errors.0 }}</div>{% endif %}
               </div>
             </div>
           </div>
 
-          <!-- Section 4: Photos, Video & Ownership -->
-          <div class="card border-0 shadow-sm mb-4">
-            <div class="card-header bg-white border-bottom py-3">
-              <h6 class="fw-bold mb-0"><span class="badge bg-primary rounded-circle me-2">4</span>Photos, Video &amp; Proof of Ownership</h6>
+          <!-- 04 Photos, Video & Ownership -->
+          <div class="spf-card mb-4">
+            <div class="spf-card-header">
+              <h2 class="spf-card-title"><span class="spf-section-num">04</span>Media &amp; proof of ownership</h2>
             </div>
-            <div class="card-body p-4">
+            <div class="spf-card-body">
 
               <div class="mb-4">
-                <label class="form-label fw-semibold">
-                  <i class="bi bi-images me-1 text-primary"></i>Photos <span class="text-danger">*</span>
-                  <span class="fw-normal text-muted small">(minimum 3, up to 4)</span>
+                <label class="form-label" for="id_photos">
+                  Asset photographs <span class="text-danger">*</span>
+                  <span class="fw-normal text-muted">(3 required, up to 4)</span>
                 </label>
                 {% if saved_photo_count %}
-                <div class="alert alert-success py-2 small mb-2">
-                  <i class="bi bi-check-circle me-1"></i>
-                  <strong>{{ saved_photo_count }} photo{{ saved_photo_count|pluralize }} already saved</strong>
-                  — you don't need to re-upload. Select new ones only if you want to replace them.
+                <div class="alert alert-success spf-alert d-flex align-items-center gap-2 mb-2">
+                  <i class="bi bi-check-circle-fill flex-shrink-0"></i>
+                  <span><strong>{{ saved_photo_count }} photo{{ saved_photo_count|pluralize }} saved.</strong> Select new files only if you wish to replace them.</span>
                 </div>
                 {% endif %}
                 {{ form.photos }}
-                {% if form.photos.errors %}<div class="text-danger small mt-1">{{ form.photos.errors.0 }}</div>{% endif %}
+                {% if form.photos.errors %}<div class="text-danger spf-meta-xs mt-1">{{ form.photos.errors.0 }}</div>{% endif %}
                 <div class="form-text">
-                  Upload at least <strong>3</strong> photos — front, back and sides.
-                  More are welcome, up to <strong>4</strong>. Max 5 MB each.
-                  Hold <kbd>Ctrl</kbd> (Windows) or <kbd>&#8984;</kbd> (Mac) to select multiple.
+                  Capture front, back, and sides clearly (max 5 MB each). Hold <kbd>Ctrl</kbd> or <kbd>&#8984;</kbd> to select multiple files.
                 </div>
                 <div id="photoPreviewStrip" class="d-flex flex-wrap gap-2 mt-2"></div>
-                <div id="photoCount" class="small mt-1 text-muted"></div>
+                <div id="photoCount" class="spf-meta-xs mt-1"></div>
               </div>
 
               <div class="mb-4">
-                <label class="form-label fw-semibold">
-                  <i class="bi bi-camera-video me-1 text-danger"></i>Video
-                  <span class="fw-normal text-muted small">(recommended)</span>
+                <label class="form-label" for="{{ form.video.id_for_label }}">
+                  Inspection video <span class="fw-normal text-muted">(recommended)</span>
                 </label>
                 {% if has_saved_video %}
-                <div class="alert alert-success py-2 small mb-2">
-                  <i class="bi bi-check-circle me-1"></i>
-                  <strong>Video already saved</strong> — leave blank to keep it, or upload a new one to replace it.
+                <div class="alert alert-success spf-alert d-flex align-items-center gap-2 mb-2">
+                  <i class="bi bi-check-circle-fill flex-shrink-0"></i>
+                  <span><strong>Video saved.</strong> Leave blank to retain it or choose a replacement.</span>
                 </div>
                 {% endif %}
                 {{ form.video }}
-                {% if form.video.errors %}<div class="text-danger small mt-1">{{ form.video.errors.0 }}</div>{% endif %}
-                <div class="form-text">Short clip showing all angles. MP4/MOV, max 50 MB.</div>
+                {% if form.video.errors %}<div class="text-danger spf-meta-xs mt-1">{{ form.video.errors.0 }}</div>{% endif %}
+                <div class="form-text">Short clip showing all angles. MP4 or MOV, max 50 MB.</div>
               </div>
 
               <div>
-                <label class="form-label fw-semibold">
-                  <i class="bi bi-file-earmark-check me-1 text-success"></i>Proof of Ownership
-                </label>
+                <label class="form-label" for="{{ form.proof_of_ownership.id_for_label }}">Proof of ownership</label>
                 {% if has_saved_proof %}
-                <div class="alert alert-success py-2 small mb-2">
-                  <i class="bi bi-check-circle me-1"></i>
-                  <strong>Proof of ownership already saved</strong> — leave blank to keep it.
+                <div class="alert alert-success spf-alert d-flex align-items-center gap-2 mb-2">
+                  <i class="bi bi-check-circle-fill flex-shrink-0"></i>
+                  <span><strong>Document saved.</strong> Leave blank to retain it.</span>
                 </div>
                 {% endif %}
                 {{ form.proof_of_ownership }}
-                {% if form.proof_of_ownership.errors %}<div class="text-danger small">{{ form.proof_of_ownership.errors.0 }}</div>{% endif %}
-                <div class="form-text">Vehicle → logbook &nbsp;|&nbsp; Property → title deed &nbsp;|&nbsp; Electronics → receipt &nbsp;|&nbsp; Jewellery → valuation cert.</div>
+                {% if form.proof_of_ownership.errors %}<div class="text-danger spf-meta-xs mt-1">{{ form.proof_of_ownership.errors.0 }}</div>{% endif %}
+                <div class="form-text">Logbook (vehicle), title deed (property), purchase receipt (electronics), or valuation certificate (jewellery).</div>
               </div>
 
             </div>
           </div>
 
-          <!-- Section 5: Delivery -->
-          <div class="card border-0 shadow-sm mb-4">
-            <div class="card-header bg-white border-bottom py-3">
-              <h6 class="fw-bold mb-0"><span class="badge bg-primary rounded-circle me-2">5</span>Collateral Delivery</h6>
+          <!-- 05 Delivery -->
+          <div class="spf-card mb-4">
+            <div class="spf-card-header">
+              <h2 class="spf-card-title"><span class="spf-section-num">05</span>Collateral delivery</h2>
             </div>
-            <div class="card-body p-4">
-              <p class="text-muted small mb-3">How will you send the collateral to our office once approved?</p>
-              <div class="d-flex flex-column gap-3">
+            <div class="spf-card-body">
+              <p class="spf-meta mb-3">Select how you intend to deliver the collateral once your application is approved.</p>
+              <div class="d-flex flex-column gap-2">
 
-                <div class="form-check delivery-option p-3 rounded-3 border">
-                  <input class="form-check-input" type="radio" name="delivery_method"
-                         id="del_yango_self" value="yango_self" />
-                  <label class="form-check-label ms-2 fw-semibold" for="del_yango_self">
-                    <i class="bi bi-car-front me-2 text-warning"></i>
-                    I will send it via Yango — I pay the fare
-                  </label>
-                  <div class="mt-1 ms-4 small text-muted">
-                    <i class="bi bi-info-circle me-1"></i>
-                    Nothing added to your loan. You pay the driver directly.
+                <label class="spf-choice d-block mb-0" for="del_yango_self">
+                  <div class="form-check">
+                    <input class="form-check-input" type="radio" name="delivery_method"
+                           id="del_yango_self" value="yango_self" />
+                    <span class="spf-choice-label d-block">
+                      Send via Yango &mdash; I pay the fare
+                    </span>
                   </div>
-                </div>
+                  <div class="spf-meta-xs ms-4 mt-1">
+                    No fee is added to your loan. You settle the courier fare directly with the driver.
+                  </div>
+                </label>
 
-                <div class="form-check delivery-option p-3 rounded-3 border">
-                  <input class="form-check-input" type="radio" name="delivery_method"
-                         id="del_yango_spf" value="yango_spf" />
-                  <label class="form-check-label ms-2 fw-semibold" for="del_yango_spf">
-                    <i class="bi bi-car-front me-2 text-primary"></i>
-                    I will send it via Yango — Secure Path Finance pays the fare
-                  </label>
-                  <div class="mt-1 ms-4 small text-muted">
-                    <i class="bi bi-info-circle me-1"></i>
-                    The Yango fare will be recorded by our officer and <strong>added to your loan total</strong>.
-                    You will be notified of the updated amount before disbursement.
+                <label class="spf-choice d-block mb-0" for="del_yango_spf">
+                  <div class="form-check">
+                    <input class="form-check-input" type="radio" name="delivery_method"
+                           id="del_yango_spf" value="yango_spf" />
+                    <span class="spf-choice-label d-block">
+                      Send via Yango &mdash; Secure Path Finance pays the fare
+                    </span>
                   </div>
-                </div>
+                  <div class="spf-meta-xs ms-4 mt-1">
+                    The recorded courier fare is added to your total repayable amount and confirmed prior to disbursement.
+                  </div>
+                </label>
 
               </div>
               {% if form.delivery_method.errors %}
-                <div class="text-danger small mt-2">{{ form.delivery_method.errors.0 }}</div>
+                <div class="text-danger spf-meta-xs mt-2">{{ form.delivery_method.errors.0 }}</div>
               {% endif %}
             </div>
           </div>
 
-          <!-- Section 6: Loan Agreement -->
-          <div class="card border-0 shadow-sm mb-4" id="agreementCard">
-            <div class="card-header bg-white border-bottom py-3">
-              <h6 class="fw-bold mb-0"><span class="badge bg-danger rounded-circle me-2">6</span>Loan Agreement</h6>
+          <!-- 06 Loan Agreement -->
+          <div class="spf-card mb-4" id="agreementCard">
+            <div class="spf-card-header">
+              <h2 class="spf-card-title"><span class="spf-section-num">06</span>Loan agreement</h2>
             </div>
-            <div class="card-body p-4">
-
-              <p class="small text-muted mb-2">
-                Please review the loan agreement before you agree to it. Clicking the box below
-                will open the agreement for you to read and accept.
+            <div class="spf-card-body">
+              <p class="spf-meta mb-3">
+                Review the Digital Loan Agreement in full before accepting. Selecting the acknowledgement box will open the agreement modal.
               </p>
               <p class="mb-3">
-                <a href="#" id="viewAgreementLink" class="fw-semibold text-decoration-none">
-                  <i class="bi bi-file-earmark-text me-1"></i>View the loan agreement
+                <a href="#" id="viewAgreementLink" class="fw-medium text-decoration-none">
+                  <i class="bi bi-file-earmark-text me-1"></i>Read the Digital Loan Agreement
                 </a>
               </p>
 
-              <div class="form-check">
-                <input class="form-check-input" type="checkbox"
-                       name="agree_to_terms" id="agreeCheckbox"
-                       value="true" required />
-                <label class="form-check-label fw-semibold" for="agreeCheckbox">
-                  I have read and understood the loan agreement, and I agree to all its terms and conditions.
-                </label>
+              <div class="spf-panel-muted">
+                <div class="form-check mb-0">
+                  <input class="form-check-input" type="checkbox"
+                         name="agree_to_terms" id="agreeCheckbox"
+                         value="true" required />
+                  <label class="form-check-label small fw-medium" for="agreeCheckbox" style="color: var(--spf-text);">
+                    I have read and understood the loan agreement and accept its terms and conditions.
+                  </label>
+                </div>
               </div>
               {% if form.agree_to_terms.errors %}
-                <div class="text-danger small mt-1">{{ form.agree_to_terms.errors.0 }}</div>
+                <div class="text-danger spf-meta-xs mt-2">{{ form.agree_to_terms.errors.0 }}</div>
               {% endif %}
-
             </div>
           </div>
 
-          <!-- Submit -->
-          <div class="d-grid gap-2 mb-5">
-            <button type="submit" class="btn btn-primary btn-lg" id="submitBtn" disabled>
-              <i class="bi bi-send me-2"></i>Submit Loan Application
+          <!-- Submit Actions -->
+          <div class="d-flex flex-column flex-sm-row gap-2 mb-4">
+            <a href="{% url 'dashboard:home' %}" class="btn btn-outline-secondary btn-lg">Cancel</a>
+            <button type="submit" class="btn btn-primary btn-lg flex-grow-1" id="submitBtn" disabled>
+              Submit loan application <i class="bi bi-arrow-right ms-1"></i>
             </button>
-            <a href="{% url 'dashboard:home' %}" class="btn btn-outline-secondary">Cancel</a>
           </div>
+          <p class="spf-meta-xs mb-5">
+            Submission is locked until at least 3 asset photos are attached and the loan agreement is accepted.
+          </p>
 
         </div>
         <!-- ===== END LEFT COLUMN ===== -->
 
-        <!-- ===== RIGHT COLUMN ===== -->
+        <!-- ===== RIGHT COLUMN: STICKY TERM SHEET ===== -->
         <div class="col-lg-5">
+          <div class="position-lg-sticky" style="top: 78px;">
 
-          <!-- Calculator -->
-          <div class="card border-0 shadow-sm mb-4">
-            <div class="card-header bg-primary text-white py-3">
-              <h6 class="fw-bold mb-0"><i class="bi bi-calculator me-2"></i>Loan Calculator</h6>
+            <!-- Indicative Term Sheet -->
+            <div class="spf-card spf-term-sheet mb-4 overflow-hidden">
+              <div class="spf-card-header">
+                <h2 class="spf-card-title">Indicative loan summary</h2>
+                <span class="spf-kicker">Estimate</span>
+              </div>
+
+              <div class="spf-term-total">
+                <div>
+                  <div class="spf-field-label mb-0">Total repayable</div>
+                  <div class="spf-meta-xs">Single lump-sum settlement</div>
+                </div>
+                <div class="spf-term-total-val" id="calcMonthly">ZMW —</div>
+              </div>
+
+              <div class="spf-card-body">
+                <div class="spf-kv pt-0">
+                  <span class="spf-kv-key">Principal amount</span>
+                  <span class="spf-kv-val spf-mono" id="calcAmount">—</span>
+                </div>
+                <div class="spf-kv">
+                  <span class="spf-kv-key">Repayment period</span>
+                  <span class="spf-kv-val" id="calcPeriod">1 Week</span>
+                </div>
+                <div class="spf-kv">
+                  <span class="spf-kv-key">Flat interest rate</span>
+                  <span class="spf-kv-val spf-mono" id="calcRate">15%</span>
+                </div>
+                <div class="spf-kv">
+                  <span class="spf-kv-key">Interest charge</span>
+                  <span class="spf-kv-val spf-mono" id="calcInterest">—</span>
+                </div>
+                <div class="spf-kv pb-0">
+                  <span class="spf-kv-key fw-semibold" style="color: var(--spf-text);">Total due at maturity</span>
+                  <span class="spf-kv-val fw-semibold spf-mono" id="calcTotal">—</span>
+                </div>
+
+                <div class="spf-callout mt-3">
+                  Flat rate applied to principal. Final terms are confirmed by the underwriting officer after collateral appraisal.
+                </div>
+              </div>
             </div>
-            <div class="card-body p-4 bg-primary text-white rounded-bottom">
-              <div class="text-center mb-4">
-                <div class="small opacity-75">Total Repayable</div>
-                <div class="display-5 fw-bold" id="calcMonthly">ZMW —</div>
+
+            <!-- Process Overview -->
+            <div class="spf-card">
+              <div class="spf-card-header">
+                <h2 class="spf-card-title">Approval process</h2>
               </div>
-              <div class="d-flex justify-content-between mb-2">
-                <span class="small opacity-75">Loan Amount</span>
-                <span class="fw-semibold" id="calcAmount">—</span>
-              </div>
-              <div class="d-flex justify-content-between mb-2">
-                <span class="small opacity-75">Period</span>
-                <span class="fw-semibold" id="calcPeriod">1 Week</span>
-              </div>
-              <div class="d-flex justify-content-between mb-2">
-                <span class="small opacity-75">Interest Rate</span>
-                <span class="fw-semibold" id="calcRate">15%</span>
-              </div>
-              <div class="d-flex justify-content-between mb-2">
-                <span class="small opacity-75">Interest Amount</span>
-                <span class="fw-semibold" id="calcInterest">—</span>
-              </div>
-              <hr class="border-white opacity-25 my-2" />
-              <div class="d-flex justify-content-between">
-                <span class="fw-bold">Total Repayable</span>
-                <span class="fw-bold" id="calcTotal">—</span>
-              </div>
-              <div class="alert alert-light text-dark small mt-4 mb-0 py-2">
-                <i class="bi bi-exclamation-circle me-1"></i>
-                Flat rate. Single lump-sum repayment at end of period.
+              <div class="spf-card-body">
+                <ol class="spf-timeline mb-0">
+                  <li class="spf-timeline-item is-current">
+                    <span class="spf-timeline-dot">1</span>
+                    <div>
+                      <div class="fw-medium small" style="color: var(--spf-text);">Application submitted</div>
+                      <div class="spf-meta-xs">Underwriting team notified immediately.</div>
+                    </div>
+                  </li>
+                  <li class="spf-timeline-item">
+                    <span class="spf-timeline-dot">2</span>
+                    <div>
+                      <div class="fw-medium small" style="color: var(--spf-text);">Collateral appraisal</div>
+                      <div class="spf-meta-xs">Officer verifies asset condition and documentation.</div>
+                    </div>
+                  </li>
+                  <li class="spf-timeline-item">
+                    <span class="spf-timeline-dot">3</span>
+                    <div>
+                      <div class="fw-medium small" style="color: var(--spf-text);">Approval &amp; handover</div>
+                      <div class="spf-meta-xs">Confirm terms and arrange collateral delivery.</div>
+                    </div>
+                  </li>
+                  <li class="spf-timeline-item">
+                    <span class="spf-timeline-dot">4</span>
+                    <div>
+                      <div class="fw-medium small" style="color: var(--spf-text);">Disbursement</div>
+                      <div class="spf-meta-xs">Funds released via mobile money or bank transfer.</div>
+                    </div>
+                  </li>
+                </ol>
               </div>
             </div>
+
           </div>
-
-          <!-- What happens next -->
-          <div class="card border-0 shadow-sm mb-4">
-            <div class="card-header bg-white py-3 border-bottom">
-              <h6 class="fw-bold mb-0"><i class="bi bi-signpost-split me-2 text-primary"></i>What Happens Next</h6>
-            </div>
-            <div class="card-body p-4">
-              <ol class="ps-3 mb-0 small">
-                <li class="mb-2"><strong>Submitted</strong> — officer notified immediately.</li>
-                <li class="mb-2"><strong>Inspection</strong> — officer appraises the collateral.</li>
-                <li class="mb-2"><strong>Offer</strong> — accept or decline online.</li>
-                <li class="mb-2"><strong>Signed</strong> — sign agreement and send collateral via Yango.</li>
-                <li><strong>Disbursement</strong> — funds sent via mobile money or bank.</li>
-              </ol>
-            </div>
-          </div>
-
         </div>
         <!-- ===== END RIGHT COLUMN ===== -->
 
@@ -323,13 +370,17 @@
   <div class="modal-dialog modal-lg modal-dialog-scrollable">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title" id="agreementModalLabel">
-          <i class="bi bi-file-earmark-text me-2"></i>Loan Agreement
-        </h5>
+        <div>
+          <span class="spf-kicker spf-kicker-brass d-block">Legal Terms</span>
+          <h5 class="modal-title mt-1" id="agreementModalLabel">Digital Loan Agreement</h5>
+        </div>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
-      <div class="modal-body" style="font-size:0.9rem; line-height:1.7;">
-        <h6 class="fw-bold text-center mb-3">SECURE PATH LOANS – DIGITAL LOAN AGREEMENT</h6>
+      <div class="modal-body" style="line-height: 1.72;">
+        <div class="text-center pb-3 mb-4 border-bottom">
+          <div class="spf-serif fw-semibold fs-6" style="color: var(--spf-ink-900);">SECURE PATH LOANS &ndash; DIGITAL LOAN AGREEMENT</div>
+          <div class="spf-meta-xs">Republic of Zambia &middot; Collateral-Backed Financing</div>
+        </div>
 
         <p>By submitting this application, you (the Borrower) confirm that you have requested and agreed to receive a loan from Secure Path Loans. You acknowledge that the loan amount, the interest rate (15% for 1 week, 20% for 2 weeks, 25% for 3 weeks, or 30% for 4 weeks), the repayment period, the total repayment amount and the collateral provided have already been discussed and agreed upon.</p>
 
@@ -344,7 +395,7 @@
         <p class="mb-2"><strong>5. Consequences of default.</strong> On default, you agree that:</p>
         <ul>
           <li class="mb-2">the collateral automatically becomes the property of Secure Path Loans, and you forfeit any claim to it afterwards;</li>
-          <li class="mb-2">your default may be reported and listed with a licensed credit reference bureau (credit reporting agency) regulated by the Bank of Zambia under the Credit Reporting Act, 2018, and recorded in the Credit Registry maintained by the Bank of Zambia — this may affect your ability to obtain credit from other lenders in future; and</li>
+          <li class="mb-2">your default may be reported and listed with a licensed credit reference bureau (credit reporting agency) regulated by the Bank of Zambia under the Credit Reporting Act, 2018, and recorded in the Credit Registry maintained by the Bank of Zambia &mdash; this may affect your ability to obtain credit from other lenders in future; and</li>
           <li class="mb-2">Secure Path Loans may take any lawful steps to recover any amount still outstanding.</li>
         </ul>
 
@@ -352,12 +403,12 @@
 
         <p><strong>7. Governing law.</strong> This agreement is governed by the laws of the Republic of Zambia.</p>
 
-        <p class="mb-0 fw-semibold">Secure Path Loans</p>
+        <p class="mb-0 fw-semibold" style="color: var(--spf-ink-900);">Secure Path Loans</p>
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
         <button type="button" class="btn btn-primary" id="agreeConfirmBtn">
-          <i class="bi bi-check2-circle me-1"></i>I have read and I agree
+          <i class="bi bi-check2 me-1"></i>I have read and I agree
         </button>
       </div>
     </div>
@@ -369,24 +420,19 @@
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title" id="deliveryApprovalModalLabel">
-          <i class="bi bi-info-circle me-2 text-warning"></i>Collateral Delivery
-        </h5>
+        <h5 class="modal-title" id="deliveryApprovalModalLabel">Collateral delivery notice</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
-        <p class="mb-2">
-          You can only deliver the collateral to our office
-          <strong>after your loan application has been approved</strong>.
+        <p class="mb-2" style="color: var(--spf-text);">
+          Collateral should only be dispatched to our office <strong>after your loan application has been approved</strong>.
         </p>
-        <p class="text-muted small mb-0">
-          Choosing a delivery method here only tells us how you plan to send it — please
-          <strong>do not send anything yet</strong>. We will contact you once your application
-          has been approved and you have accepted the loan offer.
+        <p class="spf-meta mb-0">
+          Selecting a delivery option now only records your preference &mdash; please do not send any item yet. Our team will notify you once underwriting is complete.
         </p>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Got it</button>
+        <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Understood</button>
       </div>
     </div>
   </div>
@@ -394,9 +440,15 @@
 {% endblock %}
 
 {% block extra_js %}
+<style>
+  @media (min-width: 992px) {
+    .position-lg-sticky {
+      position: sticky;
+    }
+  }
+</style>
 <script>
 (function () {
-  // Calculator
   const amountInput  = document.getElementById('id_requested_amount');
   const calcMonthly  = document.getElementById('calcMonthly');
   const calcAmount   = document.getElementById('calcAmount');
@@ -423,8 +475,8 @@
     const rate  = RATES[weeks] || 0.15;
 
     if (calcPeriod)   calcPeriod.textContent   = LABELS[weeks];
-    if (calcRate)     calcRate.textContent      = (rate * 100).toFixed(0) + '%';
-    if (calcAmount)   calcAmount.textContent    = p > 0 ? zmw(p) : '—';
+    if (calcRate)     calcRate.textContent     = (rate * 100).toFixed(0) + '%';
+    if (calcAmount)   calcAmount.textContent   = p > 0 ? zmw(p) : '—';
 
     if (p <= 0) {
       if (calcMonthly)  calcMonthly.textContent  = 'ZMW —';
@@ -445,7 +497,6 @@
   });
   recalc();
 
-  // Photo multi-select preview
   const photosInput   = document.getElementById('id_photos');
   const previewStrip  = document.getElementById('photoPreviewStrip');
   const photoCountEl  = document.getElementById('photoCount');
@@ -466,8 +517,8 @@
 
       photoCountEl.textContent = count + ' photo' + (count !== 1 ? 's' : '') + ' selected' +
         (count < 3 ? ' — minimum 3 required'
-                   : (count > 4 ? ' — only the first 4 will be saved' : ' ✓'));
-      photoCountEl.className = 'small mt-1 ' +
+                   : (count > 4 ? ' — only the first 4 will be saved' : ' — ready'));
+      photoCountEl.className = 'spf-meta-xs mt-1 spf-mono ' +
         (count < 3 ? 'text-danger' : (count > 4 ? 'text-warning' : 'text-success'));
 
       files.forEach(function (file) {
@@ -476,8 +527,7 @@
         reader.onload = function (e) {
           var img = document.createElement('img');
           img.src = e.target.result;
-          img.className = 'rounded border';
-          img.style.cssText = 'height:80px;width:80px;object-fit:cover;';
+          img.className = 'spf-thumb-sm';
           previewStrip.appendChild(img);
         };
         reader.readAsDataURL(file);
@@ -489,7 +539,6 @@
   if (agreeBox) agreeBox.addEventListener('change', updateSubmitBtn);
   updateSubmitBtn();
 
-  // Loan agreement modal — the checkbox only gets ticked after agreeing inside the modal
   var agreeModalEl = document.getElementById('agreementModal');
   var agreeModal   = (agreeModalEl && window.bootstrap) ? new bootstrap.Modal(agreeModalEl) : null;
   var viewAgreementLink = document.getElementById('viewAgreementLink');
@@ -497,7 +546,7 @@
 
   function openAgreement(e) {
     if (e) e.preventDefault();
-    if (agreeBox) agreeBox.checked = false;   // must be confirmed in the modal
+    if (agreeBox) agreeBox.checked = false;
     updateSubmitBtn();
     if (agreeModal) agreeModal.show();
   }
@@ -513,8 +562,6 @@
     });
   }
 
-  // Collateral delivery — when the borrower chooses to send it via Yango and pay
-  // the fare, remind them delivery only happens after the application is approved.
   var deliveryModalEl = document.getElementById('deliveryApprovalModal');
   var deliveryModal   = (deliveryModalEl && window.bootstrap) ? new bootstrap.Modal(deliveryModalEl) : null;
   var payYangoSelf    = document.getElementById('del_yango_self');
@@ -524,7 +571,6 @@
       if (this.checked && deliveryModal) deliveryModal.show();
     });
   }
-
 })();
 </script>
 {% endblock %}

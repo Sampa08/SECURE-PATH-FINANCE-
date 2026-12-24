@@ -1,67 +1,48 @@
 {% extends "base.html" %}
-{% block title %}Borrowers — Officer Portal{% endblock %}
+{% block title %}Borrowers — Underwriting Desk{% endblock %}
 
 {% block content %}
 
-<!-- Header -->
-<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+<div class="spf-page-head has-rule">
   <div>
-    <nav aria-label="breadcrumb">
-      <ol class="breadcrumb small mb-1">
-        <li class="breadcrumb-item"><a href="{% url 'dashboard:home' %}" class="text-decoration-none">Operations</a></li>
+    <nav aria-label="breadcrumb" class="mb-2">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'dashboard:home' %}">Overview</a></li>
         <li class="breadcrumb-item active" aria-current="page">Borrowers</li>
       </ol>
     </nav>
-    <h1 class="h4 fw-bold mb-1">Borrower Profiles</h1>
-    <p class="text-muted small mb-0">
-      Every registered borrower, with their identity status, loan count and outstanding balance.
+    <h1 class="spf-page-title-serif">Borrower directory</h1>
+    <p class="spf-page-sub">
+      Registered borrower accounts with identity verification status, loan count, and active exposure.
     </p>
   </div>
-  <a href="{% url 'loans:officer_application_list' %}" class="btn btn-outline-primary flex-shrink-0">
-    <i class="bi bi-file-earmark-text me-1"></i>Loan Applications
+  <a href="{% url 'loans:officer_application_list' %}" class="btn btn-outline-secondary flex-shrink-0">
+    Loan applications
   </a>
 </div>
 
-<!-- Summary -->
-<div class="row g-3 mb-4">
-  <div class="col-sm-6 col-xl-3">
-    <div class="spf-stat-card">
-      <div class="d-flex justify-content-between align-items-start mb-3">
-        <span class="spf-stat-icon" style="background: var(--spf-info-bg); color: var(--spf-accent);">
-          <i class="bi bi-people"></i>
-        </span>
-        <span class="spf-badge spf-badge-neutral">Accounts</span>
-      </div>
-      <div class="spf-stat-value">{{ total_borrowers }}</div>
-      <div class="spf-stat-label mt-1">Registered Borrowers</div>
-    </div>
+<!-- Summary Strip -->
+<div class="spf-metrics cols-2 mb-4" style="max-width: 560px;">
+  <div class="spf-metric">
+    <div class="spf-metric-label">Registered borrowers</div>
+    <div class="spf-metric-value">{{ total_borrowers }}</div>
   </div>
-  <div class="col-sm-6 col-xl-3">
-    <div class="spf-stat-card">
-      <div class="d-flex justify-content-between align-items-start mb-3">
-        <span class="spf-stat-icon" style="background: var(--spf-warning-bg); color: var(--spf-warning);">
-          <i class="bi bi-cash-stack"></i>
-        </span>
-        <span class="spf-badge spf-badge-warning">Exposure</span>
-      </div>
-      <div class="spf-stat-value spf-mono" style="font-size: 1.3rem;">
-        ZMW {{ total_outstanding|floatformat:2 }}
-      </div>
-      <div class="spf-stat-label mt-1">Total Outstanding</div>
-    </div>
+  <div class="spf-metric">
+    <div class="spf-metric-label">Total outstanding</div>
+    <div class="spf-metric-value is-compact">ZMW {{ total_outstanding|floatformat:2 }}</div>
   </div>
 </div>
 
 {% if rows %}
 <div class="spf-card">
-  <div class="spf-card-header flex-wrap">
-    <h2 class="h6 fw-bold mb-0">All Borrowers</h2>
-    <div class="position-relative" style="min-width: 260px;">
-      <i class="bi bi-search position-absolute top-50 start-0 translate-middle-y ms-3 text-muted"></i>
+  <div class="spf-card-header flex-wrap gap-2">
+    <h2 class="spf-card-title">All registered accounts</h2>
+    <div class="spf-search-wrap">
+      <i class="bi bi-search"></i>
       <input type="search"
              id="borrowerSearch"
-             class="form-control form-control-sm ps-5"
-             placeholder="Search by name, email or NRC…"
+             class="form-control form-control-sm"
+             placeholder="Search name, email, or NRC…"
              aria-label="Filter borrowers" />
     </div>
   </div>
@@ -75,56 +56,56 @@
           <th>Identity</th>
           <th class="text-center">Loans</th>
           <th class="text-end">Outstanding</th>
-          <th class="text-end">Action</th>
+          <th class="text-end"></th>
         </tr>
       </thead>
       <tbody>
         {% for row in rows %}
-        <tr data-href="{% url 'loans:borrower_profile' row.borrower.pk %}" style="cursor:pointer;">
+        <tr data-href="{% url 'loans:borrower_profile' row.borrower.pk %}">
           <td>
             <div class="d-flex align-items-center gap-2">
               {% if row.identity and row.identity.selfie_image %}
                 <img src="/media/{{ row.identity.selfie_image }}"
-                     class="spf-avatar border" style="object-fit:cover;"
+                     class="spf-avatar spf-avatar-sm"
                      alt="{{ row.borrower.full_name }}" />
               {% else %}
-                <span class="spf-avatar">{{ row.borrower.full_name|default:row.borrower.email|slice:":2" }}</span>
+                <span class="spf-avatar spf-avatar-sm">{{ row.borrower.full_name|default:row.borrower.email|slice:":2" }}</span>
               {% endif %}
               <div>
-                <div class="fw-semibold text-dark">{{ row.borrower.full_name|default:"—" }}</div>
-                <div class="text-muted small">ID #{{ row.borrower.pk }}</div>
+                <div class="fw-medium" style="color: var(--spf-text);">{{ row.borrower.full_name|default:"—" }}</div>
+                <div class="spf-meta-xs spf-mono">ID #{{ row.borrower.pk }}</div>
               </div>
             </div>
           </td>
           <td>
-            <div class="small">{{ row.borrower.email|default:"—" }}</div>
+            <div class="spf-meta">{{ row.borrower.email|default:"—" }}</div>
             {% if row.borrower.phone %}
-              <div class="text-muted small spf-mono">{{ row.borrower.phone }}</div>
+              <div class="spf-meta-xs spf-mono">{{ row.borrower.phone }}</div>
             {% endif %}
           </td>
           <td>
             {% if row.identity and row.identity.status == 'approved' %}
-              <span class="spf-badge spf-badge-success"><i class="bi bi-patch-check"></i> Verified</span>
+              <span class="spf-badge spf-badge-success">Verified</span>
             {% elif row.identity and row.identity.status == 'pending' %}
-              <span class="spf-badge spf-badge-warning"><i class="bi bi-hourglass-split"></i> Pending</span>
+              <span class="spf-badge spf-badge-warning">Pending</span>
             {% elif row.identity and row.identity.status == 'rejected' %}
-              <span class="spf-badge spf-badge-danger"><i class="bi bi-x-circle"></i> Rejected</span>
+              <span class="spf-badge spf-badge-danger">Rejected</span>
             {% else %}
-              <span class="spf-badge spf-badge-neutral"><i class="bi bi-dash-circle"></i> Not set up</span>
+              <span class="spf-badge spf-badge-neutral">Not set up</span>
             {% endif %}
           </td>
           <td class="text-center">
-            <span class="fw-semibold">{{ row.loan_count }}</span>
+            <span class="spf-mono fw-medium" style="color: var(--spf-text);">{{ row.loan_count }}</span>
             {% if row.active_loans %}
-              <span class="text-muted small d-block">{{ row.active_loans }} active</span>
+              <span class="spf-meta-xs d-block">{{ row.active_loans }} active</span>
             {% endif %}
           </td>
-          <td class="text-end spf-mono fw-semibold">ZMW {{ row.outstanding|floatformat:2 }}</td>
+          <td class="text-end spf-mono fw-medium" style="color: var(--spf-text);">ZMW {{ row.outstanding|floatformat:2 }}</td>
           <td class="text-end">
             <a href="{% url 'loans:borrower_profile' row.borrower.pk %}"
-               class="btn btn-sm btn-primary px-3"
+               class="btn btn-sm btn-outline-primary"
                onclick="event.stopPropagation();">
-              <i class="bi bi-person-badge me-1"></i>Profile
+              Profile
             </a>
           </td>
         </tr>
@@ -133,18 +114,17 @@
     </table>
   </div>
 
-  <div id="borrowerNoMatch" class="p-4 text-center text-muted small d-none">
-    <i class="bi bi-search me-1"></i>No borrowers match your search.
+  <div id="borrowerNoMatch" class="spf-empty d-none">
+    <i class="bi bi-search"></i>
+    <p class="spf-meta mb-0">No borrowers match your search query.</p>
   </div>
 </div>
 {% else %}
 <div class="spf-card">
-  <div class="spf-card-body text-center py-5">
-    <div class="spf-stat-icon mx-auto mb-3" style="background: var(--spf-info-bg); color: var(--spf-accent); width: 58px; height: 58px;">
-      <i class="bi bi-people fs-3"></i>
-    </div>
-    <h2 class="h5 fw-bold mb-1">No borrowers yet</h2>
-    <p class="text-muted small mb-0">Borrower accounts will appear here once registered.</p>
+  <div class="spf-empty">
+    <i class="bi bi-people"></i>
+    <h3 class="spf-empty-title">No borrowers yet</h3>
+    <p class="spf-meta mb-0">Registered borrower accounts will appear here.</p>
   </div>
 </div>
 {% endif %}
@@ -154,12 +134,10 @@
 {% block extra_js %}
 <script>
 (function () {
-  // Whole-row navigation
   document.querySelectorAll('tr[data-href]').forEach(function (row) {
     row.addEventListener('click', function () { window.location.href = this.dataset.href; });
   });
 
-  // Client-side filter
   var search = document.getElementById('borrowerSearch');
   var table  = document.getElementById('borrowerTable');
   var noMatch = document.getElementById('borrowerNoMatch');

@@ -1,41 +1,36 @@
 {% extends "base.html" %}
-{% block title %}NRC Verification Queue — Secure Path Finance{% endblock %}
+{% block title %}KYC Verification Queue — Secure Path Finance{% endblock %}
 
 {% block content %}
 
-<!-- Breadcrumb & Header -->
-<div class="mb-4">
-  <nav aria-label="breadcrumb">
-    <ol class="breadcrumb small mb-2">
-      <li class="breadcrumb-item"><a href="{% url 'dashboard:home' %}" class="text-decoration-none">Operations</a></li>
-      <li class="breadcrumb-item active" aria-current="page">NRC Verification Queue</li>
-    </ol>
-  </nav>
-  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
-    <div>
-      <h1 class="h4 fw-bold mb-1">NRC Verification Queue</h1>
-      <p class="text-muted small mb-0">
-        Inspect submitted National Registration Card images and verify borrower identities.
-      </p>
-    </div>
-    <div class="d-flex align-items-center gap-2">
-      <span class="spf-badge {% if pending %}spf-badge-warning{% else %}spf-badge-success{% endif %} fs-6 px-3 py-2">
-        <i class="bi bi-hourglass-split"></i> {{ pending.count }} pending
-      </span>
-    </div>
+<div class="spf-page-head has-rule">
+  <div>
+    <nav aria-label="breadcrumb" class="mb-2">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'dashboard:home' %}">Overview</a></li>
+        <li class="breadcrumb-item active" aria-current="page">KYC Verification</li>
+      </ol>
+    </nav>
+    <h1 class="spf-page-title-serif">KYC verification queue</h1>
+    <p class="spf-page-sub">
+      Inspect submitted National Registration Card images and portraits to verify borrower identity.
+    </p>
   </div>
+  <span class="spf-badge {% if pending %}spf-badge-warning{% else %}spf-badge-success{% endif %}">
+    {{ pending.count }} pending
+  </span>
 </div>
 
 {% if pending %}
 <div class="spf-card">
-  <div class="spf-card-header flex-wrap">
-    <h2 class="h6 fw-bold mb-0">Pending Submissions</h2>
-    <div class="position-relative" style="min-width: 260px;">
-      <i class="bi bi-search position-absolute top-50 start-0 translate-middle-y ms-3 text-muted"></i>
+  <div class="spf-card-header flex-wrap gap-2">
+    <h2 class="spf-card-title">Pending submissions</h2>
+    <div class="spf-search-wrap">
+      <i class="bi bi-search"></i>
       <input type="search"
              id="nrcQueueSearch"
-             class="form-control form-control-sm ps-5"
-             placeholder="Filter by name, email, or NRC…"
+             class="form-control form-control-sm"
+             placeholder="Filter name, email, or NRC…"
              aria-label="Filter pending NRC submissions" />
     </div>
   </div>
@@ -46,10 +41,10 @@
         <tr>
           <th>Borrower</th>
           <th>Contact</th>
-          <th>NRC Number</th>
+          <th>NRC number</th>
           <th>Submitted</th>
           <th>Status</th>
-          <th class="text-end">Action</th>
+          <th class="text-end"></th>
         </tr>
       </thead>
       <tbody>
@@ -57,34 +52,34 @@
         <tr>
           <td>
             <div class="d-flex align-items-center gap-2">
-              <span class="spf-avatar" style="width: 36px; height: 36px; font-size: 0.78rem;">
+              <span class="spf-avatar spf-avatar-sm">
                 {{ nrc.user.full_name|default:nrc.user.email|slice:":2" }}
               </span>
               <div>
-                <div class="fw-semibold text-dark">{{ nrc.user.full_name }}</div>
-                <div class="text-muted small">ID #{{ nrc.user.pk }}</div>
+                <div class="fw-medium" style="color: var(--spf-text);">{{ nrc.user.full_name }}</div>
+                <div class="spf-meta-xs spf-mono">ID #{{ nrc.user.pk }}</div>
               </div>
             </div>
           </td>
           <td>
-            <div class="small fw-medium">{{ nrc.user.email|default:"—" }}</div>
+            <div class="spf-meta">{{ nrc.user.email|default:"—" }}</div>
             {% if nrc.user.phone %}
-              <div class="text-muted small spf-mono">{{ nrc.user.phone }}</div>
+              <div class="spf-meta-xs spf-mono">{{ nrc.user.phone }}</div>
             {% endif %}
           </td>
           <td>
-            <span class="spf-mono fw-semibold">{{ nrc.user.nrc_number|default:"—" }}</span>
+            <span class="spf-mono fw-medium" style="color: var(--spf-text);">{{ nrc.user.nrc_number|default:"—" }}</span>
           </td>
-          <td class="text-muted small spf-tabular">
+          <td class="spf-meta spf-mono" style="font-size: 0.78125rem;">
             {{ nrc.submitted_at|date:"d M Y, H:i" }}
           </td>
           <td>
-            <span class="spf-badge spf-badge-warning">Pending Review</span>
+            <span class="spf-badge spf-badge-warning">Pending review</span>
           </td>
           <td class="text-end">
             <a href="{% url 'accounts:nrc_review_detail' nrc.pk %}"
-               class="btn btn-sm btn-primary px-3">
-              <i class="bi bi-eye me-1"></i>Review
+               class="btn btn-sm btn-outline-primary">
+              Review
             </a>
           </td>
         </tr>
@@ -93,21 +88,20 @@
     </table>
   </div>
 
-  <div id="nrcQueueNoMatch" class="p-4 text-center text-muted small d-none">
-    <i class="bi bi-search me-1"></i>No submissions match your search filter.
+  <div id="nrcQueueNoMatch" class="spf-empty d-none">
+    <i class="bi bi-search"></i>
+    <p class="spf-meta mb-0">No submissions match your search filter.</p>
   </div>
 </div>
 
 {% else %}
 <div class="spf-card">
-  <div class="spf-card-body text-center py-5">
-    <div class="spf-stat-icon mx-auto mb-3" style="background: var(--spf-success-bg); color: var(--spf-success); width: 58px; height: 58px;">
-      <i class="bi bi-check-circle-fill fs-3"></i>
-    </div>
-    <h2 class="h5 fw-bold mb-1">All caught up</h2>
-    <p class="text-muted small mb-3">There are currently no pending NRC submissions to review.</p>
-    <a href="{% url 'dashboard:home' %}" class="btn btn-outline-primary btn-sm px-3">
-      <i class="bi bi-arrow-left me-1"></i>Return to Operations Dashboard
+  <div class="spf-empty">
+    <i class="bi bi-check2-circle"></i>
+    <h3 class="spf-empty-title">Verification queue is clear</h3>
+    <p class="spf-meta mb-3">There are currently no pending NRC submissions awaiting review.</p>
+    <a href="{% url 'dashboard:home' %}" class="btn btn-outline-secondary btn-sm">
+      <i class="bi bi-arrow-left me-1"></i>Return to overview
     </a>
   </div>
 </div>

@@ -78,6 +78,27 @@ def apply_step1(request):
         )
         return redirect("accounts:submit_nrc")
 
+    # Block if borrower has an active/outstanding loan
+    outstanding_statuses = [
+        LoanApplication.APPLIED,
+        LoanApplication.APPROVED,
+        LoanApplication.DISBURSED,
+        LoanApplication.REPAYING,
+    ]
+    outstanding = LoanApplication.objects.filter(
+        borrower=request.user,
+        status__in=outstanding_statuses,
+    ).first()
+
+    if outstanding:
+        messages.error(
+            request,
+            f"You already have an outstanding loan (Application #{outstanding.pk} — "
+            f"{outstanding.borrower_status_label}). "
+            f"You cannot apply for a new loan until your current one is fully repaid."
+        )
+        return redirect("loans:my_applications")
+
     # Restore any previously saved temp files so the user sees them on re-render
     saved_photos = _load_tmp_files(request.session, "_tmp_photos")
     saved_video  = _load_tmp_files(request.session, "_tmp_video")
@@ -166,7 +187,17 @@ def my_applications(request):
         .prefetch_related("collateral_items")
         .order_by("-applied_at")
     )
-    return render(request, "loans/my_applications.html", {"applications": applications})
+    outstanding_statuses = [
+        LoanApplication.APPLIED,
+        LoanApplication.APPROVED,
+        LoanApplication.DISBURSED,
+        LoanApplication.REPAYING,
+    ]
+    has_outstanding = applications.filter(status__in=outstanding_statuses).exists()
+    return render(request, "loans/my_applications.html", {
+        "applications": applications,
+        "has_outstanding": has_outstanding,
+    })
 
 
 @login_required
@@ -305,9 +336,12 @@ def set_yango_cost(request, pk):
     collateral.yango_delivery_cost_zmw = cost
     collateral.save(update_fields=["yango_delivery_cost_zmw"])
 
+    # Add to total_repayable whether it's set or not
     if app.total_repayable:
         app.total_repayable += cost
         app.save(update_fields=["total_repayable", "updated_at"])
+    # If total_repayable not yet set (fare recorded before approval),
+    # it will be picked up when the officer approves via the receipt display.
 
     log_action(
         action="collateral.yango_cost_added",

@@ -1,125 +1,88 @@
 {% extends "base.html" %}
-{% block title %}{{ borrower.full_name|default:"Borrower" }} — Profile{% endblock %}
+{% block title %}{{ borrower.full_name|default:"Borrower" }} — Client Profile{% endblock %}
 
 {% block content %}
 
-<!-- Breadcrumb -->
-<nav aria-label="breadcrumb" class="mb-3">
-  <ol class="breadcrumb small mb-0">
-    <li class="breadcrumb-item"><a href="{% url 'dashboard:home' %}" class="text-decoration-none">Operations</a></li>
-    <li class="breadcrumb-item"><a href="{% url 'loans:borrower_list' %}" class="text-decoration-none">Borrowers</a></li>
-    <li class="breadcrumb-item active" aria-current="page">{{ borrower.full_name|default:"Borrower" }}</li>
-  </ol>
-</nav>
-
-<!-- Profile header -->
-<div class="spf-card mb-4">
-  <div class="spf-card-body">
-    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
-      <div class="d-flex align-items-center gap-3">
-        {% if identity and identity.selfie_image %}
-          <img src="/media/{{ identity.selfie_image }}"
-               class="border shadow-sm"
-               style="width: 96px; height: 96px; object-fit: cover; border-radius: 16px;"
-               alt="{{ borrower.full_name }}" />
+<!-- Breadcrumb & Profile Header -->
+<div class="spf-page-head has-rule">
+  <div class="d-flex align-items-center gap-3">
+    {% if identity and identity.selfie_image %}
+      <img src="/media/{{ identity.selfie_image }}"
+           class="spf-avatar spf-avatar-xl"
+           alt="{{ borrower.full_name }}" />
+    {% else %}
+      <span class="spf-avatar spf-avatar-xl">
+        {{ borrower.full_name|default:borrower.email|slice:":2" }}
+      </span>
+    {% endif %}
+    <div>
+      <nav aria-label="breadcrumb" class="mb-1">
+        <ol class="breadcrumb">
+          <li class="breadcrumb-item"><a href="{% url 'dashboard:home' %}">Overview</a></li>
+          <li class="breadcrumb-item"><a href="{% url 'loans:borrower_list' %}">Borrowers</a></li>
+          <li class="breadcrumb-item active" aria-current="page">{{ borrower.full_name|default:"Borrower" }}</li>
+        </ol>
+      </nav>
+      <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+        <h1 class="spf-page-title-serif mb-0">{{ borrower.full_name|default:"Unnamed borrower" }}</h1>
+        {% if identity and identity.status == 'approved' %}
+          <span class="spf-badge spf-badge-success">Verified</span>
+        {% elif identity and identity.status == 'pending' %}
+          <span class="spf-badge spf-badge-warning">KYC pending</span>
+        {% elif identity and identity.status == 'rejected' %}
+          <span class="spf-badge spf-badge-danger">KYC rejected</span>
         {% else %}
-          <span class="spf-avatar" style="width: 96px; height: 96px; font-size: 2rem; border-radius: 16px;">
-            {{ borrower.full_name|default:borrower.email|slice:":2" }}
-          </span>
+          <span class="spf-badge spf-badge-neutral">No KYC</span>
         {% endif %}
-        <div>
-          <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
-            <h1 class="h4 fw-bold mb-0">{{ borrower.full_name|default:"Unnamed borrower" }}</h1>
-            {% if identity and identity.status == 'approved' %}
-              <span class="spf-badge spf-badge-success"><i class="bi bi-patch-check"></i> Identity Verified</span>
-            {% elif identity and identity.status == 'pending' %}
-              <span class="spf-badge spf-badge-warning"><i class="bi bi-hourglass-split"></i> Identity Pending</span>
-            {% elif identity and identity.status == 'rejected' %}
-              <span class="spf-badge spf-badge-danger"><i class="bi bi-x-circle"></i> Identity Rejected</span>
-            {% else %}
-              <span class="spf-badge spf-badge-neutral"><i class="bi bi-dash-circle"></i> Identity Not Set Up</span>
-            {% endif %}
-          </div>
-          <div class="d-flex flex-wrap gap-3 small text-muted">
-            <span><i class="bi bi-envelope me-1"></i>{{ borrower.email|default:"—" }}</span>
-            {% if borrower.phone %}
-              <span class="spf-mono"><i class="bi bi-telephone me-1"></i>{{ borrower.phone }}</span>
-            {% endif %}
-            <span class="spf-mono"><i class="bi bi-person-vcard me-1"></i>NRC: <strong class="text-dark">{{ borrower.nrc_number|default:"—" }}</strong></span>
-            <span><i class="bi bi-calendar3 me-1"></i>Member since {{ borrower.date_joined|date:"d M Y" }}</span>
-          </div>
-        </div>
       </div>
-
-      <div class="d-flex flex-wrap gap-2 flex-shrink-0">
-        {% if identity and identity.status == 'pending' %}
-        <a href="{% url 'accounts:nrc_review_detail' identity.pk %}" class="btn btn-warning">
-          <i class="bi bi-shield-check me-1"></i>Review Identity
-        </a>
+      <div class="d-flex flex-wrap gap-3 spf-meta">
+        <span>{{ borrower.email|default:"—" }}</span>
+        {% if borrower.phone %}
+          <span class="spf-mono">{{ borrower.phone }}</span>
         {% endif %}
-        <a href="{% url 'loans:borrower_list' %}" class="btn btn-outline-secondary">
-          <i class="bi bi-arrow-left me-1"></i>All Borrowers
-        </a>
+        <span class="spf-mono">NRC {{ borrower.nrc_number|default:"—" }}</span>
+        <span>Joined {{ borrower.date_joined|date:"d M Y" }}</span>
       </div>
     </div>
+  </div>
+
+  <div class="d-flex flex-wrap gap-2 flex-shrink-0">
+    {% if identity and identity.status == 'pending' %}
+    <a href="{% url 'accounts:nrc_review_detail' identity.pk %}" class="btn btn-primary">
+      Review identity
+    </a>
+    {% endif %}
+    <a href="{% url 'loans:borrower_list' %}" class="btn btn-outline-secondary">
+      <i class="bi bi-arrow-left me-1"></i>All borrowers
+    </a>
   </div>
 </div>
 
-<!-- Key numbers -->
-<div class="row g-3 mb-4">
-  <div class="col-6 col-xl-2">
-    <div class="spf-stat-card">
-      <div class="spf-stat-icon mb-3" style="background: var(--spf-info-bg); color: var(--spf-accent);">
-        <i class="bi bi-file-earmark-text"></i>
-      </div>
-      <div class="spf-stat-value">{{ stats.loan_count }}</div>
-      <div class="spf-stat-label mt-1">Loans Taken</div>
-    </div>
+<!-- Single Unified Ledger KPI Strip -->
+<div class="spf-metrics cols-6 mb-4">
+  <div class="spf-metric">
+    <div class="spf-metric-label">Loans taken</div>
+    <div class="spf-metric-value">{{ stats.loan_count }}</div>
   </div>
-  <div class="col-6 col-xl-2">
-    <div class="spf-stat-card">
-      <div class="spf-stat-icon mb-3" style="background: var(--spf-success-bg); color: var(--spf-success);">
-        <i class="bi bi-activity"></i>
-      </div>
-      <div class="spf-stat-value">{{ stats.active_loans }}</div>
-      <div class="spf-stat-label mt-1">Active Loans</div>
-    </div>
+  <div class="spf-metric">
+    <div class="spf-metric-label">Active</div>
+    <div class="spf-metric-value">{{ stats.active_loans }}</div>
   </div>
-  <div class="col-6 col-xl-2">
-    <div class="spf-stat-card">
-      <div class="spf-stat-icon mb-3" style="background: var(--spf-gold-100); color: var(--spf-gold-500);">
-        <i class="bi bi-cash-coin"></i>
-      </div>
-      <div class="spf-stat-value spf-mono" style="font-size: 1.05rem;">{{ stats.total_borrowed|floatformat:2 }}</div>
-      <div class="spf-stat-label mt-1">Total Borrowed (ZMW)</div>
-    </div>
+  <div class="spf-metric">
+    <div class="spf-metric-label">Total borrowed</div>
+    <div class="spf-metric-value is-compact">ZMW {{ stats.total_borrowed|floatformat:2 }}</div>
   </div>
-  <div class="col-6 col-xl-2">
-    <div class="spf-stat-card">
-      <div class="spf-stat-icon mb-3" style="background: var(--spf-warning-bg); color: var(--spf-warning);">
-        <i class="bi bi-hourglass-split"></i>
-      </div>
-      <div class="spf-stat-value spf-mono" style="font-size: 1.05rem;">{{ stats.outstanding|floatformat:2 }}</div>
-      <div class="spf-stat-label mt-1">Outstanding (ZMW)</div>
-    </div>
+  <div class="spf-metric">
+    <div class="spf-metric-label">Outstanding</div>
+    <div class="spf-metric-value is-compact {% if stats.outstanding > 0 %}is-warning{% endif %}">ZMW {{ stats.outstanding|floatformat:2 }}</div>
   </div>
-  <div class="col-6 col-xl-2">
-    <div class="spf-stat-card">
-      <div class="spf-stat-icon mb-3" style="background: var(--spf-info-bg); color: var(--spf-accent);">
-        <i class="bi bi-box-seam"></i>
-      </div>
-      <div class="spf-stat-value">{{ stats.collateral_count }}</div>
-      <div class="spf-stat-label mt-1">Collateral Items</div>
-    </div>
+  <div class="spf-metric">
+    <div class="spf-metric-label">Collateral</div>
+    <div class="spf-metric-value">{{ stats.collateral_count }}</div>
   </div>
-  <div class="col-6 col-xl-2">
-    <div class="spf-stat-card">
-      <div class="spf-stat-icon mb-3" style="background: var(--spf-danger-bg, #fde8e8); color: #dc3545;">
-        <i class="bi bi-exclamation-triangle"></i>
-      </div>
-      <div class="spf-stat-value">{{ stats.overdue_installments }}</div>
-      <div class="spf-stat-label mt-1">Overdue Installments</div>
-    </div>
+  <div class="spf-metric">
+    <div class="spf-metric-label">Overdue</div>
+    <div class="spf-metric-value {% if stats.overdue_installments %}is-danger{% endif %}">{{ stats.overdue_installments|default:"0" }}</div>
   </div>
 </div>
 
@@ -130,17 +93,17 @@
     <!-- Loan history -->
     <div class="spf-card mb-4">
       <div class="spf-card-header">
-        <h2 class="h6 fw-bold mb-0"><i class="bi bi-folder2-open text-primary me-2"></i>Loan History</h2>
-        <span class="text-muted small">{{ stats.loan_count }} loan{{ stats.loan_count|pluralize }}</span>
+        <h2 class="spf-card-title">Loan history</h2>
+        <span class="spf-meta-xs spf-mono">{{ stats.loan_count }} record{{ stats.loan_count|pluralize }}</span>
       </div>
       {% if applications %}
       <div class="table-responsive">
         <table class="table spf-table align-middle">
           <thead>
             <tr>
-              <th>#</th>
+              <th>Ref</th>
               <th>Date</th>
-              <th>Amount</th>
+              <th class="text-end">Amount</th>
               <th>Collateral</th>
               <th>Status</th>
               <th class="text-end">Outstanding</th>
@@ -150,20 +113,20 @@
           <tbody>
             {% for app in applications %}
             <tr>
-              <td class="text-muted small">{{ app.pk }}</td>
-              <td class="text-muted small spf-tabular">{{ app.applied_at|date:"d M Y" }}</td>
-              <td class="spf-mono fw-semibold">ZMW {{ app.requested_amount|floatformat:2 }}</td>
+              <td class="spf-meta spf-mono">#{{ app.pk }}</td>
+              <td class="spf-meta spf-mono" style="font-size: 0.78125rem;">{{ app.applied_at|date:"d M Y" }}</td>
+              <td class="text-end spf-mono fw-medium" style="color: var(--spf-text);">ZMW {{ app.requested_amount|floatformat:2 }}</td>
               <td>
                 {% with c=app.collateral_items.first %}
-                {% if c %}{{ c.get_category_display }}{% else %}<span class="text-muted">—</span>{% endif %}
+                  {% if c %}{{ c.get_category_display }}{% else %}<span class="spf-meta">—</span>{% endif %}
                 {% endwith %}
               </td>
-              <td><span class="badge bg-{{ app.status_colour }}">{{ app.get_status_display }}</span></td>
+              <td><span class="spf-badge bg-{{ app.status_colour }}">{{ app.get_status_display }}</span></td>
               <td class="text-end spf-mono">
                 {% if app.repayment_schedule %}
                   ZMW {{ app.repayment_schedule.total_outstanding|floatformat:2 }}
                 {% else %}
-                  <span class="text-muted">—</span>
+                  <span class="spf-meta">—</span>
                 {% endif %}
               </td>
               <td class="text-end">
@@ -176,8 +139,9 @@
         </table>
       </div>
       {% else %}
-      <div class="spf-card-body text-center py-4">
-        <p class="text-muted small mb-0"><i class="bi bi-inbox me-1"></i>This borrower has not applied for a loan yet.</p>
+      <div class="spf-empty">
+        <i class="bi bi-inbox"></i>
+        <p class="spf-meta mb-0">This borrower has not submitted a loan application yet.</p>
       </div>
       {% endif %}
     </div>
@@ -185,45 +149,43 @@
     <!-- Collateral -->
     <div class="spf-card">
       <div class="spf-card-header">
-        <h2 class="h6 fw-bold mb-0"><i class="bi bi-box-seam text-primary me-2"></i>Collateral Held</h2>
-        <span class="text-muted small">
-          {{ stats.collateral_count }} item{{ stats.collateral_count|pluralize }} &middot;
-          est. ZMW {{ stats.collateral_value|floatformat:2 }}
+        <h2 class="spf-card-title">Collateral on record</h2>
+        <span class="spf-meta-xs spf-mono">
+          {{ stats.collateral_count }} item{{ stats.collateral_count|pluralize }} &middot; est. ZMW {{ stats.collateral_value|floatformat:2 }}
         </span>
       </div>
       {% if collateral_items %}
       <div class="spf-card-body d-grid gap-3">
         {% for item in collateral_items %}
-        <div class="p-3 rounded-3 border">
+        <div class="spf-panel">
           <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
             <div>
-              <div class="fw-semibold text-dark">
+              <div class="fw-semibold" style="color: var(--spf-text);">
                 {{ item.get_category_display }}
                 <a href="{% url 'loans:officer_application_detail' item.application_id %}"
-                   class="text-decoration-none small ms-1">· Loan #{{ item.application_id }}</a>
+                   class="spf-meta-xs spf-mono text-decoration-none ms-1">Loan #{{ item.application_id }}</a>
               </div>
-              <div class="text-muted small">{{ item.description }}</div>
+              <div class="spf-meta-xs mt-1">{{ item.description }}</div>
             </div>
-            <span class="spf-badge spf-badge-neutral">Est. ZMW {{ item.estimated_value_zmw|floatformat:2 }}</span>
+            <span class="spf-mono small fw-medium" style="color: var(--spf-text);">Est. ZMW {{ item.estimated_value_zmw|floatformat:2 }}</span>
           </div>
 
-          <div class="d-flex flex-wrap gap-3 small text-muted mb-2">
-            <span><i class="bi bi-truck me-1"></i>{{ item.get_delivery_method_display|default:"Delivery not set" }}</span>
+          <div class="d-flex flex-wrap gap-3 spf-meta-xs mb-2">
+            <span>{{ item.get_delivery_method_display|default:"Delivery not specified" }}</span>
             {% if item.inspection %}
-              <span><i class="bi bi-clipboard-check me-1"></i>Appraised ZMW {{ item.inspection.appraised_value_zmw|floatformat:2 }}</span>
-              <span><i class="bi bi-shield-lock me-1"></i>{{ item.inspection.get_custody_type_display }}</span>
-              <span><i class="bi bi-geo-alt me-1"></i>{{ item.inspection.storage_location }}</span>
+              <span>&middot; Appraised ZMW {{ item.inspection.appraised_value_zmw|floatformat:2 }}</span>
+              <span>&middot; {{ item.inspection.get_custody_type_display }}</span>
+              <span>&middot; {{ item.inspection.storage_location }}</span>
             {% else %}
-              <span><i class="bi bi-hourglass me-1"></i>Not yet inspected</span>
+              <span>&middot; Pending inspection</span>
             {% endif %}
           </div>
 
           {% if item.photos %}
-          <div class="d-flex flex-wrap gap-2">
+          <div class="d-flex flex-wrap gap-2 mt-2">
             {% for photo in item.photos %}
-            <a href="/media/{{ photo }}" target="_blank">
-              <img src="/media/{{ photo }}" class="rounded border"
-                   style="height: 64px; width: 64px; object-fit: cover;" alt="Collateral photo" />
+            <a href="/media/{{ photo }}" target="_blank" rel="noopener noreferrer">
+              <img src="/media/{{ photo }}" class="spf-thumb-sm" alt="Collateral photo" />
             </a>
             {% endfor %}
           </div>
@@ -232,8 +194,9 @@
         {% endfor %}
       </div>
       {% else %}
-      <div class="spf-card-body text-center py-4">
-        <p class="text-muted small mb-0"><i class="bi bi-inbox me-1"></i>No collateral on record.</p>
+      <div class="spf-empty">
+        <i class="bi bi-archive"></i>
+        <p class="spf-meta mb-0">No collateral recorded for this borrower.</p>
       </div>
       {% endif %}
     </div>
@@ -243,83 +206,77 @@
   <!-- Right column -->
   <div class="col-lg-4">
 
-    <!-- Identity documents -->
+    <!-- Identity Documents -->
     <div class="spf-card mb-4">
       <div class="spf-card-header">
-        <h2 class="h6 fw-bold mb-0"><i class="bi bi-person-vcard text-primary me-2"></i>Identity Documents</h2>
+        <h2 class="spf-card-title">Identity documents</h2>
       </div>
       <div class="spf-card-body">
         {% if identity %}
           <div class="row g-3">
             <div class="col-6">
-              <div class="small text-muted mb-1">NRC — front</div>
-              <div class="spf-doc-frame" style="cursor: zoom-in;"
+              <div class="spf-doc-label mb-1">NRC Front</div>
+              <div class="spf-doc-frame"
                    data-lightbox-src="/media/{{ identity.front_image }}"
                    data-lightbox-title="Front of NRC — {{ borrower.full_name }}">
-                <img src="/media/{{ identity.front_image }}" alt="NRC front" style="height: 140px;" />
+                <img src="/media/{{ identity.front_image }}" alt="NRC front" style="height: 130px;" />
               </div>
             </div>
             <div class="col-6">
-              <div class="small text-muted mb-1">NRC — back</div>
-              <div class="spf-doc-frame" style="cursor: zoom-in;"
+              <div class="spf-doc-label mb-1">NRC Back</div>
+              <div class="spf-doc-frame"
                    data-lightbox-src="/media/{{ identity.back_image }}"
                    data-lightbox-title="Back of NRC — {{ borrower.full_name }}">
-                <img src="/media/{{ identity.back_image }}" alt="NRC back" style="height: 140px;" />
+                <img src="/media/{{ identity.back_image }}" alt="NRC back" style="height: 130px;" />
               </div>
             </div>
             <div class="col-12">
-              <div class="small text-muted mb-1">Photo of borrower</div>
+              <div class="spf-doc-label mb-1">Borrower portrait</div>
               {% if identity.selfie_image %}
-                <div class="spf-doc-frame" style="cursor: zoom-in;"
+                <div class="spf-doc-frame"
                      data-lightbox-src="/media/{{ identity.selfie_image }}"
                      data-lightbox-title="Photo of {{ borrower.full_name }}">
-                  <img src="/media/{{ identity.selfie_image }}" alt="Borrower photo" style="height: 200px;" />
+                  <img src="/media/{{ identity.selfie_image }}" alt="Borrower photo" />
                 </div>
               {% else %}
-                <div class="p-3 text-center text-muted small border rounded-3 bg-light">
-                  <i class="bi bi-person-x fs-4 d-block mb-1"></i>No photo uploaded
-                </div>
+                <div class="spf-panel-muted text-center spf-meta">No portrait uploaded</div>
               {% endif %}
             </div>
           </div>
-          <div class="small text-muted mt-3">
-            Submitted {{ identity.submitted_at|date:"d M Y, H:i" }}
-            {% if identity.verified_by %} &middot; Reviewed by {{ identity.verified_by.full_name }}{% endif %}
+          <div class="spf-meta-xs mt-3 pt-3 border-top">
+            Submitted <span class="spf-mono">{{ identity.submitted_at|date:"d M Y, H:i" }}</span>
+            {% if identity.verified_by %}<br>Reviewed by {{ identity.verified_by.full_name }}{% endif %}
           </div>
         {% else %}
-          <div class="text-center py-4">
-            <div class="spf-stat-icon mx-auto mb-3" style="background: var(--spf-warning-bg); color: var(--spf-warning); width: 52px; height: 52px;">
-              <i class="bi bi-person-exclamation fs-4"></i>
-            </div>
-            <p class="text-muted small mb-0">
-              This borrower has not uploaded their NRC or photo yet.
-            </p>
+          <div class="spf-empty py-4">
+            <i class="bi bi-person-vcard"></i>
+            <p class="spf-meta mb-0">No NRC or portrait submitted yet.</p>
           </div>
         {% endif %}
       </div>
     </div>
 
-    <!-- Contact -->
+    <!-- Contact Details -->
     <div class="spf-card">
       <div class="spf-card-header">
-        <h2 class="h6 fw-bold mb-0"><i class="bi bi-person-lines-fill text-primary me-2"></i>Contact Details</h2>
+        <h2 class="spf-card-title">Contact details</h2>
       </div>
-      <div class="spf-card-body d-grid gap-3">
-        <div class="p-3 rounded-3 bg-light border">
-          <div class="text-muted small mb-1">Full Legal Name</div>
-          <div class="fw-bold">{{ borrower.full_name|default:"—" }}</div>
+      <div class="spf-card-body">
+        <div class="spf-kv pt-0">
+          <span class="spf-kv-key">Legal name</span>
+          <span class="spf-kv-val">{{ borrower.full_name|default:"—" }}</span>
         </div>
-        <div class="p-3 rounded-3 bg-light border">
-          <div class="text-muted small mb-1">Email</div>
-          <div class="fw-bold text-break">{{ borrower.email|default:"Not provided" }}</div>
+        <div class="spf-kv">
+          <span class="spf-kv-key">Email</span>
+          <span class="spf-kv-val">{{ borrower.email|default:"—" }}</span>
         </div>
-        <div class="p-3 rounded-3 bg-light border">
-          <div class="text-muted small mb-1">Phone</div>
-          <div class="fw-bold spf-mono">{{ borrower.phone|default:"Not provided" }}</div>
+        <div class="spf-kv">
+          <span class="spf-kv-key">Phone</span>
+          <span class="spf-kv-val spf-mono">{{ borrower.phone|default:"—" }}</span>
         </div>
-        <div class="p-3 rounded-3 bg-light border">
-          <div class="text-muted small mb-1">NRC Number</div>
-          <div class="fw-bold spf-mono">{{ borrower.nrc_number|default:"Not provided" }}</div>
+        <div class="spf-kv pb-0">
+          <span class="spf-kv-key">NRC number</span>
+          <span class="spf-kv-val spf-mono">{{ borrower.nrc_number|default:"—" }}</span>
         </div>
       </div>
     </div>
@@ -330,13 +287,13 @@
 <!-- Lightbox modal -->
 <div class="modal fade" id="nrcLightboxModal" tabindex="-1" aria-labelledby="nrcLightboxTitle" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered modal-xl">
-    <div class="modal-content border-0 shadow-lg overflow-hidden">
-      <div class="modal-header bg-dark text-white border-0 py-2 px-3">
-        <h3 class="modal-title h6 fw-bold mb-0" id="nrcLightboxTitle">Document Preview</h3>
+    <div class="modal-content overflow-hidden border-0">
+      <div class="modal-header text-white border-0 py-2 px-3" style="background-color: var(--spf-ink-950);">
+        <h3 class="modal-title text-white mb-0" id="nrcLightboxTitle">Document preview</h3>
         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
-      <div class="modal-body bg-black text-center p-2 p-md-3">
-        <img id="nrcLightboxImg" src="" alt="Enlarged document" class="img-fluid rounded" style="max-height: 82vh;" />
+      <div class="modal-body text-center p-3" style="background-color: #05080d;">
+        <img id="nrcLightboxImg" src="" alt="Enlarged document" class="img-fluid rounded-1" style="max-height: 82vh;" />
       </div>
     </div>
   </div>

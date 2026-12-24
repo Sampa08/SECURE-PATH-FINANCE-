@@ -1,0 +1,231 @@
+/* ==========================================================================
+   Secure Path Finance — Django Admin Institutional Theme
+   Matches the main portal's warm alabaster, midnight ink & burnished brass
+   ========================================================================== */
+
+:root {
+  --primary: #0c1520;
+  --secondary: #152334;
+  --accent: #c8a85c;
+  --primary-fg: #f7f6f2;
+
+  --body-fg: #141920;
+  --body-bg: #f6f5f1;
+  --body-quiet-color: #6c727a;
+  --body-loud-color: #0c1520;
+
+  --header-color: #f7f6f2;
+  --header-branding-color: #f7f6f2;
+  --header-bg: #0c1520;
+  --header-link-color: #c8d0da;
+
+  --breadcrumbs-fg: #6c727a;
+  --breadcrumbs-link-fg: #1e3a5f;
+  --breadcrumbs-bg: #ffffff;
+
+  --link-fg: #1e3a5f;
+  --link-hover-color: #0c1520;
+  --link-selected-fg: #9a782c;
+
+  --hairline-color: #eeebe4;
+  --border-color: #e5e1d8;
+
+  --darkened-bg: #faf9f6;
+  --selected-bg: #f4eedf;
+  --selected-row: #f7f3e8;
+
+  --button-fg: #ffffff;
+  --button-bg: #0c1520;
+  --button-hover-bg: #152334;
+  --default-button-bg: #0c1520;
+  --default-button-hover-bg: #1e3a5f;
+  --close-button-bg: #6c727a;
+  --delete-button-bg: #9a2926;
+  --delete-button-hover-bg: #7d211e;
+
+  --font-family-primary: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-family-monospace: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+body {
+  font-family: var(--font-family-primary);
+  background-color: var(--body-bg);
+  color: var(--body-fg);
+  -webkit-font-smoothing: antialiased;
+}
+
+#header {
+  background: var(--header-bg);
+  border-bottom: 2px solid var(--accent);
+  padding: 12px 28px;
+}
+
+.spf-admin-brand a {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  text-decoration: none;
+}
+
+.spf-admin-brand img {
+  border-radius: 5px;
+  display: block;
+}
+
+.spf-admin-brand strong {
+  display: block;
+  font-family: "Source Serif 4", Georgia, serif;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.15;
+  color: #f7f6f2;
+  letter-spacing: -0.01em;
+}
+
+.spf-admin-brand small {
+  display: block;
+  font-family: var(--font-family-primary);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #c8a85c;
+  margin-top: 2px;
+}
+
+div.breadcrumbs {
+  background: #ffffff;
+  border-bottom: 1px solid var(--border-color);
+  color: var(--breadcrumbs-fg);
+  padding: 10px 28px;
+  font-size: 12.5px;
+}
+
+div.breadcrumbs a {
+  color: var(--breadcrumbs-link-fg);
+}
+
+#content {
+  padding: 24px 28px;
+}
+
+#content h1 {
+  font-family: "Source Serif 4", Georgia, serif;
+  font-size: 24px;
+  font-weight: 600;
+  color: #141920;
+  letter-spacing: -0.02em;
+}
+
+.module,
+.dashboard .module table {
+  border-radius: 8px;
+}
+
+.module {
+  background: #ffffff;
+  border: 1px solid var(--border-color);
+  box-shadow: 0 1px 2px rgba(12, 21, 32, 0.04);
+  overflow: hidden;
+}
+
+.module h2,
+.module caption,
+.inline-group h2 {
+  background: #faf9f6;
+  color: #141920;
+  border-bottom: 1px solid var(--border-color);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  padding: 10px 14px;
+}
+
+.module caption a.section:link,
+.module caption a.section:visited {
+  color: #141920;
+}
+
+thead th {
+  background: #faf9f6;
+  border-bottom: 1px solid var(--border-color);
+  color: #6c727a;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+#changelist-filter {
+  background: #ffffff;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+#changelist-filter h2 {
+  background: #faf9f6;
+  color: #141920;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.button,
+input[type=submit],
+input[type=button],
+.submit-row input,
+a.button {
+  border-radius: 5px;
+  font-weight: 500;
+  font-size: 13px;
+}
+
+.login #container {
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px -12px rgba(12, 21, 32, 0.14);
+  overflow: hidden;
+}
+
+.login #header {
+  padding: 18px 24px;
+}
+
+.login .submit-row input {
+  width: 100%;
+  padding: 10px 16px;
+}
+
+#nav-sidebar {
+  background: #ffffff;
+  border-right: 1px solid var(--border-color);
+}
+
+#nav-sidebar .current-model {
+  background: #f4eedf;
+}
+
+.toggle-nav-sidebar {
+  background: #ffffff;
+  border-right: 1px solid var(--border-color);
+  color: #6c727a;
+}
+
+.messagelist li {
+  border-radius: 6px;
+  border-left: 3px solid #15603e;
+  background-color: #eff6f2;
+  color: #15603e;
+}
+
+.messagelist li.warning {
+  border-left-color: #875512;
+  background-color: #fbf5e9;
+  color: #875512;
+}
+
+.messagelist li.error {
+  border-left-color: #9a2926;
+  background-color: #faf0ef;
+  color: #9a2926;
+}

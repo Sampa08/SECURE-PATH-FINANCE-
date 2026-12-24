@@ -1,75 +1,89 @@
 {% extends "base.html" %}
-{% block title %}Loan Applications — Officer Portal{% endblock %}
+{% block title %}Loan Applications — Underwriting Desk{% endblock %}
 
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-4">
-  <h5 class="fw-bold mb-0">Loan Applications</h5>
-  <!-- Status filter -->
-  <div class="d-flex gap-2 flex-wrap">
-    <a href="{% url 'loans:officer_application_list' %}"
-       class="btn btn-sm {% if not status_filter %}btn-primary{% else %}btn-outline-secondary{% endif %}">
-      All Active
-    </a>
-    {% for s, label in status_choices %}
-    <a href="?status={{ s }}"
-       class="btn btn-sm {% if status_filter == s %}btn-primary{% else %}btn-outline-secondary{% endif %}">
-      {{ label }}
-    </a>
-    {% endfor %}
+<div class="spf-page-head">
+  <div>
+    <span class="spf-kicker spf-kicker-brass d-block mb-1">Underwriting Desk</span>
+    <h1 class="spf-page-title-serif">Loan applications</h1>
+    <p class="spf-page-sub">Review borrower submissions, appraise collateral, and record credit decisions.</p>
   </div>
 </div>
 
+<!-- Underline Status Filter Tabs -->
+<div class="spf-tabs" role="tablist" aria-label="Filter applications by status">
+  <a href="{% url 'loans:officer_application_list' %}"
+     class="spf-tab {% if not status_filter %}active{% endif %}">
+    All active
+  </a>
+  {% for s, label in status_choices %}
+  <a href="?status={{ s }}"
+     class="spf-tab {% if status_filter == s %}active{% endif %}">
+    {{ label }}
+  </a>
+  {% endfor %}
+</div>
+
 {% if applications %}
-<div class="table-responsive">
-  <table class="table table-hover align-middle bg-white rounded shadow-sm">
-    <thead class="table-dark">
-      <tr>
-        <th>#</th>
-        <th>Borrower</th>
-        <th>Amount</th>
-        <th>Collateral</th>
-        <th>Applied</th>
-        <th>Status</th>
-        <th></th>
-      </tr>
-    </thead>
-    <tbody>
-      {% for app in applications %}
-      <tr data-href="{% url 'loans:officer_application_detail' app.pk %}" style="cursor:pointer;">
-        <td class="text-muted small">{{ app.pk }}</td>
-        <td>
-          <a href="{% url 'loans:borrower_profile' app.borrower.pk %}"
-             class="fw-semibold text-decoration-none"
-             onclick="event.stopPropagation();">{{ app.borrower.full_name }}</a>
-          <div class="text-muted small">{{ app.borrower.email }}</div>
-        </td>
-        <td>ZMW {{ app.requested_amount|floatformat:2 }}</td>
-        <td>
-          {% with c=app.collateral_items.first %}
-          {% if c %}{{ c.get_category_display }}{% else %}<span class="text-muted">—</span>{% endif %}
-          {% endwith %}
-        </td>
-        <td class="text-muted small">{{ app.applied_at|date:"d M Y" }}</td>
-        <td>
-          <span class="badge bg-{{ app.status_colour }}">{{ app.get_status_display }}</span>
-        </td>
-        <td>
-          <a href="{% url 'loans:officer_application_detail' app.pk %}"
-             class="btn btn-sm btn-outline-primary">Review</a>
-        </td>
-      </tr>
-      {% endfor %}
-    </tbody>
-  </table>
+<div class="spf-card">
+  <div class="table-responsive">
+    <table class="table spf-table align-middle">
+      <thead>
+        <tr>
+          <th>Ref</th>
+          <th>Borrower</th>
+          <th class="text-end">Requested</th>
+          <th>Collateral</th>
+          <th>Submitted</th>
+          <th>Status</th>
+          <th class="text-end"></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for app in applications %}
+        <tr data-href="{% url 'loans:officer_application_detail' app.pk %}">
+          <td class="spf-mono spf-meta">#{{ app.pk }}</td>
+          <td>
+            <a href="{% url 'loans:borrower_profile' app.borrower.pk %}"
+               class="fw-medium text-decoration-none"
+               style="color: var(--spf-text);"
+               onclick="event.stopPropagation();">{{ app.borrower.full_name }}</a>
+            <div class="spf-meta-xs">{{ app.borrower.email|default:app.borrower.phone }}</div>
+          </td>
+          <td class="text-end spf-mono fw-medium" style="color: var(--spf-text);">ZMW {{ app.requested_amount|floatformat:2 }}</td>
+          <td>
+            {% with c=app.collateral_items.first %}
+              {% if c %}{{ c.get_category_display }}{% else %}<span class="spf-meta">—</span>{% endif %}
+            {% endwith %}
+          </td>
+          <td class="spf-meta spf-mono" style="font-size: 0.78125rem;">{{ app.applied_at|date:"d M Y" }}</td>
+          <td>
+            <span class="spf-badge bg-{{ app.status_colour }}">{{ app.get_status_display }}</span>
+          </td>
+          <td class="text-end">
+            <a href="{% url 'loans:officer_application_detail' app.pk %}"
+               class="btn btn-sm btn-outline-primary"
+               onclick="event.stopPropagation();">Review</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
 </div>
 {% else %}
-<div class="alert alert-info">No applications found for this filter.</div>
+<div class="spf-card">
+  <div class="spf-empty">
+    <i class="bi bi-folder2-open"></i>
+    <h3 class="spf-empty-title">No applications found</h3>
+    <p class="spf-meta mb-0">No loan applications match the selected status filter.</p>
+  </div>
+</div>
 {% endif %}
 {% endblock %}
 
 {% block extra_js %}
 <script>
-  // Make the whole row clickable to open the review page
   document.querySelectorAll('tr[data-href]').forEach(function (row) {
     row.addEventListener('click', function () {
       window.location.href = this.dataset.href;

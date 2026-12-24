@@ -1,104 +1,90 @@
 {% extends "base.html" %}
-{% block title %}My Repayments — Secure Path Finance{% endblock %}
+{% block title %}Repayments — Secure Path Finance{% endblock %}
 
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-4">
+<div class="spf-page-head has-rule">
   <div>
-    <h4 class="fw-bold mb-0">Repayment Schedule</h4>
-    <p class="text-muted small mb-0">Track your loan repayments and upload payment proof.</p>
+    <span class="spf-kicker spf-kicker-brass d-block mb-1">Loan Servicing</span>
+    <h1 class="spf-page-title-serif">Repayment schedule</h1>
+    <p class="spf-page-sub">Track installment balances, upcoming due dates, and payment verification.</p>
   </div>
   <a href="{% url 'loans:my_applications' %}" class="btn btn-outline-secondary btn-sm">
-    <i class="bi bi-arrow-left me-1"></i>My Applications
+    <i class="bi bi-arrow-left me-1"></i>My applications
   </a>
 </div>
 
 {% if applications %}
   {% for app in applications %}
   {% with schedule=app.repayment_schedule %}
-  <div class="card border-0 shadow-sm mb-4">
-    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+  <div class="spf-card spf-term-sheet mb-4 overflow-hidden">
+    <div class="spf-card-header">
       <div>
-        <span class="fw-bold">Loan #{{ app.pk }}</span>
-        <span class="text-muted small ms-2">
+        <h2 class="spf-card-title">Loan #{{ app.pk }}</h2>
+        <div class="spf-meta-xs spf-mono mt-1">
           ZMW {{ app.offer.offered_amount|floatformat:2 }} &middot;
-          {{ app.offer.period_months }} months
-        </span>
+          {{ app.offer.period_months }} month{{ app.offer.period_months|pluralize }}
+        </div>
       </div>
-      <span class="badge bg-{{ app.status_colour }}">{{ app.get_status_display }}</span>
+      <span class="spf-badge bg-{{ app.status_colour }}">{{ app.get_status_display }}</span>
     </div>
 
-    <div class="card-body">
-      {% if schedule %}
-      <!-- Summary row -->
-      <div class="row g-3 mb-4">
-        <div class="col-6 col-md-3">
-          <div class="p-3 rounded-3 bg-light text-center">
-            <div class="text-muted small">Monthly Payment</div>
-            <div class="fw-bold">ZMW {{ app.offer.monthly_payment|floatformat:2 }}</div>
-          </div>
+    {% if schedule %}
+      <div class="spf-metrics cols-4 border-0 border-bottom rounded-0 shadow-none">
+        <div class="spf-metric">
+          <div class="spf-metric-label">Monthly payment</div>
+          <div class="spf-metric-value is-compact">ZMW {{ app.offer.monthly_payment|floatformat:2 }}</div>
         </div>
-        <div class="col-6 col-md-3">
-          <div class="p-3 rounded-3 bg-light text-center">
-            <div class="text-muted small">Installments Paid</div>
-            <div class="fw-bold text-success">
-              {{ schedule.paid_count }} / {{ schedule.total_installments }}
+        <div class="spf-metric">
+          <div class="spf-metric-label">Installments paid</div>
+          <div class="spf-metric-value is-compact is-success">{{ schedule.paid_count }} / {{ schedule.total_installments }}</div>
+        </div>
+        <div class="spf-metric">
+          <div class="spf-metric-label">Total paid</div>
+          <div class="spf-metric-value is-compact is-success">ZMW {{ schedule.total_paid|floatformat:2 }}</div>
+        </div>
+        <div class="spf-metric">
+          <div class="spf-metric-label">Outstanding</div>
+          <div class="spf-metric-value is-compact {% if schedule.total_outstanding > 0 %}is-danger{% endif %}">ZMW {{ schedule.total_outstanding|floatformat:2 }}</div>
+        </div>
+      </div>
+
+      <div class="spf-card-body">
+        {% if schedule.total_installments %}
+        <div class="mb-3">
+          <div class="d-flex justify-content-between spf-meta-xs mb-2">
+            <span>Repayment progress</span>
+            <span class="spf-mono">{{ schedule.paid_count }}/{{ schedule.total_installments }} settled</span>
+          </div>
+          <div class="progress">
+            <div class="progress-bar"
+                 style="width: {% widthratio schedule.paid_count schedule.total_installments 100 %}%;">
             </div>
           </div>
         </div>
-        <div class="col-6 col-md-3">
-          <div class="p-3 rounded-3 bg-light text-center">
-            <div class="text-muted small">Total Paid</div>
-            <div class="fw-bold text-success">ZMW {{ schedule.total_paid|floatformat:2 }}</div>
-          </div>
-        </div>
-        <div class="col-6 col-md-3">
-          <div class="p-3 rounded-3 bg-light text-center">
-            <div class="text-muted small">Outstanding</div>
-            <div class="fw-bold text-danger">ZMW {{ schedule.total_outstanding|floatformat:2 }}</div>
-          </div>
-        </div>
+        {% endif %}
+
+        <a href="{% url 'repayments:schedule_detail' app.pk %}" class="btn btn-primary btn-sm">
+          View full schedule &amp; record payment <i class="bi bi-arrow-right ms-1"></i>
+        </a>
       </div>
-
-      <!-- Progress bar -->
-      {% if schedule.total_installments %}
-      <div class="mb-3">
-        <div class="d-flex justify-content-between small text-muted mb-1">
-          <span>Repayment progress</span>
-          <span>{{ schedule.paid_count }}/{{ schedule.total_installments }} installments</span>
-        </div>
-        <div class="progress" style="height:8px;">
-          <div class="progress-bar bg-success"
-               style="width:{% widthratio schedule.paid_count schedule.total_installments 100 %}%;">
-          </div>
-        </div>
+    {% else %}
+      <div class="spf-card-body">
+        <p class="spf-meta mb-0">
+          Your repayment schedule will appear here once funds have been disbursed.
+        </p>
       </div>
-      {% endif %}
-
-      <a href="{% url 'repayments:schedule_detail' app.pk %}"
-         class="btn btn-primary btn-sm">
-        <i class="bi bi-calendar2-check me-1"></i>View Full Schedule &amp; Make Payment
-      </a>
-
-      {% else %}
-      <p class="text-muted small mb-0">
-        <i class="bi bi-clock me-1"></i>
-        Repayment schedule will appear here once your loan is disbursed.
-      </p>
-      {% endif %}
-    </div>
+    {% endif %}
   </div>
   {% endwith %}
   {% endfor %}
 
 {% else %}
-<div class="card border-0 shadow-sm">
-  <div class="card-body text-center py-5">
-    <i class="bi bi-calendar2-check text-muted" style="font-size:3rem;"></i>
-    <h6 class="mt-3 fw-semibold">No active loans</h6>
-    <p class="text-muted small">Your repayment schedule will appear here once a loan is disbursed.</p>
-    <a href="{% url 'loans:apply_step1' %}" class="btn btn-primary btn-sm">
-      Apply for a Loan
-    </a>
+<div class="spf-card">
+  <div class="spf-empty">
+    <i class="bi bi-calendar2-check"></i>
+    <h3 class="spf-empty-title">No active loans</h3>
+    <p class="spf-meta mb-3">Your repayment schedule will appear here once a loan is disbursed.</p>
+    <a href="{% url 'loans:apply_step1' %}" class="btn btn-primary btn-sm">Apply for a loan</a>
   </div>
 </div>
 {% endif %}

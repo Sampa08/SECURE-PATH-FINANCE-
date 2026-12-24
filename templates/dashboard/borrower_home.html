@@ -1,273 +1,224 @@
 {% extends "base.html" %}
-{% block title %}Borrower Dashboard — Secure Path Finance{% endblock %}
+{% block title %}Overview — Secure Path Finance{% endblock %}
 
 {% block content %}
 
-<!-- Hero Banner -->
-<div class="spf-hero-banner mb-4">
-  <div class="row align-items-center g-3 position-relative" style="z-index: 1;">
-    <div class="col-lg-8">
-      <div class="d-flex align-items-center gap-3 mb-2">
-        <span class="spf-avatar spf-avatar-lg border border-white border-opacity-25">
-          {{ user.full_name|default:user.email|slice:":2" }}
-        </span>
-        <div>
-          <div class="text-white-50 small fw-semibold text-uppercase" style="letter-spacing: 0.06em;">
-            Borrower Account
-          </div>
-          <h1 class="h4 fw-bold mb-0 text-white">{{ user.full_name }}</h1>
-        </div>
-      </div>
-      <div class="d-flex flex-wrap align-items-center gap-2 mt-3">
-        <span class="badge rounded-pill bg-white bg-opacity-10 text-white fw-normal px-3 py-2">
-          <i class="bi bi-envelope me-1"></i>{{ user.email|default:user.phone }}
-        </span>
-        {% if user.nrc_number %}
-        <span class="badge rounded-pill bg-white bg-opacity-10 text-white fw-normal px-3 py-2 spf-mono">
-          <i class="bi bi-person-vcard me-1"></i>NRC: {{ user.nrc_number }}
-        </span>
-        {% endif %}
-      </div>
+<!-- Architectural Header -->
+<div class="spf-page-head has-rule">
+  <div>
+    <span class="spf-kicker spf-kicker-brass d-block mb-1">Borrower Account</span>
+    <h1 class="spf-page-title-serif">{{ user.full_name|default:user.email }}</h1>
+    <div class="d-flex flex-wrap align-items-center gap-3 mt-2 spf-meta">
+      <span>{{ user.email|default:user.phone }}</span>
+      {% if user.nrc_number %}
+        <span style="color: var(--spf-border-strong);">&middot;</span>
+        <span class="spf-mono">NRC {{ user.nrc_number }}</span>
+      {% endif %}
+      <span style="color: var(--spf-border-strong);">&middot;</span>
+      <span>Member since {{ user.date_joined|date:"M Y" }}</span>
     </div>
+  </div>
 
-    <div class="col-lg-4 text-lg-end">
-      <a href="{% url 'loans:apply_step1' %}" class="btn btn-light fw-bold px-4 py-2 shadow-sm">
-        <i class="bi bi-plus-circle me-2 text-primary"></i>Apply for a Loan
+  <div class="d-flex flex-wrap gap-2 flex-shrink-0">
+    {% if not user.nrc_document %}
+      <a href="{% url 'accounts:submit_nrc' %}" class="btn btn-outline-primary">
+        Complete identity
       </a>
-    </div>
+    {% endif %}
+    <a href="{% url 'loans:apply_step1' %}" class="btn btn-primary">
+      <i class="bi bi-plus-lg me-1"></i>Apply for loan
+    </a>
   </div>
 </div>
 
 <!-- Readiness Stepper -->
-<div class="spf-card mb-4">
-  <div class="spf-card-header">
-    <div>
-      <h2 class="h6 fw-bold mb-0">Account &amp; Borrowing Readiness</h2>
-      <span class="text-muted small">Apply for a collateral-backed loan and track it through to disbursement</span>
-    </div>
-    <span class="spf-badge spf-badge-success">Ready</span>
+<div class="mb-4">
+  <div class="d-flex justify-content-between align-items-center mb-2">
+    <span class="spf-kicker">Borrowing readiness</span>
+    {% if user.nrc_document and user.nrc_document.status == 'approved' %}
+      <span class="spf-badge spf-badge-success">Identity verified</span>
+    {% elif user.nrc_document and user.nrc_document.status == 'rejected' %}
+      <span class="spf-badge spf-badge-danger">Resubmission required</span>
+    {% elif user.nrc_document %}
+      <span class="spf-badge spf-badge-warning">Identity under review</span>
+    {% else %}
+      <span class="spf-badge spf-badge-neutral no-dot">Action required</span>
+    {% endif %}
   </div>
-  <div class="spf-card-body">
-    <div class="spf-stepper">
-      <div class="spf-step is-done">
-        <span class="spf-step-num"><i class="bi bi-check-lg"></i></span>
-        <div>
-          <div class="fw-bold small">Account Created</div>
-          <div class="text-muted" style="font-size: 0.74rem;">Profile registered</div>
-        </div>
-      </div>
 
-      {% if user.nrc_document %}
-      <div class="spf-step is-done">
-        <span class="spf-step-num"><i class="bi bi-check-lg"></i></span>
-        <div>
-          <div class="fw-bold small">Identity Profile</div>
-          <div class="text-muted" style="font-size: 0.74rem;">
-            {% if user.nrc_document.status == 'approved' %}
-              Verified
-            {% elif user.nrc_document.status == 'rejected' %}
-              <a href="{% url 'accounts:submit_nrc' %}" class="text-danger fw-semibold">Resubmission required →</a>
-            {% else %}
-              Submitted · under review
-            {% endif %}
-          </div>
-        </div>
+  <div class="spf-stepper">
+    <div class="spf-step is-done">
+      <span class="spf-step-num"><i class="bi bi-check-lg"></i></span>
+      <div>
+        <div class="fw-semibold small">Account created</div>
+        <div class="spf-meta-xs">Profile registered</div>
       </div>
+    </div>
 
-      <div class="spf-step is-current">
-        <span class="spf-step-num">3</span>
-        <div>
-          <div class="fw-bold small">Apply for Loan</div>
-          <div class="text-muted" style="font-size: 0.74rem;">
-            <a href="{% url 'loans:apply_step1' %}" class="text-primary fw-semibold">
-              Apply Now →
-            </a>
-          </div>
-        </div>
-      </div>
-      {% else %}
-      <div class="spf-step is-current">
-        <span class="spf-step-num">2</span>
-        <div>
-          <div class="fw-bold small">Identity Profile</div>
-          <div class="text-muted" style="font-size: 0.74rem;">
-            <a href="{% url 'accounts:submit_nrc' %}" class="text-primary fw-semibold">
-              Upload NRC &amp; photo →
-            </a>
-          </div>
-        </div>
-      </div>
-
-      <div class="spf-step">
-        <span class="spf-step-num">3</span>
-        <div>
-          <div class="fw-bold small">Apply for Loan</div>
-          <div class="text-muted" style="font-size: 0.74rem;">Available after identity setup</div>
-        </div>
-      </div>
-      {% endif %}
-
-      <div class="spf-step">
-        <span class="spf-step-num">4</span>
-        <div>
-          <div class="fw-bold small">Underwriting &amp; Disbursement</div>
-          <div class="text-muted" style="font-size: 0.74rem;">Officer review and payout</div>
+    {% if user.nrc_document %}
+    <div class="spf-step {% if user.nrc_document.status == 'rejected' %}is-error{% else %}is-done{% endif %}">
+      <span class="spf-step-num">
+        {% if user.nrc_document.status == 'rejected' %}<i class="bi bi-x-lg"></i>{% else %}<i class="bi bi-check-lg"></i>{% endif %}
+      </span>
+      <div>
+        <div class="fw-semibold small">Identity profile</div>
+        <div class="spf-meta-xs">
+          {% if user.nrc_document.status == 'approved' %}
+            Verified
+          {% elif user.nrc_document.status == 'rejected' %}
+            <a href="{% url 'accounts:submit_nrc' %}" class="text-danger fw-medium text-decoration-none">Resubmit photos &rarr;</a>
+          {% else %}
+            Submitted &middot; in review
+          {% endif %}
         </div>
       </div>
     </div>
 
+    <div class="spf-step is-current">
+      <span class="spf-step-num">3</span>
+      <div>
+        <div class="fw-semibold small">Apply for loan</div>
+        <div class="spf-meta-xs">
+          <a href="{% url 'loans:apply_step1' %}" class="fw-medium text-decoration-none">Start request &rarr;</a>
+        </div>
+      </div>
+    </div>
+    {% else %}
+    <div class="spf-step is-current">
+      <span class="spf-step-num">2</span>
+      <div>
+        <div class="fw-semibold small">Identity profile</div>
+        <div class="spf-meta-xs">
+          <a href="{% url 'accounts:submit_nrc' %}" class="fw-medium text-decoration-none">Upload NRC &amp; photo &rarr;</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="spf-step">
+      <span class="spf-step-num">3</span>
+      <div>
+        <div class="fw-semibold small">Apply for loan</div>
+        <div class="spf-meta-xs">Unlocks after identity setup</div>
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="spf-step">
+      <span class="spf-step-num">4</span>
+      <div>
+        <div class="fw-semibold small">Disbursement</div>
+        <div class="spf-meta-xs">Underwriting &amp; payout</div>
+      </div>
+    </div>
   </div>
 </div>
 
-<!-- Portal Modules -->
-<div class="d-flex justify-content-between align-items-center mb-3">
-  <h2 class="h6 fw-bold text-uppercase text-muted mb-0" style="letter-spacing: 0.06em;">
-    Borrower Services
-  </h2>
-</div>
-
-<div class="row g-3 mb-4">
-  <div class="col-sm-6 col-xl-4">
-    <a href="{% url 'loans:apply_step1' %}" class="text-decoration-none text-dark d-block h-100">
-    <div class="spf-module-card is-active">
-      <div>
-        <div class="d-flex justify-content-between align-items-start mb-3">
-          <span class="spf-stat-icon" style="background: var(--spf-info-bg); color: var(--spf-accent);">
-            <i class="bi bi-file-earmark-plus"></i>
-          </span>
-          <span class="spf-badge spf-badge-success">Available</span>
-        </div>
-        <h3 class="h6 fw-bold mb-1">Apply for Loan</h3>
-        <p class="text-muted small mb-0">
-          Submit a collateral-backed loan request with photos and ownership proof.
-        </p>
-      </div>
-      <div class="mt-3 pt-2 border-top d-flex justify-content-between align-items-center small fw-semibold text-primary">
-        <span>Start Application</span>
-        <i class="bi bi-arrow-right"></i>
-      </div>
-    </div>
-    </a>
+<!-- Service Ledger -->
+<div class="mb-4">
+  <div class="mb-2">
+    <span class="spf-kicker">Client services</span>
   </div>
 
-  <div class="col-sm-6 col-xl-4">
-    <a href="{% url 'loans:my_applications' %}" class="text-decoration-none text-dark d-block h-100">
-    <div class="spf-module-card is-active">
+  <div class="spf-service-grid">
+    <a href="{% url 'loans:apply_step1' %}" class="spf-service-cell">
       <div>
-        <div class="d-flex justify-content-between align-items-start mb-3">
-          <span class="spf-stat-icon" style="background: var(--spf-info-bg); color: var(--spf-accent);">
-            <i class="bi bi-folder2-open"></i>
-          </span>
-          <span class="spf-badge spf-badge-info">Active</span>
+        <div class="spf-service-index">
+          <span>01</span>
+          <i class="bi bi-arrow-right spf-service-arrow"></i>
         </div>
-        <h3 class="h6 fw-bold mb-1">My Applications</h3>
-        <p class="text-muted small mb-0">
-          Track your loan applications, collateral status and loan offers.
+        <h2 class="spf-service-title">New loan application</h2>
+        <p class="spf-meta mb-0">
+          Request collateral-backed financing in ZMW with photos, valuation estimate, and ownership documentation.
         </p>
       </div>
-      <div class="mt-3 pt-2 border-top d-flex justify-content-between align-items-center small fw-semibold text-primary">
-        <span>View Applications</span>
-        <i class="bi bi-arrow-right"></i>
-      </div>
-    </div>
+      <div class="spf-service-cta">Start application</div>
     </a>
-  </div>
 
-  <div class="col-sm-6 col-xl-4">
-    <a href="{% url 'repayments:my_repayments' %}" class="text-decoration-none text-dark d-block h-100">
-    <div class="spf-module-card is-active">
+    <a href="{% url 'loans:my_applications' %}" class="spf-service-cell">
       <div>
-        <div class="d-flex justify-content-between align-items-start mb-3">
-          <span class="spf-stat-icon" style="background: var(--spf-success-bg); color: var(--spf-success);">
-            <i class="bi bi-calendar2-check"></i>
-          </span>
-          <span class="spf-badge spf-badge-success">Active</span>
+        <div class="spf-service-index">
+          <span>02</span>
+          <i class="bi bi-arrow-right spf-service-arrow"></i>
         </div>
-        <h3 class="h6 fw-bold mb-1">Repayment Schedule</h3>
-        <p class="text-muted small mb-0">
-          View upcoming installments, due dates, and upload payment proof.
+        <h2 class="spf-service-title">My applications</h2>
+        <p class="spf-meta mb-0">
+          Monitor underwriting progress, review approved loan terms, and access printable digital summaries.
         </p>
       </div>
-      <div class="mt-3 pt-2 border-top d-flex justify-content-between align-items-center small fw-semibold text-primary">
-        <span>View Schedule</span>
-        <i class="bi bi-arrow-right"></i>
+      <div class="spf-service-cta">View applications</div>
+    </a>
+
+    <a href="{% url 'repayments:my_repayments' %}" class="spf-service-cell">
+      <div>
+        <div class="spf-service-index">
+          <span>03</span>
+          <i class="bi bi-arrow-right spf-service-arrow"></i>
+        </div>
+        <h2 class="spf-service-title">Repayment schedule</h2>
+        <p class="spf-meta mb-0">
+          Check upcoming due dates, track settled balances, and submit proof of payment for verification.
+        </p>
       </div>
-    </div>
+      <div class="spf-service-cta">View schedule</div>
     </a>
   </div>
 </div>
 
-<!-- Account Summary & Security -->
+<!-- Account Record & Governance -->
 <div class="row g-4">
-  <div class="col-lg-8">
+  <div class="col-lg-7">
     <div class="spf-card h-100">
       <div class="spf-card-header">
-        <h2 class="h6 fw-bold mb-0">
-          <i class="bi bi-person-lines-fill text-primary me-2"></i>Account Profile
-        </h2>
-        <span class="spf-badge spf-badge-neutral">Borrower</span>
+        <h2 class="spf-card-title">Registered account record</h2>
+        <a href="{% url 'accounts:submit_nrc' %}" class="spf-meta-xs text-decoration-none fw-medium">
+          Identity profile &rarr;
+        </a>
       </div>
       <div class="spf-card-body">
-        <div class="row g-3">
-          <div class="col-sm-6">
-            <div class="p-3 rounded-3 bg-light border">
-              <div class="text-muted small mb-1">Full Legal Name</div>
-              <div class="fw-bold">{{ user.full_name }}</div>
-            </div>
+        <div class="spf-dl-grid">
+          <div>
+            <div class="spf-field-label">Full legal name</div>
+            <div class="spf-field-value">{{ user.full_name|default:"—" }}</div>
           </div>
-          <div class="col-sm-6">
-            <div class="p-3 rounded-3 bg-light border">
-              <div class="text-muted small mb-1">Email Address</div>
-              <div class="fw-bold text-break">{{ user.email|default:"Not provided" }}</div>
-            </div>
+          <div>
+            <div class="spf-field-label">Email address</div>
+            <div class="spf-field-value">{{ user.email|default:"Not provided" }}</div>
           </div>
-          <div class="col-sm-6">
-            <div class="p-3 rounded-3 bg-light border">
-              <div class="text-muted small mb-1">NRC Number</div>
-              <div class="fw-bold spf-mono">{{ user.nrc_number|default:"Not provided" }}</div>
-            </div>
+          <div>
+            <div class="spf-field-label">NRC number</div>
+            <div class="spf-field-value spf-mono">{{ user.nrc_number|default:"Not provided" }}</div>
           </div>
-          <div class="col-sm-6">
-            <div class="p-3 rounded-3 bg-light border">
-              <div class="text-muted small mb-1">Member Since</div>
-              <div class="fw-bold">{{ user.date_joined|date:"d F Y" }}</div>
-            </div>
+          <div>
+            <div class="spf-field-label">Member since</div>
+            <div class="spf-field-value spf-tabular">{{ user.date_joined|date:"d F Y" }}</div>
           </div>
         </div>
       </div>
     </div>
   </div>
 
-  <div class="col-lg-4">
+  <div class="col-lg-5">
     <div class="spf-card h-100">
       <div class="spf-card-header">
-        <h2 class="h6 fw-bold mb-0">
-          <i class="bi bi-shield-check text-success me-2"></i>Compliance &amp; Privacy
-        </h2>
+        <h2 class="spf-card-title">Confidentiality &amp; terms</h2>
       </div>
       <div class="spf-card-body d-flex flex-column justify-content-between gap-3">
-        <div class="small text-muted">
-          <p class="mb-2">
-            Your personal records and uploaded identity documents are stored in private, access-controlled storage and audited on every access.
+        <div class="spf-meta">
+          <p class="mb-3">
+            Your identification records and loan files are stored privately and restricted to authorised verification and underwriting staff.
           </p>
-          <ul class="list-unstyled mb-0 d-grid gap-2">
-            <li class="d-flex align-items-center gap-2">
-              <i class="bi bi-check-circle-fill text-success"></i>
-              <span>Role-restricted staff review</span>
-            </li>
-            <li class="d-flex align-items-center gap-2">
-              <i class="bi bi-check-circle-fill text-success"></i>
-              <span>Audit-logged account events</span>
-            </li>
-            <li class="d-flex align-items-center gap-2">
-              <i class="bi bi-check-circle-fill text-success"></i>
-              <span>Transparent ZMW lending terms</span>
-            </li>
-          </ul>
-        </div>
-        <div class="p-3 rounded-3 border bg-light small">
-          <div class="fw-semibold text-dark mb-1">Need assistance?</div>
-          <div class="text-muted">Contact Secure Path Finance Lusaka support during business hours.</div>
+          <div class="spf-kv py-2">
+            <span class="spf-kv-key">Tenor options</span>
+            <span class="spf-kv-val spf-mono">1 &ndash; 4 weeks</span>
+          </div>
+          <div class="spf-kv py-2">
+            <span class="spf-kv-key">Flat interest rates</span>
+            <span class="spf-kv-val spf-mono">15% &ndash; 30%</span>
+          </div>
+          <div class="spf-kv py-2 pb-0">
+            <span class="spf-kv-key">Currency</span>
+            <span class="spf-kv-val spf-mono">ZMW (Kwacha)</span>
+          </div>
         </div>
       </div>
     </div>

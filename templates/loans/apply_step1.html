@@ -1,85 +1,84 @@
 {% extends "base.html" %}
-{% block title %}Apply for a Loan — Secure Path Finance{% endblock %}
+{% block title %}Apply for Loan — Secure Path Finance{% endblock %}
 
 {% block content %}
 <div class="row justify-content-center">
-  <div class="col-lg-10">
+  <div class="col-xl-10">
 
-    <!-- Page header -->
-    <div class="mb-4">
-      <a href="{% url 'dashboard:home' %}" class="text-muted small">
-        <i class="bi bi-arrow-left me-1"></i>Dashboard
-      </a>
-      <h4 class="fw-bold mt-2 mb-0">Apply for a Loan</h4>
-      <p class="text-muted small">Step 1 of 2 — Loan Details</p>
+    <div class="spf-page-head has-rule">
+      <div>
+        <a href="{% url 'dashboard:home' %}" class="spf-back-link">
+          <i class="bi bi-arrow-left"></i>Back to overview
+        </a>
+        <h1 class="spf-page-title-serif">Apply for a loan</h1>
+        <p class="spf-page-sub">Step 1 of 2 &mdash; Loan details. Every application is reviewed by an underwriting officer.</p>
+      </div>
+      <span class="spf-badge spf-badge-neutral no-dot">Step 1 of 2</span>
     </div>
 
-    <!-- Progress bar -->
-    <div class="mb-4">
-      <div class="progress" style="height: 6px;">
-        <div class="progress-bar bg-primary" style="width: 50%;"></div>
+    <div class="spf-stepper mb-4" style="grid-template-columns: repeat(2, 1fr);">
+      <div class="spf-step is-current">
+        <span class="spf-step-num">1</span>
+        <div>
+          <div class="fw-semibold small">Loan details</div>
+          <div class="spf-meta-xs">Amount, period &amp; purpose</div>
+        </div>
       </div>
-      <div class="d-flex justify-content-between mt-1">
-        <span class="small fw-semibold text-primary">1. Loan Details</span>
-        <span class="small text-muted">2. Collateral</span>
+      <div class="spf-step">
+        <span class="spf-step-num">2</span>
+        <div>
+          <div class="fw-semibold small">Collateral</div>
+          <div class="spf-meta-xs">Item, photos &amp; ownership</div>
+        </div>
       </div>
     </div>
 
     <div class="row g-4">
-
-      <!-- Form -->
       <div class="col-lg-7">
-        <div class="card border-0 shadow-sm">
-          <div class="card-body p-4">
-            <h6 class="fw-bold mb-4">How much do you need?</h6>
-
+        <div class="spf-card">
+          <div class="spf-card-header">
+            <h2 class="spf-card-title"><span class="spf-section-num">01</span>Requested terms</h2>
+          </div>
+          <div class="spf-card-body">
             <form method="post" novalidate id="loanForm">
               {% csrf_token %}
 
-              <!-- Amount -->
               <div class="mb-3">
-                <label class="form-label fw-semibold">
-                  Loan Amount (ZMW) <span class="text-danger">*</span>
-                </label>
+                <label class="form-label">Loan amount (ZMW) <span class="text-danger">*</span></label>
                 <div class="input-group">
-                  <span class="input-group-text fw-bold">ZMW</span>
+                  <span class="input-group-text">ZMW</span>
                   {{ form.requested_amount }}
                 </div>
                 {% if form.requested_amount.errors %}
-                  <div class="text-danger small mt-1">{{ form.requested_amount.errors.0 }}</div>
+                  <div class="text-danger spf-meta-xs mt-1">{{ form.requested_amount.errors.0 }}</div>
                 {% endif %}
-                <div class="form-text">Between ZMW 500 and ZMW 500,000</div>
+                <div class="form-text">Between ZMW 500 and ZMW 500,000.</div>
               </div>
 
-              <!-- Period slider -->
               <div class="mb-4">
-                <label class="form-label fw-semibold">
-                  Repayment Period:
-                  <span id="periodDisplay" class="text-primary">6 months</span>
+                <label class="form-label d-flex justify-content-between align-items-center">
+                  <span>Repayment period</span>
+                  <span id="periodDisplay" class="spf-mono spf-meta fw-medium">6 months</span>
                 </label>
-                <input type="range" class="form-range" min="1" max="24" value="6"
-                       id="periodSlider" />
+                <input type="range" class="form-range" min="1" max="24" value="6" id="periodSlider" />
                 <input type="hidden" name="requested_period_months" id="periodHidden" value="6" />
-                <div class="d-flex justify-content-between text-muted small">
-                  <span>1 month</span>
-                  <span>24 months</span>
+                <div class="d-flex justify-content-between spf-meta-xs spf-mono">
+                  <span>1 mo</span>
+                  <span>24 mo</span>
                 </div>
                 {% if form.requested_period_months.errors %}
-                  <div class="text-danger small">{{ form.requested_period_months.errors.0 }}</div>
+                  <div class="text-danger spf-meta-xs">{{ form.requested_period_months.errors.0 }}</div>
                 {% endif %}
               </div>
 
-              <!-- Purpose -->
               <div class="mb-4">
-                <label class="form-label fw-semibold">
-                  Purpose of Loan <span class="text-muted fw-normal">(optional)</span>
-                </label>
+                <label class="form-label">Purpose of loan <span class="fw-normal text-muted">(optional)</span></label>
                 {{ form.purpose }}
               </div>
 
               <div class="d-grid">
                 <button type="submit" class="btn btn-primary btn-lg">
-                  Next: Add Collateral <i class="bi bi-arrow-right ms-2"></i>
+                  Next: Add collateral <i class="bi bi-arrow-right ms-1"></i>
                 </button>
               </div>
             </form>
@@ -87,77 +86,42 @@
         </div>
       </div>
 
-      <!-- Live calculator -->
       <div class="col-lg-5">
-        <div class="card border-0 shadow-sm bg-primary text-white">
-          <div class="card-body p-4">
-            <h6 class="fw-bold mb-4 opacity-75">
-              <i class="bi bi-calculator me-2"></i>Loan Calculator
-            </h6>
-
-            <div class="text-center mb-4">
-              <div class="small opacity-75">Estimated Monthly Payment</div>
-              <div class="display-5 fw-bold" id="calcMonthly">ZMW 0</div>
-            </div>
-
-            <hr class="border-white opacity-25" />
-
-            <div class="d-flex justify-content-between mb-2">
-              <span class="small opacity-75">Loan Amount</span>
-              <span class="fw-semibold" id="calcAmount">ZMW 0</span>
-            </div>
-            <div class="d-flex justify-content-between mb-2">
-              <span class="small opacity-75">Period</span>
-              <span class="fw-semibold" id="calcPeriod">6 months</span>
-            </div>
-            <div class="d-flex justify-content-between mb-2">
-              <span class="small opacity-75">Monthly Rate</span>
-              <span class="fw-semibold">5.00%</span>
-            </div>
-            <div class="d-flex justify-content-between mb-2">
-              <span class="small opacity-75">Total Interest</span>
-              <span class="fw-semibold" id="calcInterest">ZMW 0</span>
-            </div>
-            <hr class="border-white opacity-25" />
-            <div class="d-flex justify-content-between">
-              <span class="fw-bold">Total Repayable</span>
-              <span class="fw-bold" id="calcTotal">ZMW 0</span>
-            </div>
-
-            <div class="alert alert-light text-dark small mt-4 mb-0">
-              <i class="bi bi-info-circle me-1"></i>
-              These are estimates based on a 5% monthly reducing-balance rate.
-              The actual offer may differ after collateral inspection.
-            </div>
+        <div class="spf-card spf-term-sheet overflow-hidden mb-3">
+          <div class="spf-card-header">
+            <h2 class="spf-card-title">Indicative estimate</h2>
           </div>
-        </div>
-
-        <!-- Requirements checklist -->
-        <div class="card border-0 shadow-sm mt-3">
-          <div class="card-body p-3">
-            <h6 class="fw-semibold mb-3">What you'll need for Step 2</h6>
-            <ul class="list-unstyled mb-0 small">
-              <li class="mb-2">
-                <i class="bi bi-check-circle-fill text-success me-2"></i>
-                Clear photos of your collateral item (up to 4)
-              </li>
-              <li class="mb-2">
-                <i class="bi bi-check-circle-fill text-success me-2"></i>
-                Proof of ownership (logbook, receipt, title deed)
-              </li>
-              <li class="mb-2">
-                <i class="bi bi-check-circle-fill text-success me-2"></i>
-                Description of the item (make, model, condition)
-              </li>
-              <li>
-                <i class="bi bi-check-circle-fill text-success me-2"></i>
-                Your estimated value of the item
-              </li>
-            </ul>
+          <div class="spf-term-total">
+            <span class="spf-field-label mb-0">Est. monthly</span>
+            <span class="spf-term-total-val" id="calcMonthly">ZMW 0</span>
+          </div>
+          <div class="spf-card-body">
+            <div class="spf-kv pt-0">
+              <span class="spf-kv-key">Loan amount</span>
+              <span class="spf-kv-val spf-mono" id="calcAmount">ZMW 0</span>
+            </div>
+            <div class="spf-kv">
+              <span class="spf-kv-key">Period</span>
+              <span class="spf-kv-val" id="calcPeriod">6 months</span>
+            </div>
+            <div class="spf-kv">
+              <span class="spf-kv-key">Monthly rate</span>
+              <span class="spf-kv-val spf-mono">5.00%</span>
+            </div>
+            <div class="spf-kv">
+              <span class="spf-kv-key">Total interest</span>
+              <span class="spf-kv-val spf-mono" id="calcInterest">ZMW 0</span>
+            </div>
+            <div class="spf-kv pb-0">
+              <span class="spf-kv-key fw-semibold">Total repayable</span>
+              <span class="spf-kv-val fw-semibold spf-mono" id="calcTotal">ZMW 0</span>
+            </div>
+            <div class="spf-callout mt-3">
+              Figures assume a 5% monthly reducing-balance rate. Final terms are confirmed after appraisal.
+            </div>
           </div>
         </div>
       </div>
-
     </div>
   </div>
 </div>
@@ -177,7 +141,7 @@
   const calcInterest = document.getElementById('calcInterest');
   const calcTotal    = document.getElementById('calcTotal');
 
-  const MONTHLY_RATE = 0.05; // 5%
+  const MONTHLY_RATE = 0.05;
 
   function fmt(n) {
     return 'ZMW ' + n.toLocaleString('en-ZM', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -186,7 +150,6 @@
   function recalculate() {
     const principal = parseFloat(amountInput.value) || 0;
     const months    = parseInt(slider.value) || 1;
-
     periodHidden.value  = months;
     periodDisplay.textContent = months + ' month' + (months > 1 ? 's' : '');
     calcPeriod.textContent    = months + ' month' + (months > 1 ? 's' : '');
@@ -199,7 +162,6 @@
       return;
     }
 
-    // Reducing-balance formula: M = P*r*(1+r)^n / ((1+r)^n - 1)
     const r       = MONTHLY_RATE;
     const factor  = Math.pow(1 + r, months);
     const monthly = principal * r * factor / (factor - 1);

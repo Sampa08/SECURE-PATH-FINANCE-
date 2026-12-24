@@ -1,0 +1,27 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | Secure Path Finance{% endblock %}
+
+{% block extrastyle %}
+  {{ block.super }}
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/svg+xml" href="{% static 'icons/logo-mark.svg' %}" />
+  <link rel="stylesheet" href="{% static 'css/admin.css' %}?v=20261224b" />
+{% endblock %}
+
+{% block branding %}
+<div id="site-name" class="spf-admin-brand">
+  <a href="{% url 'admin:index' %}">
+    <img src="{% static 'icons/logo-mark.svg' %}" alt="" width="28" height="28" />
+    <span>
+      <strong>Secure Path Finance</strong>
+      <small>Administration</small>
+    </span>
+  </a>
+</div>
+{% endblock %}
+
+{% block nav-global %}{% endblock %}

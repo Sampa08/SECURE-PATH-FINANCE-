@@ -1,12 +1,12 @@
 {
   "name": "Secure Path Finance",
-  "short_name": "SPF Loans",
-  "description": "Collateral-based loan management for Zambia",
+  "short_name": "Secure Path",
+  "description": "Collateral-backed lending platform for Zambia",
   "start_url": "/dashboard/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#ffffff",
-  "theme_color": "#1a3a5c",
+  "background_color": "#f7f6f2",
+  "theme_color": "#0c1520",
   "lang": "en",
   "icons": [
     {

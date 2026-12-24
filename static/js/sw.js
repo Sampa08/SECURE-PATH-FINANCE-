@@ -10,7 +10,7 @@
 
 'use strict';
 
-const CACHE_NAME = 'spf-shell-v2';
+const CACHE_NAME = 'spf-shell-v3';
 
 // Assets safe to cache (UI shell only)
 const SHELL_ASSETS = [
