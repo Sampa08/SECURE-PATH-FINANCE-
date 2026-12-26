@@ -81,47 +81,60 @@ WSGI_APPLICATION = "config.wsgi.application"
 
 # ---------------------------------------------------------------------------
 # Database
-# DB_ENGINE options:
-#   sqlite   → no install needed, good for development
-#   mysql    → production-grade, requires MySQL server running
-#   postgres → production-grade, requires PostgreSQL server running
+# Railway injects DATABASE_URL automatically when a Postgres plugin is added.
+# That takes priority over all other DB settings.
+# For local dev, DB_ENGINE controls which backend to use.
 # ---------------------------------------------------------------------------
-_db_engine = env("DB_ENGINE", default="sqlite")
+import dj_database_url as _dj_db_url
 
-if _db_engine == "mysql":
+_database_url = env("DATABASE_URL", default=None)
+
+if _database_url:
+    # Railway / any host that provides a DATABASE_URL
     DATABASES = {
-        "default": {
-            "ENGINE": "django.db.backends.mysql",
-            "NAME": env("DB_NAME", default="secure_path_finance"),
-            "USER": env("DB_USER", default="root"),
-            "PASSWORD": env("DB_PASSWORD", default=""),
-            "HOST": env("DB_HOST", default="127.0.0.1"),
-            "PORT": env("DB_PORT", default="3306"),
-            "OPTIONS": {
-                "charset": "utf8mb4",
-                "init_command": "SET sql_mode='STRICT_TRANS_TABLES'",
-            },
-        }
-    }
-elif _db_engine == "postgres":
-    DATABASES = {
-        "default": {
-            "ENGINE": "django.db.backends.postgresql",
-            "NAME": env("DB_NAME", default="secure_path_finance"),
-            "USER": env("DB_USER", default="postgres"),
-            "PASSWORD": env("DB_PASSWORD", default=""),
-            "HOST": env("DB_HOST", default="127.0.0.1"),
-            "PORT": env("DB_PORT", default="5432"),
-        }
+        "default": _dj_db_url.config(
+            default=_database_url,
+            conn_max_age=600,
+            conn_health_checks=True,
+        )
     }
 else:
-    # SQLite — default, zero configuration required
-    DATABASES = {
-        "default": {
-            "ENGINE": "django.db.backends.sqlite3",
-            "NAME": BASE_DIR / "db.sqlite3",
+    _db_engine = env("DB_ENGINE", default="sqlite")
+
+    if _db_engine == "mysql":
+        DATABASES = {
+            "default": {
+                "ENGINE": "django.db.backends.mysql",
+                "NAME": env("DB_NAME", default="secure_path_finance"),
+                "USER": env("DB_USER", default="root"),
+                "PASSWORD": env("DB_PASSWORD", default=""),
+                "HOST": env("DB_HOST", default="127.0.0.1"),
+                "PORT": env("DB_PORT", default="3306"),
+                "OPTIONS": {
+                    "charset": "utf8mb4",
+                    "init_command": "SET sql_mode='STRICT_TRANS_TABLES'",
+                },
+            }
         }
-    }
+    elif _db_engine == "postgres":
+        DATABASES = {
+            "default": {
+                "ENGINE": "django.db.backends.postgresql",
+                "NAME": env("DB_NAME", default="secure_path_finance"),
+                "USER": env("DB_USER", default="postgres"),
+                "PASSWORD": env("DB_PASSWORD", default=""),
+                "HOST": env("DB_HOST", default="127.0.0.1"),
+                "PORT": env("DB_PORT", default="5432"),
+            }
+        }
+    else:
+        # SQLite — default, zero configuration required
+        DATABASES = {
+            "default": {
+                "ENGINE": "django.db.backends.sqlite3",
+                "NAME": BASE_DIR / "db.sqlite3",
+            }
+        }
 
 # ---------------------------------------------------------------------------
 # Custom user model
