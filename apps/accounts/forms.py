@@ -46,7 +46,6 @@ class RegisterEmailForm(forms.ModelForm):
         max_length=75,
         widget=forms.TextInput(attrs={
             "class": "form-control",
-            "placeholder": "e.g. Chitalu",
             "autocomplete": "given-name",
         }),
     )
@@ -55,7 +54,6 @@ class RegisterEmailForm(forms.ModelForm):
         max_length=75,
         widget=forms.TextInput(attrs={
             "class": "form-control",
-            "placeholder": "e.g. Mumpaha",
             "autocomplete": "family-name",
         }),
     )
@@ -170,7 +168,6 @@ class RegistrationForm(forms.ModelForm):
         max_length=75,
         widget=forms.TextInput(attrs={
             "class": "form-control",
-            "placeholder": "e.g. Chitalu",
             "autocomplete": "given-name",
         }),
     )
@@ -179,7 +176,6 @@ class RegistrationForm(forms.ModelForm):
         max_length=75,
         widget=forms.TextInput(attrs={
             "class": "form-control",
-            "placeholder": "e.g. Mumpaha",
             "autocomplete": "family-name",
         }),
     )
