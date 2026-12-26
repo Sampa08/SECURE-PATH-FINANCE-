@@ -280,7 +280,7 @@ def admin_add_officer(request):
             email=d["email"].lower(),
             full_name=f"{d['first_name'].strip()} {d['last_name'].strip()}",
             role=role,
-            is_staff=True,
+            is_staff=role in ("admin", "staff"),
             is_superuser=role == "admin",
             is_active=True,
         )

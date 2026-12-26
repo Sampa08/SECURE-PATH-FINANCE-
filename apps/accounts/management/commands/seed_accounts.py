@@ -31,7 +31,7 @@ ACCOUNTS = [
         "password": "password123",
         "full_name": "Mwape Sampa",
         "role": "manager",
-        "is_staff": True,
+        "is_staff": False,
         "is_superuser": False,
     },
 ]
