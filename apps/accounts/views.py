@@ -267,17 +267,19 @@ def admin_add_officer(request):
     form = AddLoanOfficerForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
         d = form.cleaned_data
+        role = d["role"]
         user = User(
             email=d["email"].lower(),
             full_name=f"{d['first_name'].strip()} {d['last_name'].strip()}",
-            role=User.STAFF,
+            role=role,
             is_staff=True,
+            is_superuser=role == "admin",
             is_active=True,
         )
         user.set_password(d["password"])
         user.save()
         log_action(action="admin.officer_added", actor=request.user, target=user, request=request)
-        messages.success(request, f"Loan officer {user.full_name} created successfully.")
+        messages.success(request, f"{user.full_name} ({user.get_role_display()}) created successfully.")
         return redirect("accounts:admin_user_list")
     return render(request, "accounts/admin/add_officer.html", {"form": form})
 

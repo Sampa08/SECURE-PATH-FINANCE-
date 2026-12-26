@@ -9,7 +9,7 @@
         <a href="{% url 'accounts:admin_user_list' %}" class="spf-back-link">
           <i class="bi bi-arrow-left"></i>Back to users
         </a>
-        <h1 class="spf-page-title-serif">Add loan officer</h1>
+        <h1 class="spf-page-title-serif">Add staff account</h1>
       </div>
     </div>
 
@@ -36,6 +36,12 @@
           </div>
 
           <div class="mb-3">
+            <label class="form-label" for="{{ form.role.id_for_label }}">Role</label>
+            {{ form.role }}
+            {% if form.role.errors %}<div class="text-danger spf-meta-xs mt-1">{{ form.role.errors.0 }}</div>{% endif %}
+          </div>
+
+          <div class="mb-3">
             <label class="form-label" for="{{ form.email.id_for_label }}">Email address</label>
             {{ form.email }}
             {% if form.email.errors %}<div class="text-danger spf-meta-xs mt-1">{{ form.email.errors.0 }}</div>{% endif %}
@@ -56,7 +62,7 @@
           <div class="d-flex gap-2">
             <a href="{% url 'accounts:admin_user_list' %}" class="btn btn-outline-secondary">Cancel</a>
             <button type="submit" class="btn btn-primary flex-grow-1">
-              <i class="bi bi-person-plus me-1"></i>Create loan officer account
+              <i class="bi bi-person-plus me-1"></i>Create account
             </button>
           </div>
         </form>

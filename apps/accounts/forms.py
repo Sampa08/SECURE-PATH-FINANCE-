@@ -284,6 +284,15 @@ class AddLoanOfficerForm(forms.Form):
         max_length=75,
         widget=forms.TextInput(attrs={"class": "form-control"}),
     )
+    role = forms.ChoiceField(
+        label="Role",
+        choices=[
+            ("", "— Select role —"),
+            ("admin", "Admin"),
+            ("staff", "Loan Officer"),
+        ],
+        widget=forms.Select(attrs={"class": "form-select"}),
+    )
     email = forms.EmailField(
         label="Email address",
         widget=forms.EmailInput(attrs={"class": "form-control", "placeholder": "officer@spf.com"}),
@@ -291,7 +300,7 @@ class AddLoanOfficerForm(forms.Form):
     password = forms.CharField(
         label="Temporary password",
         widget=forms.PasswordInput(attrs={"class": "form-control"}),
-        help_text="The officer should change this after first login.",
+        help_text="The user should change this after first login.",
     )
 
     def clean_email(self):
