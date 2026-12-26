@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}User Management — Secure Path Finance{% endblock %}
+
+{% block content %}
+<div class="spf-page-head has-rule">
+  <div>
+    <h1 class="spf-page-title-serif">User management</h1>
+    <p class="spf-page-sub">Manage loan officers and view all borrowers.</p>
+  </div>
+  <a href="{% url 'accounts:admin_add_officer' %}" class="btn btn-primary">
+    <i class="bi bi-person-plus me-1"></i> Add loan officer
+  </a>
+</div>
+
+<!-- Loan Officers & Admins -->
+<div class="spf-card mb-4">
+  <div class="spf-card-header">
+    <h2 class="spf-card-title">Loan officers &amp; admins</h2>
+    <span class="spf-kicker">{{ officers.count }} account{{ officers.count|pluralize }}</span>
+  </div>
+  <div class="table-responsive">
+    <table class="table spf-table mb-0">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Role</th>
+          <th>Status</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for officer in officers %}
+        <tr>
+          <td class="fw-medium">{{ officer.full_name }}</td>
+          <td class="spf-meta">{{ officer.email }}</td>
+          <td>
+            {% if officer.role == "admin" %}
+              <span class="spf-badge spf-badge-brass">Admin</span>
+            {% else %}
+              <span class="spf-badge spf-badge-neutral">Loan Officer</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if officer.is_active %}
+              <span class="spf-badge spf-badge-success">Active</span>
+            {% else %}
+              <span class="spf-badge spf-badge-danger">Inactive</span>
+            {% endif %}
+          </td>
+          <td class="text-end">
+            <a href="{% url 'accounts:admin_reset_password' officer.pk %}" class="btn btn-sm btn-outline-secondary me-1">
+              <i class="bi bi-key me-1"></i>Reset password
+            </a>
+            {% if officer != request.user %}
+            <form method="post" action="{% url 'accounts:admin_remove_officer' officer.pk %}" class="d-inline"
+                  onsubmit="return confirm('Remove {{ officer.full_name }}? This cannot be undone.')">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-sm btn-outline-danger">
+                <i class="bi bi-trash me-1"></i>Remove
+              </button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="spf-meta text-center py-4">No staff accounts found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Borrowers -->
+<div class="spf-card">
+  <div class="spf-card-header">
+    <h2 class="spf-card-title">Borrowers</h2>
+    <span class="spf-kicker">{{ borrowers.count }} account{{ borrowers.count|pluralize }}</span>
+  </div>
+  <div class="table-responsive">
+    <table class="table spf-table mb-0">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Email</th>
+          <th>NRC</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for borrower in borrowers %}
+        <tr>
+          <td class="fw-medium">{{ borrower.full_name }}</td>
+          <td class="spf-meta">{{ borrower.email|default:"—" }}</td>
+          <td class="spf-mono spf-meta">{{ borrower.nrc_number|default:"—" }}</td>
+          <td>
+            {% if borrower.is_active %}
+              <span class="spf-badge spf-badge-success">Active</span>
+            {% else %}
+              <span class="spf-badge spf-badge-danger">Inactive</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4" class="spf-meta text-center py-4">No borrowers found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

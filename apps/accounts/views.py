@@ -6,7 +6,7 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_http_methods
 from django_ratelimit.decorators import ratelimit
 
-from .forms import EmailLoginForm, RegisterEmailForm, OTPForm, NRCDocumentForm
+from .forms import EmailLoginForm, RegisterEmailForm, OTPForm, NRCDocumentForm, AddLoanOfficerForm, ResetOfficerPasswordForm
 from .models import User, OTPCode, NRCDocument
 from .services import approve_nrc, reject_nrc
 from .decorators import staff_required
@@ -247,3 +247,71 @@ def serve_private_media(request, filepath):
             f'attachment; filename="{os.path.basename(full_path)}"'
         )
     return response
+
+
+# ---------------------------------------------------------------------------
+# Admin: user management
+# ---------------------------------------------------------------------------
+
+from .decorators import admin_required
+
+@admin_required
+def admin_user_list(request):
+    officers  = User.objects.filter(role__in=[User.STAFF, User.ADMIN]).order_by("full_name")
+    borrowers = User.objects.filter(role=User.BORROWER).order_by("full_name")
+    return render(request, "accounts/admin/user_list.html", {
+        "officers": officers,
+        "borrowers": borrowers,
+    })
+
+
+@admin_required
+@require_http_methods(["GET", "POST"])
+def admin_add_officer(request):
+    form = AddLoanOfficerForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        d = form.cleaned_data
+        user = User(
+            email=d["email"].lower(),
+            full_name=f"{d['first_name'].strip()} {d['last_name'].strip()}",
+            role=User.STAFF,
+            is_staff=True,
+            is_active=True,
+        )
+        user.set_password(d["password"])
+        user.save()
+        log_action(action="admin.officer_added", actor=request.user, target=user, request=request)
+        messages.success(request, f"Loan officer {user.full_name} created successfully.")
+        return redirect("accounts:admin_user_list")
+    return render(request, "accounts/admin/add_officer.html", {"form": form})
+
+
+@admin_required
+@require_http_methods(["POST"])
+def admin_remove_officer(request, pk):
+    officer = get_object_or_404(User, pk=pk, role__in=[User.STAFF, User.ADMIN])
+    if officer == request.user:
+        messages.error(request, "You cannot remove your own account.")
+        return redirect("accounts:admin_user_list")
+    name = officer.full_name
+    officer.delete()
+    log_action(action="admin.officer_removed", actor=request.user, request=request)
+    messages.warning(request, f"Account for {name} has been removed.")
+    return redirect("accounts:admin_user_list")
+
+
+@admin_required
+@require_http_methods(["GET", "POST"])
+def admin_reset_password(request, pk):
+    officer = get_object_or_404(User, pk=pk, role__in=[User.STAFF, User.ADMIN])
+    form = ResetOfficerPasswordForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        officer.set_password(form.cleaned_data["new_password"])
+        officer.save(update_fields=["password"])
+        log_action(action="admin.password_reset", actor=request.user, target=officer, request=request)
+        messages.success(request, f"Password reset for {officer.full_name}.")
+        return redirect("accounts:admin_user_list")
+    return render(request, "accounts/admin/reset_password.html", {
+        "form": form,
+        "officer": officer,
+    })

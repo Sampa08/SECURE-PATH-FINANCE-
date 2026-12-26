@@ -1,4 +1,5 @@
 import re
+import re
 from django import forms
 from .models import User
 
@@ -57,15 +58,6 @@ class RegisterEmailForm(forms.ModelForm):
             "autocomplete": "family-name",
         }),
     )
-    role = forms.ChoiceField(
-        label="Role",
-        choices=[
-            ("", "— Select role —"),
-            ("admin", "Admin"),
-            ("staff", "Loan Officer"),
-        ],
-        widget=forms.Select(attrs={"class": "form-select"}),
-    )
     password1 = forms.CharField(
         label="Password",
         widget=forms.PasswordInput(attrs={
@@ -119,6 +111,15 @@ class RegisterEmailForm(forms.ModelForm):
 
     def save(self, commit=True):
         user = super().save(commit=False)
+        first = self.cleaned_data.get("first_name", "").strip()
+        last  = self.cleaned_data.get("last_name", "").strip()
+        user.full_name = f"{first} {last}".strip()
+        user.role = User.BORROWER
+        user.is_staff = False
+        user.is_superuser = False
+        if commit:
+            user.save()
+        return user
         first = self.cleaned_data.get("first_name", "").strip()
         last  = self.cleaned_data.get("last_name", "").strip()
         user.full_name = f"{first} {last}".strip()
@@ -266,3 +267,59 @@ class NRCDocumentForm(forms.ModelForm):
         if img.size > 5 * 1024 * 1024:
             raise forms.ValidationError(f"Image must be under 5 MB.")
         return img
+
+
+# ---------------------------------------------------------------------------
+# Admin: add loan officer
+# ---------------------------------------------------------------------------
+
+class AddLoanOfficerForm(forms.Form):
+    first_name = forms.CharField(
+        label="First name",
+        max_length=75,
+        widget=forms.TextInput(attrs={"class": "form-control"}),
+    )
+    last_name = forms.CharField(
+        label="Last name",
+        max_length=75,
+        widget=forms.TextInput(attrs={"class": "form-control"}),
+    )
+    email = forms.EmailField(
+        label="Email address",
+        widget=forms.EmailInput(attrs={"class": "form-control", "placeholder": "officer@spf.com"}),
+    )
+    password = forms.CharField(
+        label="Temporary password",
+        widget=forms.PasswordInput(attrs={"class": "form-control"}),
+        help_text="The officer should change this after first login.",
+    )
+
+    def clean_email(self):
+        email = self.cleaned_data["email"].lower().strip()
+        if User.objects.filter(email=email).exists():
+            raise forms.ValidationError("An account with that email already exists.")
+        return email
+
+
+# ---------------------------------------------------------------------------
+# Admin: reset loan officer password
+# ---------------------------------------------------------------------------
+
+class ResetOfficerPasswordForm(forms.Form):
+    new_password = forms.CharField(
+        label="New password",
+        widget=forms.PasswordInput(attrs={"class": "form-control"}),
+        min_length=8,
+    )
+    confirm_password = forms.CharField(
+        label="Confirm new password",
+        widget=forms.PasswordInput(attrs={"class": "form-control"}),
+    )
+
+    def clean(self):
+        cleaned = super().clean()
+        p1 = cleaned.get("new_password")
+        p2 = cleaned.get("confirm_password")
+        if p1 and p2 and p1 != p2:
+            self.add_error("confirm_password", "Passwords do not match.")
+        return cleaned
