@@ -1,0 +1,2416 @@
+﻿[
+{
+  "model": "sessions.session",
+  "pk": "04vz1coiwjzwbyci47lk11x0ysqtpcbn",
+  "fields": {
+    "session_data": ".eJxVjDsOwjAQBe_iGlnxrtcfSnrOYK1_JIBiKU4qxN0hUgpo38y8lwi8rWPYelnClMVZoDj9bpHTo8w7yHeeb02mNq_LFOWuyIN2eW25PC-H-3cwch-_9cADGOtIWVAeDSCiZu-RLFRwsdbkCTkTk1OUmbzO3gCBTTU6p414fwCc3zZr:1xfBCE:J-l_yserh1TOm0m5bzuNw7y_xK3IEe60dB9m-IVZRhg",
+    "expire_date": "2026-12-20T15:19:06.261Z"
+  }
+},
+{
+  "model": "sessions.session",
+  "pk": "0bk6p6lkmx768nfultsaisa83c77hdg0",
+  "fields": {
+    "session_data": ".eJxVjEEOwiAQRe_C2hAEWhiX7j0DYZhBqgaS0q6MdzckXej2v_f-W4S4byXsndewkLgIK06_G8b05DoAPWK9N5la3dYF5VDkQbu8NeLX9XD_DkrsZdR6JgbNShF4ZydjFCQ2oAmdB60tWlaYnDIeCM2ESDqbfIZM2cMcxecL1fM36Q:1xfCYO:OHzXat_uni5YQisGu1gw4hI1IyMXEOIVVjS12VFjgI0",
+    "expire_date": "2026-12-20T16:46:04.522Z"
+  }
+},
+{
+  "model": "sessions.session",
+  "pk": "0p2hru088si3wkv0tgxfl0lys4ecuyr6",
+  "fields": {
+    "session_data": ".eJxVjDkOwjAUBe_iGlleJC-U9JzB-ptxAMVSnFSIu0OkFNC-mXkvVWBbW9mGLGVidVZWnX43BHrIvAO-w3zrmvq8LhPqXdEHHfraWZ6Xw_07aDDat3ZOEkXGmENF9JyIhI0R9CFJqhGjzUQoQVw0CbzxFpzUIMg52-rV-wMRDTj9:1xfBBs:8KPiKBF1SmMnsvxNPP2wXy_mhnroup8K7heO4acmfls",
+    "expire_date": "2026-12-20T15:18:44.625Z"
+  }
+},
+{
+  "model": "sessions.session",
+  "pk": "0pd04llv17p8ufpahpba11hjp43p1la0",
+  "fields": {
+    "session_data": ".eJxVjDkOwjAUBe_iGlleJC-U9JzB-ptxAMVSnFSIu0OkFNC-mXkvVWBbW9mGLGVidVZWnX43BHrIvAO-w3zrmvq8LhPqXdEHHfraWZ6Xw_07aDDat3ZOEkXGmENF9JyIhI0R9CFJqhGjzUQoQVw0CbzxFpzUIMg52-rV-wMRDTj9:1xfAou:wZoysXfUCtQiZduDBVjiGAp9ylbl9o6h26h1_K-TlHI",
+    "expire_date": "2026-12-20T14:55:00.475Z"
+  }
+},
+{
+  "model": "sessions.session",
+  "pk": "2tak8t7r9xtevpp0nuv29q30qij6wvgj",
+  "fields": {
+    "session_data": ".eJxVjEEOwiAQRe_C2hAKAw4u3XsGAsxUqgaS0q6Md7dNutDtf-_9twhxXUpYO89hInERZ3H63VLMT647oEes9yZzq8s8Jbkr8qBd3hrx63q4fwcl9rLVHsGPIyvI2QI5BOO812hhoI2obIzWbG1ywC46QxQRh4SKFDgDFsXnC8FoNqY:1xgiUB:J3YE_ghNZwEDHQZb2i8o_xJNRgoH3Qa00aX9mAUi5E8",
+    "expire_date": "2026-12-24T21:03:59.789Z"
+  }
+},
+{
+  "model": "sessions.session",
+  "pk": "3uuv1l3v2zhsy56slin993w3jmsmd9tx",
+  "fields": {
+    "session_data": ".eJxVi0sOwiAQQO_C2jRlhgHGpYnnIAOU0Ki1kbIy3l1NutDt-zxVkL7V0Nv0CHNWR4Xq8MuipMu0fIWsaxskpXtftjbsvA3nm8zX0179rVVa_XyjjGCdJ-1AM1pARCPMSA4K-FhKYkLJJOQ1ZSE2mS0QuFSi98aq1xsq2jQy:1xfaxJ:9v6M3_iPAcR7GtaatL2x6Wr4ZpScC-fP7ZD18z8pw3c",
+    "expire_date": "2026-12-21T18:49:25.769Z"
+  }
+},
+{
+  "model": "sessions.session",
+  "pk": "5f4fzva3ecifkm2u0twuk5csaz9zrkar",
+  "fields": {
+    "session_data": ".eJxVjDkOwjAUBe_iGlleJC-U9JzB-ptxAMVSnFSIu0OkFNC-mXkvVWBbW9mGLGVidVZWnX43BHrIvAO-w3zrmvq8LhPqXdEHHfraWZ6Xw_07aDDat3ZOEkXGmENF9JyIhI0R9CFJqhGjzUQoQVw0CbzxFpzUIMg52-rV-wMRDTj9:1xfBCF:9iEaQ4jkdENTZ2Oc3ZTTAAjFqSKbXFhmKOB-sbv5zI4",
+    "expire_date": "2026-12-20T15:19:07.085Z"
+  }
+},
+{
+  "model": "sessions.session",
+  "pk": "5oxl2859jp89c53jd3gjlo608xdav58v",
+  "fields": {
+    "session_data": ".eJxVjDsOwjAQBe_iGlnxrtcfSnrOYK1_JIBiKU4qxN0hUgpo38y8lwi8rWPYelnClMVZoDj9bpHTo8w7yHeeb02mNq_LFOWuyIN2eW25PC-H-3cwch-_9cADGOtIWVAeDSCiZu-RLFRwsdbkCTkTk1OUmbzO3gCBTTU6p414fwCc3zZr:1xfB9o:TImICjNmA-EC7wlNFa6MiQUJoJhur-kcmJ3xXKpbfBc",
+    "expire_date": "2026-12-20T15:16:36.288Z"
+  }
+},
+{
+  "model": "sessions.session",
+  "pk": "6aynwilg2wnxq1y9l29qwid1n9j9dt4o",
+  "fields": {
+    "session_data": ".eJxVi0EKwjAQRe-StZSMmTYzLgXPESaTSIpaS9OsxLtboQvdfd5_72WCtLWEVvMSxmROBsgcfmEUveXp-8g8105Un21aa7fz2l0eMt7Pu_WXFqll6xg9JXQpMxPY48BCKmh7GoQTZofgkdh6RMcSGdT1HmIW3bbnK5j3B2kMNNA:1xgjMX:9TE93Qt36_6ZKrbflM-gg7EBpZK97YqFW6jMiO8T7bA",
+    "expire_date": "2026-12-24T22:00:09.894Z"
+  }
+},
+{
+  "model": "sessions.session",
+  "pk": "ayxho04ve7piykal7jz81shqivpczzpj",
+  "fields": {
+    "session_data": ".eJxVi0EKwjAQRe-StZSMmTYzLgXPESaTSIpaS9OsxLtboQvdfd5_72WCtLWEVvMSxmROBsgcfmEUveXp-8g8105Un21aa7fz2l0eMt7Pu_WXFqll6xg9JXQpMxPY48BCKmh7GoQTZofgkdh6RMcSGdT1HmIW3bbnK5j3B2kMNNA:1xgjMa:L1BjGOMlwl65wZh7rMtkxNzCJ8qa80aEj6EALCMzOn8",
+    "expire_date": "2026-12-24T22:00:12.664Z"
+  }
+},
+{
+  "model": "sessions.session",
+  "pk": "cpss8lwq9kpliqdd8nkc8sezkknqzbva",
+  "fields": {
+    "session_data": ".eJxVi0sOwiAURffC2DTwsHwcmrgOcnlAaNTaSBkZ925NOtDp-bxEQF9r6C0_w5TESSgvDr8wgq95_hosSxvA_Ojz2oadt-Fyx3Q779XfWtHq9tFRokBZ66VxRWZL0BGUDZTX0UTHnrSUNJZEiQmlsKG4NUaV7HgU7w-TrzZI:1xgjN8:W6PwbdSy1YTJC_tozJZ297cyG5fWZeV91bxqF_zfgso",
+    "expire_date": "2026-12-24T22:00:46.755Z"
+  }
+},
+{
+  "model": "sessions.session",
+  "pk": "dh6k321uvk4v8ozhwvipdb0odpm4pn81",
+  "fields": {
+    "session_data": ".eJxVy0EOwiAQheG7sDaEGRkKLk08BxkGGhq1NlJWxrtbky50-733v1TkvtbYW3nGKauTgkEdfjGxXMv8XXhZmmaRR5_Xpndv-nLn6XbeX39p5Va3LttijMiQAQhhNIbZY0g5EbsM1lEQ5OKtQ0FPQsWzAzDHDcOYCNX7A5ZLNbE:1xgjLz:bqbCKlvRfa1v6xGN7Oh43z67WIoDmxMOGPu1uVsqlfQ",
+    "expire_date": "2026-12-24T21:59:35.502Z"
+  }
+},
+{
+  "model": "sessions.session",
+  "pk": "dqlyciljdzuv8dn29uigz8g8km1skn4d",
+  "fields": {
+    "session_data": ".eJxVjDsOwjAQBe_iGlnxrtcfSnrOYK1_JIBiKU4qxN0hUgpo38y8lwi8rWPYelnClMVZoDj9bpHTo8w7yHeeb02mNq_LFOWuyIN2eW25PC-H-3cwch-_9cADGOtIWVAeDSCiZu-RLFRwsdbkCTkTk1OUmbzO3gCBTTU6p414fwCc3zZr:1xfCpg:SNXAVcpGnXWv6CihPJ-L4X2nturQKbtyx636Adcsl9c",
+    "expire_date": "2026-12-20T17:03:56.127Z"
+  }
+},
+{
+  "model": "sessions.session",
+  "pk": "dz0u6buu3au7q7klrcwy147tmwwvcbp6",
+  "fields": {
+    "session_data": ".eJxVi0sOwiAQQO_C2jRlhgHGpYnnIAOU0Ki1kbIy3l1NutDt-zxVkL7V0Nv0CHNWR4Xq8MuipMu0fIWsaxskpXtftjbsvA3nm8zX0179rVVa_XyjjGCdJ-1AM1pARCPMSA4K-FhKYkLJJOQ1ZSE2mS0QuFSi98aq1xsq2jQy:1xeE02:wFgCSaR3pEbzuCbhTtcbuTN4tfokr7UDwbDIEcuLxWo",
+    "expire_date": "2026-12-18T00:06:34.139Z"
+  }
+},
+{
+  "model": "sessions.session",
+  "pk": "ecgosbokxh3xmx3qexzgi73gr3zytlef",
+  "fields": {
+    "session_data": ".eJxVjDsOwjAQBe_iGlnxrtcfSnrOYK1_JIBiKU4qxN0hUgpo38y8lwi8rWPYelnClMVZoDj9bpHTo8w7yHeeb02mNq_LFOWuyIN2eW25PC-H-3cwch-_9cADGOtIWVAeDSCiZu-RLFRwsdbkCTkTk1OUmbzO3gCBTTU6p414fwCc3zZr:1xfBKg:QOAl-DMdR-rVgTeFdypxu1FM8f7JDmJCOgNK_onnvMI",
+    "expire_date": "2026-12-20T15:27:50.910Z"
+  }
+},
+{
+  "model": "sessions.session",
+  "pk": "eqle81s0xccwvm1dof5ue0g3cf6zmboi",
+  "fields": {
+    "session_data": ".eJxVi80OwiAMgN-Fs1moSAseTXwOUloMizoXGSfjuzuTHfT6_bxM4r7U1Ft5plHN0QCa3S_MLNcyfQ3PcxtY5NGnpQ0bb8P5zuPttFV_a-VW10-VD8HrxQdwjgRLpj0RWvSgFlQyByAE8R6sKzEIrBFljcFiiUDm_QGHzDUd:1xgjKp:kjt6Dpbox9meBPPYNWesR7LDHJvkyhbZ9I2PT-ihiL8",
+    "expire_date": "2026-12-24T21:58:23.645Z"
+  }
+},
+{
+  "model": "sessions.session",
+  "pk": "fg1a3m0sof9y7rvcihvui8t2mzwd92rh",
+  "fields": {
+    "session_data": ".eJxVi0sOwiAQQO_C2jRlhgHGpYnnIAOU0Ki1kbIy3l1NutDt-zxVkL7V0Nv0CHNWR4Xq8MuipMu0fIWsaxskpXtftjbsvA3nm8zX0179rVVa_XyjjGCdJ-1AM1pARCPMSA4K-FhKYkLJJOQ1ZSE2mS0QuFSi98aq1xsq2jQy:1xfY4J:ymVKL1RBaxMPXPb_jXeiAZH2sDWlxn2VpbsJPSmon20",
+    "expire_date": "2026-12-21T15:44:27.229Z"
+  }
+},
+{
+  "model": "sessions.session",
+  "pk": "flcipgmrzegivinqb8fmzzjwa4zoq65h",
+  "fields": {
+    "session_data": ".eJxVi80OwiAMgN-Fs1moSAseTXwOUloMizoXGSfjuzuTHfT6_bxM4r7U1Ft5plHN0QCa3S_MLNcyfQ3PcxtY5NGnpQ0bb8P5zuPttFV_a-VW10-VD8HrxQdwjgRLpj0RWvSgFlQyByAE8R6sKzEIrBFljcFiiUDm_QGHzDUd:1xgjKs:gIqafq5ShIRGykn8w1KsswStYT7uJbyltxJICl7QjZ4",
+    "expire_date": "2026-12-24T21:58:26.293Z"
+  }
+},
+{
+  "model": "sessions.session",
+  "pk": "fzk4axvbn3zry910bbh8j1wdmbux6abb",
+  "fields": {
+    "session_data": ".eJxVi0sOwiAURffC2DTwsHwcmrgOcnlAaNTaSBkZ925NOtDp-bxEQF9r6C0_w5TESSgvDr8wgq95_hosSxvA_Ojz2oadt-Fyx3Q779XfWtHq9tFRokBZ66VxRWZL0BGUDZTX0UTHnrSUNJZEiQmlsKG4NUaV7HgU7w-TrzZI:1xgjNB:EgqCyiZ5H7kgD4kiTKFrXmcGoABgmakhZwqbPO6K6Yg",
+    "expire_date": "2026-12-24T22:00:49.982Z"
+  }
+},
+{
+  "model": "sessions.session",
+  "pk": "g87g43p2540fl5j45nvp48u5sjc9u4fr",
+  "fields": {
+    "session_data": ".eJxVjMsOwiAQRf-FtSEUkIdL9_0GMjAzUjU0Ke3K-O_apAvd3nPOfYkE21rT1mlJE4qLcOL0u2UoD2o7wDu02yzL3NZlynJX5EG7HGek5_Vw_w4q9PqtIxBjLgg0QAke2Vp2zuezd4E8G-O5DBYshsjZaMRonFeGlaICWivx_gAlFzjQ:1xgiSg:4ysH8KO07sIDJsnb0uJPxOR_vOfOZ8Jp8cHYSwcUdNg",
+    "expire_date": "2026-12-24T21:02:26.522Z"
+  }
+},
+{
+  "model": "sessions.session",
+  "pk": "gue4015f3mm8oh6y2znfe1at2rhxxgkt",
+  "fields": {
+    "session_data": ".eJxVjDkOwjAUBe_iGlleJC-U9JzB-ptxAMVSnFSIu0OkFNC-mXkvVWBbW9mGLGVidVZWnX43BHrIvAO-w3zrmvq8LhPqXdEHHfraWZ6Xw_07aDDat3ZOEkXGmENF9JyIhI0R9CFJqhGjzUQoQVw0CbzxFpzUIMg52-rV-wMRDTj9:1xfBBK:v8QG0dZi5r4cp_bBKOGAeBj3cQe9EjEm6zEU0I4qigM",
+    "expire_date": "2026-12-20T15:18:10.508Z"
+  }
+},
+{
+  "model": "sessions.session",
+  "pk": "gw7enl7pkxf6m130ka1hf9unhwoz0kc3",
+  "fields": {
+    "session_data": ".eJxVi0sOwiAQQO_C2jRlhgHGpYnnIAOU0Ki1kbIy3l1NutDt-zxVkL7V0Nv0CHNWR4Xq8MuipMu0fIWsaxskpXtftjbsvA3nm8zX0179rVVa_XyjjGCdJ-1AM1pARCPMSA4K-FhKYkLJJOQ1ZSE2mS0QuFSi98aq1xsq2jQy:1xeRco:E9iVFPjinDEeGMGv-6lM2YXU3bFeQfegjkfXEVuLe14",
+    "expire_date": "2026-12-18T14:39:30.696Z"
+  }
+},
+{
+  "model": "sessions.session",
+  "pk": "h5kqdl5q5in4x4mrat7kigik7wqd1bqm",
+  "fields": {
+    "session_data": ".eJxVjDsOwjAQBe_iGlnxrtcfSnrOYK1_JIBiKU4qxN0hUgpo38y8lwi8rWPYelnClMVZoDj9bpHTo8w7yHeeb02mNq_LFOWuyIN2eW25PC-H-3cwch-_9cADGOtIWVAeDSCiZu-RLFRwsdbkCTkTk1OUmbzO3gCBTTU6p414fwCc3zZr:1xfHjj:sCLp7tVaQRViqRR_tnhjPoQEeqn_r_fXVamRdTmnA9Y",
+    "expire_date": "2026-12-20T22:18:07.063Z"
+  }
+},
+{
+  "model": "sessions.session",
+  "pk": "idp1mrz7yxnc6t6wg93quozzkii88c56",
+  "fields": {
+    "session_data": ".eJxVjEEOwiAQRe_C2hAKAw4u3XsGAsxUqgaS0q6Md7dNutDtf-_9twhxXUpYO89hInERZ3H63VLMT647oEes9yZzq8s8Jbkr8qBd3hrx63q4fwcl9rLVHsGPIyvI2QI5BOO812hhoI2obIzWbG1ywC46QxQRh4SKFDgDFsXnC8FoNqY:1xgiSj:tySnhCdon8tMUZIHeK7OjsJCCIIAPRnyqNIHRElHqkc",
+    "expire_date": "2026-12-24T21:02:29.089Z"
+  }
+},
+{
+  "model": "sessions.session",
+  "pk": "isv7se5xjownq4i8wynjbge7tpcvmiyh",
+  "fields": {
+    "session_data": ".eJxVi0sOwiAQQO_C2hAYQMCliecgwzCERq1NKSvj3dWkC92-z1MkHFtLo_OapiJOApQ4_MKMdOX5a3BZukSix5i3Lnfe5eWO0-28V39rw94-nwdvtAOoECyzh6h9LUwlG6sc1loto83BGAfVKqLgC2iOkFGRj8csXm-K6TX6:1xgmCL:yTSYKPfCgKVJnHq0Mv877nzJE_HIF-zxiBWf_fcjpZU",
+    "expire_date": "2026-12-25T01:01:49.485Z"
+  }
+},
+{
+  "model": "sessions.session",
+  "pk": "jhjockm8yusqtd8ubzuv9th8ncwgrfdv",
+  "fields": {
+    "session_data": ".eJxVjDsOwjAQBe_iGlnxrtcfSnrOYK1_JIBiKU4qxN0hUgpo38y8lwi8rWPYelnClMVZoDj9bpHTo8w7yHeeb02mNq_LFOWuyIN2eW25PC-H-3cwch-_9cADGOtIWVAeDSCiZu-RLFRwsdbkCTkTk1OUmbzO3gCBTTU6p414fwCc3zZr:1xfCz5:8ta-EbhLt3dtvgCUE-inlIH5OP_CD5A0TSOL3AzhfeQ",
+    "expire_date": "2026-12-20T17:13:39.614Z"
+  }
+},
+{
+  "model": "sessions.session",
+  "pk": "jo4487zk6df8btzoprynr9az0nvxr8wx",
+  "fields": {
+    "session_data": ".eJxVi0sOwiAQQO_C2jRlhgHGpYnnIAOU0Ki1kbIy3l1NutDt-zxVkL7V0Nv0CHNWR4Xq8MuipMu0fIWsaxskpXtftjbsvA3nm8zX0179rVVa_XyjjGCdJ-1AM1pARCPMSA4K-FhKYkLJJOQ1ZSE2mS0QuFSi98aq1xsq2jQy:1xeaI8:DJ_-2o1Ri2FAPaP8KTDT2ydfb7f19suRANe_5W9pfTE",
+    "expire_date": "2026-12-18T23:54:44.512Z"
+  }
+},
+{
+  "model": "sessions.session",
+  "pk": "jtq2w88x0falbf53zaslj8zbdvyraqim",
+  "fields": {
+    "session_data": ".eJxVjMsOwiAUBf-FtSE8LlJcmvgdzeUUQqPWppSV8d9tky50O3PmvEXPbS19q2npx0FchHbi9Asj456m3fA8V8nAq01rlQev8vbk8XE9Vn9p4Vq2LtmBOwPP3kadfchKOaO8z4hASDBut9sfgayhSHzuKBBcVIAmJT5fqRc2Gw:1xgjJn:fUQ5FZpsennReB0hOky77Nj4WZrh3dTdGiem8uAOC_8",
+    "expire_date": "2026-12-24T21:57:19.261Z"
+  }
+},
+{
+  "model": "sessions.session",
+  "pk": "ks9rv2m1ofn4j3dk5n7wv1v7958aw1fx",
+  "fields": {
+    "session_data": ".eJxVjDsOwjAQBe_iGlnxrtcfSnrOYK1_JIBiKU4qxN0hUgpo38y8lwi8rWPYelnClMVZoDj9bpHTo8w7yHeeb02mNq_LFOWuyIN2eW25PC-H-3cwch-_9cADGOtIWVAeDSCiZu-RLFRwsdbkCTkTk1OUmbzO3gCBTTU6p414fwCc3zZr:1xfCyG:o9HicA6C5kCo9MC33nRbGpKecn_RxqQlR7x9Nh6JxrE",
+    "expire_date": "2026-12-20T17:12:48.150Z"
+  }
+},
+{
+  "model": "sessions.session",
+  "pk": "ktex7h5dzylaj2vo176io89wb02t4xx4",
+  "fields": {
+    "session_data": ".eJxVjMsOwiAQRf-FtSEUkIdL9_0GMjAzUjU0Ke3K-O_apAvd3nPOfYkE21rT1mlJE4qLcOL0u2UoD2o7wDu02yzL3NZlynJX5EG7HGek5_Vw_w4q9PqtIxBjLgg0QAke2Vp2zuezd4E8G-O5DBYshsjZaMRonFeGlaICWivx_gAlFzjQ:1xgiU8:EGejDJsutimNgPEF81iASEz4Dnnnb8aBwCAzfhP0uP4",
+    "expire_date": "2026-12-24T21:03:56.836Z"
+  }
+},
+{
+  "model": "sessions.session",
+  "pk": "lgye0kczwm88im0rcbcuk7es4zwvnm06",
+  "fields": {
+    "session_data": ".eJxVi0sOwiAQQO_C2hBkaGFcmngOMsNAaNTalLIy3l1NutDt-zxVpL7V2Fte4yTqpJw6_DKmdM3zV9CyNE0pPfq8Nb3zpi93mm7nvfpbK7X6-cSOktFmYwSDdwOAwZQBrbAPaK1jlw0nbyCgMAzMYguUIxYpAUdSrzdj6DWw:1xfBjo:0QvJc7SGZIxJGXuNnEUUNYerGKQXGDa6k1qYxPWm8cU",
+    "expire_date": "2026-12-20T15:53:48.247Z"
+  }
+},
+{
+  "model": "sessions.session",
+  "pk": "ls91wsyn2ln3a8l8mjhw6p5zbpwsp8vy",
+  "fields": {
+    "session_data": ".eJxVjDsOwjAQBe_iGlnxrtcfSnrOYK1_JIBiKU4qxN0hUgpo38y8lwi8rWPYelnClMVZoDj9bpHTo8w7yHeeb02mNq_LFOWuyIN2eW25PC-H-3cwch-_9cADGOtIWVAeDSCiZu-RLFRwsdbkCTkTk1OUmbzO3gCBTTU6p414fwCc3zZr:1xfHoq:Kd_QZsWd-7duC5FiNhHGJJi0Y9tY28GQp-jLGk9-I1I",
+    "expire_date": "2026-12-20T22:23:24.178Z"
+  }
+},
+{
+  "model": "sessions.session",
+  "pk": "m5m1reoku46ni1zgrgbqfjvzogjrxnsk",
+  "fields": {
+    "session_data": ".eJxVjDsOwjAQBe_iGlnxrtcfSnrOYK1_JIBiKU4qxN0hUgpo38y8lwi8rWPYelnClMVZoDj9bpHTo8w7yHeeb02mNq_LFOWuyIN2eW25PC-H-3cwch-_9cADGOtIWVAeDSCiZu-RLFRwsdbkCTkTk1OUmbzO3gCBTTU6p414fwCc3zZr:1xfBBK:fIMRkmAnUHsvB3xN_rMR8yb3g3DR0cxbYIj3O42ewCM",
+    "expire_date": "2026-12-20T15:18:10.168Z"
+  }
+},
+{
+  "model": "sessions.session",
+  "pk": "nak28lqauphk3nzg4pkjgulrm25fm2xx",
+  "fields": {
+    "session_data": ".eJxVjDsOwjAQBe_iGlnxrtcfSnrOYK1_JIBiKU4qxN0hUgpo38y8lwi8rWPYelnClMVZoDj9bpHTo8w7yHeeb02mNq_LFOWuyIN2eW25PC-H-3cwch-_9cADGOtIWVAeDSCiZu-RLFRwsdbkCTkTk1OUmbzO3gCBTTU6p414fwCc3zZr:1xfAov:n0u7p4l50TH4_97B7_sJTWpzLdXT4jCRB3aQy8I-XBM",
+    "expire_date": "2026-12-20T14:55:01.136Z"
+  }
+},
+{
+  "model": "sessions.session",
+  "pk": "p68myjgi3u08vkd3mqxyefsug7zfa5er",
+  "fields": {
+    "session_data": ".eJxVjEEOwiAQRe_C2hAEWhiX7j0DYZhBqgaS0q6MdzckXej2v_f-W4S4byXsndewkLgIK06_G8b05DoAPWK9N5la3dYF5VDkQbu8NeLX9XD_DkrsZdR6JgbNShF4ZydjFCQ2oAmdB60tWlaYnDIeCM2ESDqbfIZM2cMcxecL1fM36Q:1xfCpf:ZFNVOe4hl3OBMLgftcXWc8RLO3s3IMBckxuUUdIrdVg",
+    "expire_date": "2026-12-20T17:03:55.709Z"
+  }
+},
+{
+  "model": "sessions.session",
+  "pk": "p6ezj5io2hxbn24j1ckw6fwkbm3nz6rt",
+  "fields": {
+    "session_data": ".eJxVjDkOwjAUBe_iGlleJC-U9JzB-ptxAMVSnFSIu0OkFNC-mXkvVWBbW9mGLGVidVZWnX43BHrIvAO-w3zrmvq8LhPqXdEHHfraWZ6Xw_07aDDat3ZOEkXGmENF9JyIhI0R9CFJqhGjzUQoQVw0CbzxFpzUIMg52-rV-wMRDTj9:1xfBKi:qJn1K5ZRvvUxMcno9fPa_F1KaRfKgN65q7f_yGSyBLM",
+    "expire_date": "2026-12-20T15:27:52.405Z"
+  }
+},
+{
+  "model": "sessions.session",
+  "pk": "pg5unm33ak6eiu8n4bn6jfgxwn64xpeb",
+  "fields": {
+    "session_data": ".eJxVi0sOwiAQQO_C2jRlhgHGpYnnIAOU0Ki1kbIy3l1NutDt-zxVkL7V0Nv0CHNWR4Xq8MuipMu0fIWsaxskpXtftjbsvA3nm8zX0179rVVa_XyjjGCdJ-1AM1pARCPMSA4K-FhKYkLJJOQ1ZSE2mS0QuFSi98aq1xsq2jQy:1xg1UW:-st_KvSX7wHtSC8QxL6EDdMpW_VZS5hq3fNcrark9DQ",
+    "expire_date": "2026-12-22T23:09:28.869Z"
+  }
+},
+{
+  "model": "sessions.session",
+  "pk": "qd245xbom1lc3zfmyvcan3nsx13v6v12",
+  "fields": {
+    "session_data": ".eJxVi0sOwiAQQO_C2jRlhgHGpYnnIAOU0Ki1kbIy3l1NutDt-zxVkL7V0Nv0CHNWR4Xq8MuipMu0fIWsaxskpXtftjbsvA3nm8zX0179rVVa_XyjjGCdJ-1AM1pARCPMSA4K-FhKYkLJJOQ1ZSE2mS0QuFSi98aq1xsq2jQy:1xfHaQ:Tt2-IXRxiUW-AHfKR3P6DBcK2TMpdfe_nFDWPv08fBo",
+    "expire_date": "2026-12-20T22:08:30.239Z"
+  }
+},
+{
+  "model": "sessions.session",
+  "pk": "rlv343si0ab161dopvszr3e03b56p802",
+  "fields": {
+    "session_data": ".eJxVjDkOwjAUBe_iGlleJC-U9JzB-ptxAMVSnFSIu0OkFNC-mXkvVWBbW9mGLGVidVZWnX43BHrIvAO-w3zrmvq8LhPqXdEHHfraWZ6Xw_07aDDat3ZOEkXGmENF9JyIhI0R9CFJqhGjzUQoQVw0CbzxFpzUIMg52-rV-wMRDTj9:1xfCz5:3jEj_4PIosud8UiPhY30AW2zC-HhlmtPZCiqd3Dcb3Q",
+    "expire_date": "2026-12-20T17:13:39.102Z"
+  }
+},
+{
+  "model": "sessions.session",
+  "pk": "rxxl635tqzop5jnlb8jwc88qxpu2vsky",
+  "fields": {
+    "session_data": ".eJxVjDsOwjAQBe_iGlnxrtcfSnrOYK1_JIBiKU4qxN0hUgpo38y8lwi8rWPYelnClMVZoDj9bpHTo8w7yHeeb02mNq_LFOWuyIN2eW25PC-H-3cwch-_9cADGOtIWVAeDSCiZu-RLFRwsdbkCTkTk1OUmbzO3gCBTTU6p414fwCc3zZr:1xfB2r:t8mlC6Jc9xgHW_pA-zpWLTaA9K6ePBncpeAbEiMmqs8",
+    "expire_date": "2026-12-20T15:09:25.552Z"
+  }
+},
+{
+  "model": "sessions.session",
+  "pk": "t1919ghm6v4wjd2qheruddcx4rzochda",
+  "fields": {
+    "session_data": ".eJxVjDsOwjAQBe_iGlnxrtcfSnrOYK1_JIBiKU4qxN0hUgpo38y8lwi8rWPYelnClMVZoDj9bpHTo8w7yHeeb02mNq_LFOWuyIN2eW25PC-H-3cwch-_9cADGOtIWVAeDSCiZu-RLFRwsdbkCTkTk1OUmbzO3gCBTTU6p414fwCc3zZr:1xfBBs:EzZCJ1UziwvWV4GNdqjFvHIM41Kpj8EdXJ4SdOmyvkI",
+    "expire_date": "2026-12-20T15:18:44.280Z"
+  }
+},
+{
+  "model": "sessions.session",
+  "pk": "umqvhdrkj370wbtpr04rcb6ouyai9ela",
+  "fields": {
+    "session_data": ".eJxVi0sOwiAQQO_C2jRlhgHGpYnnIAOU0Ki1kbIy3l1NutDt-zxVkL7V0Nv0CHNWR4Xq8MuipMu0fIWsaxskpXtftjbsvA3nm8zX0179rVVa_XyjjGCdJ-1AM1pARCPMSA4K-FhKYkLJJOQ1ZSE2mS0QuFSi98aq1xsq2jQy:1xeIbo:Kqj_ggDHucMpd3M6XZ3EG9btO9rLqjY9p5h8MHqOu7M",
+    "expire_date": "2026-12-18T05:01:52.601Z"
+  }
+},
+{
+  "model": "sessions.session",
+  "pk": "uxwxwibwri1nc8cn3c5mtk1mg2xe4w9f",
+  "fields": {
+    "session_data": ".eJxVy0EOwiAQheG7sDaEGRkKLk08BxkGGhq1NlJWxrtbky50-733v1TkvtbYW3nGKauTgkEdfjGxXMv8XXhZmmaRR5_Xpndv-nLn6XbeX39p5Va3LttijMiQAQhhNIbZY0g5EbsM1lEQ5OKtQ0FPQsWzAzDHDcOYCNX7A5ZLNbE:1xgjLv:esPx4yiVT9NBmpeyhB8hcFDAjXGEoA4N02Bg71Bk6PU",
+    "expire_date": "2026-12-24T21:59:31.585Z"
+  }
+},
+{
+  "model": "sessions.session",
+  "pk": "wosjao0k85n5pdobxz1yng6izhwl9mg9",
+  "fields": {
+    "session_data": ".eJxVjDsOwjAQBe_iGlnxrtcfSnrOYK1_JIBiKU4qxN0hUgpo38y8lwi8rWPYelnClMVZoDj9bpHTo8w7yHeeb02mNq_LFOWuyIN2eW25PC-H-3cwch-_9cADGOtIWVAeDSCiZu-RLFRwsdbkCTkTk1OUmbzO3gCBTTU6p414fwCc3zZr:1xfHlr:XrWlUWTCn9OivmGcPKgstIW7ja8g4th5yfsdFHJLh6A",
+    "expire_date": "2026-12-20T22:20:19.918Z"
+  }
+},
+{
+  "model": "sessions.session",
+  "pk": "x14plrvx938ii7psfg92wb9fvxusknom",
+  "fields": {
+    "session_data": ".eJxVjLsOAiEUBf-F2hCQwAVLe7-B3AfKqoFk2a2M_66bbKHtmZnzUhnXpeZ1lDlPok4qqsPvRsiP0jYgd2y3rrm3ZZ5Ib4re6dCXLuV53t2_g4qjfmsWcBAj25SSIYEYTDhaKEzeUGGL3l8xgDiOSCIOrXFgwRKgFIdOvT_lrTgu:1xgiUC:xy5eh4B0AwCo-kbymjAJzuIRhgagzf1MtlhmfKplECs",
+    "expire_date": "2026-12-24T21:04:00.048Z"
+  }
+},
+{
+  "model": "sessions.session",
+  "pk": "xl3w4znqrltyy8fdsu3tnqkik4948ptl",
+  "fields": {
+    "session_data": ".eJxVjDkOwjAUBe_iGlleJC-U9JzB-ptxAMVSnFSIu0OkFNC-mXkvVWBbW9mGLGVidVZWnX43BHrIvAO-w3zrmvq8LhPqXdEHHfraWZ6Xw_07aDDat3ZOEkXGmENF9JyIhI0R9CFJqhGjzUQoQVw0CbzxFpzUIMg52-rV-wMRDTj9:1xgijL:KbiM5wn2wnYye_LIsCXuiI6elmnXP7J-v3LIxuR1jZ0",
+    "expire_date": "2026-12-24T21:19:39.675Z"
+  }
+},
+{
+  "model": "sessions.session",
+  "pk": "xqwry6k6k94flccda1np703nq7o02sna",
+  "fields": {
+    "session_data": ".eJxVjDkOwjAUBe_iGlleJC-U9JzB-ptxAMVSnFSIu0OkFNC-mXkvVWBbW9mGLGVidVZWnX43BHrIvAO-w3zrmvq8LhPqXdEHHfraWZ6Xw_07aDDat3ZOEkXGmENF9JyIhI0R9CFJqhGjzUQoQVw0CbzxFpzUIMg52-rV-wMRDTj9:1xfCyF:2lT5cDZ2W04GmzpS67bugmuClNRvendqGiwfjZS0B_o",
+    "expire_date": "2026-12-20T17:12:47.613Z"
+  }
+},
+{
+  "model": "sessions.session",
+  "pk": "xqy346q17lq4a8cuz391ib7c39mj8s0u",
+  "fields": {
+    "session_data": ".eJxVjEEOwiAQRe_C2hAEWhiX7j0DYZhBqgaS0q6MdzckXej2v_f-W4S4byXsndewkLgIK06_G8b05DoAPWK9N5la3dYF5VDkQbu8NeLX9XD_DkrsZdR6JgbNShF4ZydjFCQ2oAmdB60tWlaYnDIeCM2ESDqbfIZM2cMcxecL1fM36Q:1xfCpg:pBYyv7V9JU_JRqdQtcI4M207QkdDQq55C3G7DAF7bWI",
+    "expire_date": "2026-12-20T17:03:56.288Z"
+  }
+},
+{
+  "model": "sessions.session",
+  "pk": "yjt8n6qssf96d38zmh1cim9uohule4am",
+  "fields": {
+    "session_data": ".eJxVjLsOAiEUBf-F2hCQwAVLe7-B3AfKqoFk2a2M_66bbKHtmZnzUhnXpeZ1lDlPok4qqsPvRsiP0jYgd2y3rrm3ZZ5Ib4re6dCXLuV53t2_g4qjfmsWcBAj25SSIYEYTDhaKEzeUGGL3l8xgDiOSCIOrXFgwRKgFIdOvT_lrTgu:1xgiSj:_H9fooZ7hU56JLnfWUbA83hdPD0rM-nPNmh8Mc-fv6Q",
+    "expire_date": "2026-12-24T21:02:29.487Z"
+  }
+},
+{
+  "model": "sessions.session",
+  "pk": "ypw6r1qab0pwo7zy5qf67olubllhza98",
+  "fields": {
+    "session_data": ".eJxVjMsOwiAUBf-FtSE8LlJcmvgdzeUUQqPWppSV8d9tky50O3PmvEXPbS19q2npx0FchHbi9Asj456m3fA8V8nAq01rlQev8vbk8XE9Vn9p4Vq2LtmBOwPP3kadfchKOaO8z4hASDBut9sfgayhSHzuKBBcVIAmJT5fqRc2Gw:1xgjJk:v_5N0YStWaqHOyqbChlHs7FDhdageJnJ0s5-xptBuUs",
+    "expire_date": "2026-12-24T21:57:16.525Z"
+  }
+},
+{
+  "model": "sessions.session",
+  "pk": "z918dxnv48p7q4ugvq8m171oam9n67nu",
+  "fields": {
+    "session_data": ".eJxVi0sOwiAQQO_C2hAoM0NxaeI5yECH0Ki1kbIy3l1NutDt-zxV5L7V2Js84jypowrq8MsS54ssX8Hr2jTnfO_L1vTOmz7feL6e9upvrdzq5xMXSJAwZWuTyYhQCASCkWKJ3CjkRBBQyphFPJC3BGYIjpgHO3n1egNpIzUk:1xgjB6:e10Kh-HgyY4guUkqOEDz0QHDn836zUTlXrCfV6ivTrA",
+    "expire_date": "2026-12-24T21:48:20.845Z"
+  }
+},
+{
+  "model": "sessions.session",
+  "pk": "zb2j4c1z14guk9ottozawk35wx3c7dds",
+  "fields": {
+    "session_data": ".eJxVi0sOwiAQQO_C2hAoM0NxaeI5yECH0Ki1kbIy3l1NutDt-zxV5L7V2Js84jypowrq8MsS54ssX8Hr2jTnfO_L1vTOmz7feL6e9upvrdzq5xMXSJAwZWuTyYhQCASCkWKJ3CjkRBBQyphFPJC3BGYIjpgHO3n1egNpIzUk:1xgjB4:kx1931z_C8mb1w7MAPaRYn8xB4m-skEdZrhjLMsp6wk",
+    "expire_date": "2026-12-24T21:48:18.208Z"
+  }
+},
+{
+  "model": "accounts.user",
+  "pk": 1,
+  "fields": {
+    "password": "pbkdf2_sha256$600000$1SJKMPtQtaWCylmj3mXIP3$nwWe9esXX1EUnbtXpU44aq68St3ywdNoZoi6+WOiQHo=",
+    "last_login": "2026-12-24T13:19:57.868Z",
+    "is_superuser": true,
+    "phone": "+260971234567",
+    "email": null,
+    "full_name": "System Admin",
+    "nrc_number": "",
+    "role": "admin",
+    "is_phone_verified": true,
+    "is_nrc_verified": true,
+    "is_active": true,
+    "is_staff": true,
+    "date_joined": "2026-12-17T01:22:22.675Z",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "accounts.user",
+  "pk": 2,
+  "fields": {
+    "password": "pbkdf2_sha256$600000$wwN4A6m9Kyq3o17FBN7mww$ciWp7U9TEmMFIbTF6d0Fi2Z7zQA/LBHGXiTTz7JgvuU=",
+    "last_login": "2026-12-24T13:24:29.567Z",
+    "is_superuser": true,
+    "phone": null,
+    "email": "admin@spf.com",
+    "full_name": "System Admin",
+    "nrc_number": "",
+    "role": "admin",
+    "is_phone_verified": true,
+    "is_nrc_verified": true,
+    "is_active": true,
+    "is_staff": true,
+    "date_joined": "2026-12-17T07:28:11.441Z",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "accounts.user",
+  "pk": 3,
+  "fields": {
+    "password": "pbkdf2_sha256$600000$gMdRfN0LkLYfrz9j45c3oz$oHp3NwXERiHTtngY2LvwFFDDOHRRyByWX/P5LJSgotQ=",
+    "last_login": "2026-12-24T14:05:13.885Z",
+    "is_superuser": false,
+    "phone": null,
+    "email": "borrower@test.com",
+    "full_name": "John Banda",
+    "nrc_number": "123456/78/1",
+    "role": "borrower",
+    "is_phone_verified": false,
+    "is_nrc_verified": true,
+    "is_active": true,
+    "is_staff": false,
+    "date_joined": "2026-12-17T07:33:44.789Z",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "accounts.user",
+  "pk": 4,
+  "fields": {
+    "password": "pbkdf2_sha256$600000$jN3ZU0xuZnWBCFTOTA7px5$h4/2TPl7zOuyeJUNZSvI4H9JDxT4y6nlMkwtMZPl5eU=",
+    "last_login": "2026-12-24T13:06:35.976Z",
+    "is_superuser": false,
+    "phone": null,
+    "email": "officer@spf.com",
+    "full_name": "Mary Mwale",
+    "nrc_number": "",
+    "role": "staff",
+    "is_phone_verified": false,
+    "is_nrc_verified": false,
+    "is_active": true,
+    "is_staff": true,
+    "date_joined": "2026-12-17T07:34:04.254Z",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "accounts.user",
+  "pk": 5,
+  "fields": {
+    "password": "pbkdf2_sha256$600000$k5RW9bgE0BqL2PgGYLQIct$BeKa+7hwCoYKHxj8iqU6dcN/1tl554smYoOT1igqVNA=",
+    "last_login": "2026-12-24T11:24:33.936Z",
+    "is_superuser": false,
+    "phone": null,
+    "email": "musonda12@gmail.com",
+    "full_name": "Musonda Kalumba",
+    "nrc_number": "983626/23/2",
+    "role": "borrower",
+    "is_phone_verified": false,
+    "is_nrc_verified": false,
+    "is_active": true,
+    "is_staff": false,
+    "date_joined": "2026-12-24T11:24:32.604Z",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "accounts.user",
+  "pk": 20,
+  "fields": {
+    "password": "pbkdf2_sha256$600000$jvId97sPSnUGXpzl8Fc0yi$FzF0xRMWLh3CM8Z403B/G9UZhsbug2WtC2YFCPff6jg=",
+    "last_login": "2026-12-24T17:01:49.474Z",
+    "is_superuser": false,
+    "phone": null,
+    "email": "mwapesampa08@gmail.com",
+    "full_name": "Mwape Sampa",
+    "nrc_number": "873647/12/1",
+    "role": "borrower",
+    "is_phone_verified": false,
+    "is_nrc_verified": false,
+    "is_active": true,
+    "is_staff": false,
+    "date_joined": "2026-12-24T17:01:46.258Z",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "accounts.nrcdocument",
+  "pk": 1,
+  "fields": {
+    "user": 3,
+    "front_image": "nrc/user_3/images.jpg",
+    "back_image": "nrc/user_3/images_1.jpg",
+    "selfie_image": "",
+    "submitted_at": "2026-12-18T04:57:21.850Z",
+    "status": "approved",
+    "verified_at": "2026-12-24T13:24:57.135Z",
+    "verified_by": 2,
+    "rejection_reason": ""
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 1,
+  "fields": {
+    "actor": 2,
+    "action": "account.login",
+    "target_model": "",
+    "target_id": "",
+    "before_state": null,
+    "after_state": null,
+    "ip_address": "127.0.0.1",
+    "extra": null,
+    "timestamp": "2026-12-17T07:31:41.024Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 2,
+  "fields": {
+    "actor": 2,
+    "action": "account.logout",
+    "target_model": "",
+    "target_id": "",
+    "before_state": null,
+    "after_state": null,
+    "ip_address": "127.0.0.1",
+    "extra": null,
+    "timestamp": "2026-12-17T14:25:27.752Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 3,
+  "fields": {
+    "actor": 2,
+    "action": "account.login",
+    "target_model": "",
+    "target_id": "",
+    "before_state": null,
+    "after_state": null,
+    "ip_address": "127.0.0.1",
+    "extra": null,
+    "timestamp": "2026-12-17T14:25:38.614Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 4,
+  "fields": {
+    "actor": 2,
+    "action": "account.logout",
+    "target_model": "",
+    "target_id": "",
+    "before_state": null,
+    "after_state": null,
+    "ip_address": "127.0.0.1",
+    "extra": null,
+    "timestamp": "2026-12-17T14:25:46.103Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 5,
+  "fields": {
+    "actor": 3,
+    "action": "account.login",
+    "target_model": "",
+    "target_id": "",
+    "before_state": null,
+    "after_state": null,
+    "ip_address": "127.0.0.1",
+    "extra": null,
+    "timestamp": "2026-12-17T16:06:34.104Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 6,
+  "fields": {
+    "actor": 3,
+    "action": "account.login",
+    "target_model": "",
+    "target_id": "",
+    "before_state": null,
+    "after_state": null,
+    "ip_address": "127.0.0.1",
+    "extra": null,
+    "timestamp": "2026-12-17T16:45:05.313Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 7,
+  "fields": {
+    "actor": 3,
+    "action": "account.logout",
+    "target_model": "",
+    "target_id": "",
+    "before_state": null,
+    "after_state": null,
+    "ip_address": "127.0.0.1",
+    "extra": null,
+    "timestamp": "2026-12-17T18:36:22.658Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 8,
+  "fields": {
+    "actor": 3,
+    "action": "account.login",
+    "target_model": "",
+    "target_id": "",
+    "before_state": null,
+    "after_state": null,
+    "ip_address": "127.0.0.1",
+    "extra": null,
+    "timestamp": "2026-12-17T18:36:25.799Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 9,
+  "fields": {
+    "actor": 3,
+    "action": "account.logout",
+    "target_model": "",
+    "target_id": "",
+    "before_state": null,
+    "after_state": null,
+    "ip_address": "127.0.0.1",
+    "extra": null,
+    "timestamp": "2026-12-17T20:58:56.525Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 10,
+  "fields": {
+    "actor": 3,
+    "action": "account.login",
+    "target_model": "",
+    "target_id": "",
+    "before_state": null,
+    "after_state": null,
+    "ip_address": "127.0.0.1",
+    "extra": null,
+    "timestamp": "2026-12-17T20:59:00.438Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 11,
+  "fields": {
+    "actor": 3,
+    "action": "account.logout",
+    "target_model": "",
+    "target_id": "",
+    "before_state": null,
+    "after_state": null,
+    "ip_address": "127.0.0.1",
+    "extra": null,
+    "timestamp": "2026-12-17T20:59:35.375Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 12,
+  "fields": {
+    "actor": 2,
+    "action": "account.login",
+    "target_model": "",
+    "target_id": "",
+    "before_state": null,
+    "after_state": null,
+    "ip_address": "127.0.0.1",
+    "extra": null,
+    "timestamp": "2026-12-17T21:00:23.464Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 13,
+  "fields": {
+    "actor": 2,
+    "action": "account.logout",
+    "target_model": "",
+    "target_id": "",
+    "before_state": null,
+    "after_state": null,
+    "ip_address": "127.0.0.1",
+    "extra": null,
+    "timestamp": "2026-12-17T21:01:42.534Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 14,
+  "fields": {
+    "actor": 3,
+    "action": "account.login",
+    "target_model": "",
+    "target_id": "",
+    "before_state": null,
+    "after_state": null,
+    "ip_address": "127.0.0.1",
+    "extra": null,
+    "timestamp": "2026-12-17T21:01:52.589Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 15,
+  "fields": {
+    "actor": 3,
+    "action": "account.nrc_submitted",
+    "target_model": "NRCDocument",
+    "target_id": "1",
+    "before_state": null,
+    "after_state": null,
+    "ip_address": null,
+    "extra": null,
+    "timestamp": "2026-12-18T04:57:21.871Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 16,
+  "fields": {
+    "actor": 3,
+    "action": "account.login",
+    "target_model": "",
+    "target_id": "",
+    "before_state": null,
+    "after_state": null,
+    "ip_address": "127.0.0.1",
+    "extra": null,
+    "timestamp": "2026-12-18T05:06:28.653Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 17,
+  "fields": {
+    "actor": 3,
+    "action": "account.logout",
+    "target_model": "",
+    "target_id": "",
+    "before_state": null,
+    "after_state": null,
+    "ip_address": "127.0.0.1",
+    "extra": null,
+    "timestamp": "2026-12-18T06:02:29.957Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 18,
+  "fields": {
+    "actor": 2,
+    "action": "account.login",
+    "target_model": "",
+    "target_id": "",
+    "before_state": null,
+    "after_state": null,
+    "ip_address": "127.0.0.1",
+    "extra": null,
+    "timestamp": "2026-12-18T06:02:36.953Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 19,
+  "fields": {
+    "actor": 2,
+    "action": "account.logout",
+    "target_model": "",
+    "target_id": "",
+    "before_state": null,
+    "after_state": null,
+    "ip_address": "127.0.0.1",
+    "extra": null,
+    "timestamp": "2026-12-18T06:39:23.929Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 20,
+  "fields": {
+    "actor": 3,
+    "action": "account.login",
+    "target_model": "",
+    "target_id": "",
+    "before_state": null,
+    "after_state": null,
+    "ip_address": "127.0.0.1",
+    "extra": null,
+    "timestamp": "2026-12-18T06:39:30.688Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 21,
+  "fields": {
+    "actor": 3,
+    "action": "account.login",
+    "target_model": "",
+    "target_id": "",
+    "before_state": null,
+    "after_state": null,
+    "ip_address": "127.0.0.1",
+    "extra": null,
+    "timestamp": "2026-12-18T15:54:44.503Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 22,
+  "fields": {
+    "actor": 3,
+    "action": "account.login",
+    "target_model": "",
+    "target_id": "",
+    "before_state": null,
+    "after_state": null,
+    "ip_address": "127.0.0.1",
+    "extra": null,
+    "timestamp": "2026-12-20T00:57:08.949Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 23,
+  "fields": {
+    "actor": 3,
+    "action": "loan.applied",
+    "target_model": "LoanApplication",
+    "target_id": "1",
+    "before_state": null,
+    "after_state": {
+      "status": "applied",
+      "amount": "200"
+    },
+    "ip_address": "127.0.0.1",
+    "extra": null,
+    "timestamp": "2026-12-20T01:20:13.486Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 24,
+  "fields": {
+    "actor": 3,
+    "action": "account.logout",
+    "target_model": "",
+    "target_id": "",
+    "before_state": null,
+    "after_state": null,
+    "ip_address": "127.0.0.1",
+    "extra": null,
+    "timestamp": "2026-12-20T06:39:26.343Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 25,
+  "fields": {
+    "actor": 2,
+    "action": "account.login",
+    "target_model": "",
+    "target_id": "",
+    "before_state": null,
+    "after_state": null,
+    "ip_address": "127.0.0.1",
+    "extra": null,
+    "timestamp": "2026-12-20T06:39:31.594Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 26,
+  "fields": {
+    "actor": 2,
+    "action": "account.logout",
+    "target_model": "",
+    "target_id": "",
+    "before_state": null,
+    "after_state": null,
+    "ip_address": "127.0.0.1",
+    "extra": null,
+    "timestamp": "2026-12-20T06:44:47.433Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 27,
+  "fields": {
+    "actor": 3,
+    "action": "account.login",
+    "target_model": "",
+    "target_id": "",
+    "before_state": null,
+    "after_state": null,
+    "ip_address": "127.0.0.1",
+    "extra": null,
+    "timestamp": "2026-12-20T06:44:53.285Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 28,
+  "fields": {
+    "actor": 3,
+    "action": "account.logout",
+    "target_model": "",
+    "target_id": "",
+    "before_state": null,
+    "after_state": null,
+    "ip_address": "127.0.0.1",
+    "extra": null,
+    "timestamp": "2026-12-20T07:49:54.107Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 29,
+  "fields": {
+    "actor": 4,
+    "action": "account.login",
+    "target_model": "",
+    "target_id": "",
+    "before_state": null,
+    "after_state": null,
+    "ip_address": "127.0.0.1",
+    "extra": null,
+    "timestamp": "2026-12-20T07:53:48.226Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 30,
+  "fields": {
+    "actor": 4,
+    "action": "account.login",
+    "target_model": "",
+    "target_id": "",
+    "before_state": null,
+    "after_state": null,
+    "ip_address": "127.0.0.1",
+    "extra": null,
+    "timestamp": "2026-12-20T08:43:17.142Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 31,
+  "fields": {
+    "actor": 4,
+    "action": "account.logout",
+    "target_model": "",
+    "target_id": "",
+    "before_state": null,
+    "after_state": null,
+    "ip_address": "127.0.0.1",
+    "extra": null,
+    "timestamp": "2026-12-20T08:47:44.775Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 32,
+  "fields": {
+    "actor": 2,
+    "action": "account.login",
+    "target_model": "",
+    "target_id": "",
+    "before_state": null,
+    "after_state": null,
+    "ip_address": "127.0.0.1",
+    "extra": null,
+    "timestamp": "2026-12-20T08:47:53.087Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 33,
+  "fields": {
+    "actor": 2,
+    "action": "account.logout",
+    "target_model": "",
+    "target_id": "",
+    "before_state": null,
+    "after_state": null,
+    "ip_address": "127.0.0.1",
+    "extra": null,
+    "timestamp": "2026-12-20T08:48:02.091Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 34,
+  "fields": {
+    "actor": 3,
+    "action": "account.login",
+    "target_model": "",
+    "target_id": "",
+    "before_state": null,
+    "after_state": null,
+    "ip_address": "127.0.0.1",
+    "extra": null,
+    "timestamp": "2026-12-20T08:48:11.946Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 35,
+  "fields": {
+    "actor": 3,
+    "action": "account.logout",
+    "target_model": "",
+    "target_id": "",
+    "before_state": null,
+    "after_state": null,
+    "ip_address": "127.0.0.1",
+    "extra": null,
+    "timestamp": "2026-12-20T09:31:52.520Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 36,
+  "fields": {
+    "actor": 4,
+    "action": "account.login",
+    "target_model": "",
+    "target_id": "",
+    "before_state": null,
+    "after_state": null,
+    "ip_address": "127.0.0.1",
+    "extra": null,
+    "timestamp": "2026-12-20T09:31:57.721Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 37,
+  "fields": {
+    "actor": 4,
+    "action": "account.logout",
+    "target_model": "",
+    "target_id": "",
+    "before_state": null,
+    "after_state": null,
+    "ip_address": "127.0.0.1",
+    "extra": null,
+    "timestamp": "2026-12-20T14:08:22.644Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 38,
+  "fields": {
+    "actor": 3,
+    "action": "account.login",
+    "target_model": "",
+    "target_id": "",
+    "before_state": null,
+    "after_state": null,
+    "ip_address": "127.0.0.1",
+    "extra": null,
+    "timestamp": "2026-12-20T14:08:30.228Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 39,
+  "fields": {
+    "actor": 3,
+    "action": "account.login",
+    "target_model": "",
+    "target_id": "",
+    "before_state": null,
+    "after_state": null,
+    "ip_address": "127.0.0.1",
+    "extra": null,
+    "timestamp": "2026-12-21T07:07:20.038Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 40,
+  "fields": {
+    "actor": 3,
+    "action": "account.logout",
+    "target_model": "",
+    "target_id": "",
+    "before_state": null,
+    "after_state": null,
+    "ip_address": "127.0.0.1",
+    "extra": null,
+    "timestamp": "2026-12-21T07:13:08.638Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 41,
+  "fields": {
+    "actor": 4,
+    "action": "account.login",
+    "target_model": "",
+    "target_id": "",
+    "before_state": null,
+    "after_state": null,
+    "ip_address": "127.0.0.1",
+    "extra": null,
+    "timestamp": "2026-12-21T07:15:31.278Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 42,
+  "fields": {
+    "actor": 4,
+    "action": "loan.inspected",
+    "target_model": "LoanApplication",
+    "target_id": "1",
+    "before_state": {
+      "status": "applied"
+    },
+    "after_state": {
+      "status": "inspected"
+    },
+    "ip_address": "127.0.0.1",
+    "extra": null,
+    "timestamp": "2026-12-21T07:35:42.083Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 43,
+  "fields": {
+    "actor": 4,
+    "action": "account.logout",
+    "target_model": "",
+    "target_id": "",
+    "before_state": null,
+    "after_state": null,
+    "ip_address": "127.0.0.1",
+    "extra": null,
+    "timestamp": "2026-12-21T07:35:50.045Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 44,
+  "fields": {
+    "actor": 3,
+    "action": "account.login",
+    "target_model": "",
+    "target_id": "",
+    "before_state": null,
+    "after_state": null,
+    "ip_address": "127.0.0.1",
+    "extra": null,
+    "timestamp": "2026-12-21T07:36:12.020Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 45,
+  "fields": {
+    "actor": 3,
+    "action": "account.logout",
+    "target_model": "",
+    "target_id": "",
+    "before_state": null,
+    "after_state": null,
+    "ip_address": "127.0.0.1",
+    "extra": null,
+    "timestamp": "2026-12-21T07:41:59.381Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 46,
+  "fields": {
+    "actor": 4,
+    "action": "account.login",
+    "target_model": "",
+    "target_id": "",
+    "before_state": null,
+    "after_state": null,
+    "ip_address": "127.0.0.1",
+    "extra": null,
+    "timestamp": "2026-12-21T07:42:13.825Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 47,
+  "fields": {
+    "actor": 4,
+    "action": "loan.offer_made",
+    "target_model": "LoanApplication",
+    "target_id": "1",
+    "before_state": null,
+    "after_state": {
+      "offered_amount": "201.00",
+      "weeks": 1,
+      "rate": "5.1",
+      "total": "231.15"
+    },
+    "ip_address": "127.0.0.1",
+    "extra": null,
+    "timestamp": "2026-12-21T07:43:16.324Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 48,
+  "fields": {
+    "actor": 4,
+    "action": "account.logout",
+    "target_model": "",
+    "target_id": "",
+    "before_state": null,
+    "after_state": null,
+    "ip_address": "127.0.0.1",
+    "extra": null,
+    "timestamp": "2026-12-21T07:43:28.940Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 49,
+  "fields": {
+    "actor": 3,
+    "action": "account.login",
+    "target_model": "",
+    "target_id": "",
+    "before_state": null,
+    "after_state": null,
+    "ip_address": "127.0.0.1",
+    "extra": null,
+    "timestamp": "2026-12-21T07:44:27.212Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 50,
+  "fields": {
+    "actor": 4,
+    "action": "account.login",
+    "target_model": "",
+    "target_id": "",
+    "before_state": null,
+    "after_state": null,
+    "ip_address": "127.0.0.1",
+    "extra": null,
+    "timestamp": "2026-12-21T10:04:32.960Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 51,
+  "fields": {
+    "actor": 4,
+    "action": "account.logout",
+    "target_model": "",
+    "target_id": "",
+    "before_state": null,
+    "after_state": null,
+    "ip_address": "127.0.0.1",
+    "extra": null,
+    "timestamp": "2026-12-21T10:36:07.781Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 52,
+  "fields": {
+    "actor": 3,
+    "action": "account.login",
+    "target_model": "",
+    "target_id": "",
+    "before_state": null,
+    "after_state": null,
+    "ip_address": "127.0.0.1",
+    "extra": null,
+    "timestamp": "2026-12-21T10:36:24.478Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 53,
+  "fields": {
+    "actor": 3,
+    "action": "loan.applied",
+    "target_model": "LoanApplication",
+    "target_id": "2",
+    "before_state": null,
+    "after_state": {
+      "status": "applied",
+      "amount": "600"
+    },
+    "ip_address": "127.0.0.1",
+    "extra": null,
+    "timestamp": "2026-12-21T10:44:37.206Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 54,
+  "fields": {
+    "actor": 3,
+    "action": "account.logout",
+    "target_model": "",
+    "target_id": "",
+    "before_state": null,
+    "after_state": null,
+    "ip_address": "127.0.0.1",
+    "extra": null,
+    "timestamp": "2026-12-21T10:44:58.299Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 55,
+  "fields": {
+    "actor": 4,
+    "action": "account.login",
+    "target_model": "",
+    "target_id": "",
+    "before_state": null,
+    "after_state": null,
+    "ip_address": "127.0.0.1",
+    "extra": null,
+    "timestamp": "2026-12-21T10:45:07.628Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 56,
+  "fields": {
+    "actor": 4,
+    "action": "loan.approved",
+    "target_model": "LoanApplication",
+    "target_id": "2",
+    "before_state": {
+      "status": "applied"
+    },
+    "after_state": {
+      "status": "approved",
+      "approved_amount": "600.00",
+      "weeks": 4,
+      "rate": "15.00",
+      "total_repayable": "690.00",
+      "notes": ""
+    },
+    "ip_address": "127.0.0.1",
+    "extra": null,
+    "timestamp": "2026-12-21T10:49:09.853Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 57,
+  "fields": {
+    "actor": 4,
+    "action": "account.logout",
+    "target_model": "",
+    "target_id": "",
+    "before_state": null,
+    "after_state": null,
+    "ip_address": "127.0.0.1",
+    "extra": null,
+    "timestamp": "2026-12-21T10:49:17.958Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 58,
+  "fields": {
+    "actor": 3,
+    "action": "account.login",
+    "target_model": "",
+    "target_id": "",
+    "before_state": null,
+    "after_state": null,
+    "ip_address": "127.0.0.1",
+    "extra": null,
+    "timestamp": "2026-12-21T10:49:25.760Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 59,
+  "fields": {
+    "actor": 3,
+    "action": "account.login",
+    "target_model": "",
+    "target_id": "",
+    "before_state": null,
+    "after_state": null,
+    "ip_address": "127.0.0.1",
+    "extra": null,
+    "timestamp": "2026-12-22T14:21:02.120Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 60,
+  "fields": {
+    "actor": 3,
+    "action": "account.logout",
+    "target_model": "",
+    "target_id": "",
+    "before_state": null,
+    "after_state": null,
+    "ip_address": "127.0.0.1",
+    "extra": null,
+    "timestamp": "2026-12-22T14:21:45.828Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 61,
+  "fields": {
+    "actor": 4,
+    "action": "account.login",
+    "target_model": "",
+    "target_id": "",
+    "before_state": null,
+    "after_state": null,
+    "ip_address": "127.0.0.1",
+    "extra": null,
+    "timestamp": "2026-12-22T14:21:52.373Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 62,
+  "fields": {
+    "actor": 4,
+    "action": "account.logout",
+    "target_model": "",
+    "target_id": "",
+    "before_state": null,
+    "after_state": null,
+    "ip_address": "127.0.0.1",
+    "extra": null,
+    "timestamp": "2026-12-22T14:35:15.730Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 63,
+  "fields": {
+    "actor": 3,
+    "action": "account.login",
+    "target_model": "",
+    "target_id": "",
+    "before_state": null,
+    "after_state": null,
+    "ip_address": "127.0.0.1",
+    "extra": null,
+    "timestamp": "2026-12-22T14:35:25.557Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 64,
+  "fields": {
+    "actor": 3,
+    "action": "loan.applied",
+    "target_model": "LoanApplication",
+    "target_id": "3",
+    "before_state": null,
+    "after_state": {
+      "status": "applied",
+      "amount": "2000"
+    },
+    "ip_address": "127.0.0.1",
+    "extra": null,
+    "timestamp": "2026-12-22T14:49:50.865Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 65,
+  "fields": {
+    "actor": 3,
+    "action": "account.logout",
+    "target_model": "",
+    "target_id": "",
+    "before_state": null,
+    "after_state": null,
+    "ip_address": "127.0.0.1",
+    "extra": null,
+    "timestamp": "2026-12-22T14:50:09.328Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 66,
+  "fields": {
+    "actor": 4,
+    "action": "account.login",
+    "target_model": "",
+    "target_id": "",
+    "before_state": null,
+    "after_state": null,
+    "ip_address": "127.0.0.1",
+    "extra": null,
+    "timestamp": "2026-12-22T14:50:28.282Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 67,
+  "fields": {
+    "actor": 4,
+    "action": "collateral.yango_cost_added",
+    "target_model": "CollateralItem",
+    "target_id": "3",
+    "before_state": null,
+    "after_state": {
+      "yango_cost": "30"
+    },
+    "ip_address": "127.0.0.1",
+    "extra": null,
+    "timestamp": "2026-12-22T15:02:31.128Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 68,
+  "fields": {
+    "actor": 4,
+    "action": "loan.approved",
+    "target_model": "LoanApplication",
+    "target_id": "3",
+    "before_state": {
+      "status": "applied"
+    },
+    "after_state": {
+      "status": "approved",
+      "approved_amount": "2000.00",
+      "weeks": 1,
+      "rate": "15.00",
+      "total_repayable": "2300.00",
+      "notes": ""
+    },
+    "ip_address": "127.0.0.1",
+    "extra": null,
+    "timestamp": "2026-12-22T15:02:45.138Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 69,
+  "fields": {
+    "actor": 4,
+    "action": "account.logout",
+    "target_model": "",
+    "target_id": "",
+    "before_state": null,
+    "after_state": null,
+    "ip_address": "127.0.0.1",
+    "extra": null,
+    "timestamp": "2026-12-22T15:02:49.769Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 70,
+  "fields": {
+    "actor": 3,
+    "action": "account.login",
+    "target_model": "",
+    "target_id": "",
+    "before_state": null,
+    "after_state": null,
+    "ip_address": "127.0.0.1",
+    "extra": null,
+    "timestamp": "2026-12-22T15:02:57.962Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 71,
+  "fields": {
+    "actor": 3,
+    "action": "account.logout",
+    "target_model": "",
+    "target_id": "",
+    "before_state": null,
+    "after_state": null,
+    "ip_address": "127.0.0.1",
+    "extra": null,
+    "timestamp": "2026-12-22T15:03:31.416Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 72,
+  "fields": {
+    "actor": 4,
+    "action": "account.login",
+    "target_model": "",
+    "target_id": "",
+    "before_state": null,
+    "after_state": null,
+    "ip_address": "127.0.0.1",
+    "extra": null,
+    "timestamp": "2026-12-22T15:03:37.178Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 73,
+  "fields": {
+    "actor": 4,
+    "action": "account.logout",
+    "target_model": "",
+    "target_id": "",
+    "before_state": null,
+    "after_state": null,
+    "ip_address": "127.0.0.1",
+    "extra": null,
+    "timestamp": "2026-12-22T15:09:11.455Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 74,
+  "fields": {
+    "actor": 3,
+    "action": "account.login",
+    "target_model": "",
+    "target_id": "",
+    "before_state": null,
+    "after_state": null,
+    "ip_address": "127.0.0.1",
+    "extra": null,
+    "timestamp": "2026-12-22T15:09:28.860Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 75,
+  "fields": {
+    "actor": 3,
+    "action": "account.login",
+    "target_model": "",
+    "target_id": "",
+    "before_state": null,
+    "after_state": null,
+    "ip_address": "127.0.0.1",
+    "extra": null,
+    "timestamp": "2026-12-24T11:13:53.137Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 76,
+  "fields": {
+    "actor": 3,
+    "action": "account.logout",
+    "target_model": "",
+    "target_id": "",
+    "before_state": null,
+    "after_state": null,
+    "ip_address": "127.0.0.1",
+    "extra": null,
+    "timestamp": "2026-12-24T11:17:45.233Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 77,
+  "fields": {
+    "actor": 4,
+    "action": "account.login",
+    "target_model": "",
+    "target_id": "",
+    "before_state": null,
+    "after_state": null,
+    "ip_address": "127.0.0.1",
+    "extra": null,
+    "timestamp": "2026-12-24T11:17:53.969Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 78,
+  "fields": {
+    "actor": 4,
+    "action": "account.logout",
+    "target_model": "",
+    "target_id": "",
+    "before_state": null,
+    "after_state": null,
+    "ip_address": "127.0.0.1",
+    "extra": null,
+    "timestamp": "2026-12-24T11:23:21.843Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 79,
+  "fields": {
+    "actor": 5,
+    "action": "account.registered",
+    "target_model": "User",
+    "target_id": "5",
+    "before_state": null,
+    "after_state": null,
+    "ip_address": null,
+    "extra": null,
+    "timestamp": "2026-12-24T11:24:33.894Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 80,
+  "fields": {
+    "actor": 5,
+    "action": "account.logout",
+    "target_model": "",
+    "target_id": "",
+    "before_state": null,
+    "after_state": null,
+    "ip_address": "127.0.0.1",
+    "extra": null,
+    "timestamp": "2026-12-24T11:25:01.594Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 81,
+  "fields": {
+    "actor": 2,
+    "action": "account.login",
+    "target_model": "",
+    "target_id": "",
+    "before_state": null,
+    "after_state": null,
+    "ip_address": "127.0.0.1",
+    "extra": null,
+    "timestamp": "2026-12-24T11:25:36.598Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 82,
+  "fields": {
+    "actor": 2,
+    "action": "account.logout",
+    "target_model": "",
+    "target_id": "",
+    "before_state": null,
+    "after_state": null,
+    "ip_address": "127.0.0.1",
+    "extra": null,
+    "timestamp": "2026-12-24T13:06:21.226Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 83,
+  "fields": {
+    "actor": 4,
+    "action": "account.login",
+    "target_model": "",
+    "target_id": "",
+    "before_state": null,
+    "after_state": null,
+    "ip_address": "127.0.0.1",
+    "extra": null,
+    "timestamp": "2026-12-24T13:06:35.983Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 84,
+  "fields": {
+    "actor": 4,
+    "action": "account.logout",
+    "target_model": "",
+    "target_id": "",
+    "before_state": null,
+    "after_state": null,
+    "ip_address": "127.0.0.1",
+    "extra": null,
+    "timestamp": "2026-12-24T13:22:57.258Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 85,
+  "fields": {
+    "actor": 2,
+    "action": "account.login",
+    "target_model": "",
+    "target_id": "",
+    "before_state": null,
+    "after_state": null,
+    "ip_address": "127.0.0.1",
+    "extra": null,
+    "timestamp": "2026-12-24T13:24:29.574Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 86,
+  "fields": {
+    "actor": 2,
+    "action": "account.nrc_approved",
+    "target_model": "NRCDocument",
+    "target_id": "1",
+    "before_state": {
+      "status": "pending"
+    },
+    "after_state": {
+      "status": "approved"
+    },
+    "ip_address": null,
+    "extra": null,
+    "timestamp": "2026-12-24T13:24:57.153Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 87,
+  "fields": {
+    "actor": 2,
+    "action": "account.logout",
+    "target_model": "",
+    "target_id": "",
+    "before_state": null,
+    "after_state": null,
+    "ip_address": "127.0.0.1",
+    "extra": null,
+    "timestamp": "2026-12-24T13:25:01.313Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 88,
+  "fields": {
+    "actor": 3,
+    "action": "account.login",
+    "target_model": "",
+    "target_id": "",
+    "before_state": null,
+    "after_state": null,
+    "ip_address": "127.0.0.1",
+    "extra": null,
+    "timestamp": "2026-12-24T13:25:12.250Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 89,
+  "fields": {
+    "actor": 3,
+    "action": "account.logout",
+    "target_model": "",
+    "target_id": "",
+    "before_state": null,
+    "after_state": null,
+    "ip_address": "127.0.0.1",
+    "extra": null,
+    "timestamp": "2026-12-24T13:32:52.515Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 90,
+  "fields": {
+    "actor": null,
+    "action": "account.login",
+    "target_model": "",
+    "target_id": "",
+    "before_state": null,
+    "after_state": null,
+    "ip_address": "127.0.0.1",
+    "extra": null,
+    "timestamp": "2026-12-24T13:48:18.176Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 91,
+  "fields": {
+    "actor": null,
+    "action": "account.login",
+    "target_model": "",
+    "target_id": "",
+    "before_state": null,
+    "after_state": null,
+    "ip_address": "127.0.0.1",
+    "extra": null,
+    "timestamp": "2026-12-24T13:48:20.824Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 92,
+  "fields": {
+    "actor": null,
+    "action": "account.login_throttled",
+    "target_model": "",
+    "target_id": "",
+    "before_state": null,
+    "after_state": null,
+    "ip_address": "127.0.0.1",
+    "extra": null,
+    "timestamp": "2026-12-24T13:56:48.061Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 93,
+  "fields": {
+    "actor": null,
+    "action": "account.login",
+    "target_model": "",
+    "target_id": "",
+    "before_state": null,
+    "after_state": null,
+    "ip_address": "127.0.0.1",
+    "extra": null,
+    "timestamp": "2026-12-24T13:57:16.502Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 94,
+  "fields": {
+    "actor": null,
+    "action": "account.login",
+    "target_model": "",
+    "target_id": "",
+    "before_state": null,
+    "after_state": null,
+    "ip_address": "127.0.0.1",
+    "extra": null,
+    "timestamp": "2026-12-24T13:57:19.200Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 95,
+  "fields": {
+    "actor": null,
+    "action": "account.login",
+    "target_model": "",
+    "target_id": "",
+    "before_state": null,
+    "after_state": null,
+    "ip_address": "127.0.0.1",
+    "extra": null,
+    "timestamp": "2026-12-24T13:58:23.624Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 96,
+  "fields": {
+    "actor": null,
+    "action": "account.login",
+    "target_model": "",
+    "target_id": "",
+    "before_state": null,
+    "after_state": null,
+    "ip_address": "127.0.0.1",
+    "extra": null,
+    "timestamp": "2026-12-24T13:58:26.196Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 97,
+  "fields": {
+    "actor": null,
+    "action": "account.login_throttled",
+    "target_model": "",
+    "target_id": "",
+    "before_state": null,
+    "after_state": null,
+    "ip_address": "127.0.0.1",
+    "extra": null,
+    "timestamp": "2026-12-24T13:58:39.561Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 98,
+  "fields": {
+    "actor": null,
+    "action": "account.login",
+    "target_model": "",
+    "target_id": "",
+    "before_state": null,
+    "after_state": null,
+    "ip_address": "127.0.0.1",
+    "extra": null,
+    "timestamp": "2026-12-24T13:59:31.488Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 99,
+  "fields": {
+    "actor": null,
+    "action": "account.login",
+    "target_model": "",
+    "target_id": "",
+    "before_state": null,
+    "after_state": null,
+    "ip_address": "127.0.0.1",
+    "extra": null,
+    "timestamp": "2026-12-24T13:59:35.423Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 100,
+  "fields": {
+    "actor": null,
+    "action": "account.login_throttled",
+    "target_model": "",
+    "target_id": "",
+    "before_state": null,
+    "after_state": null,
+    "ip_address": "127.0.0.1",
+    "extra": null,
+    "timestamp": "2026-12-24T13:59:49.732Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 101,
+  "fields": {
+    "actor": null,
+    "action": "account.login",
+    "target_model": "",
+    "target_id": "",
+    "before_state": null,
+    "after_state": null,
+    "ip_address": "127.0.0.1",
+    "extra": null,
+    "timestamp": "2026-12-24T14:00:09.817Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 102,
+  "fields": {
+    "actor": null,
+    "action": "account.login",
+    "target_model": "",
+    "target_id": "",
+    "before_state": null,
+    "after_state": null,
+    "ip_address": "127.0.0.1",
+    "extra": null,
+    "timestamp": "2026-12-24T14:00:12.631Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 103,
+  "fields": {
+    "actor": null,
+    "action": "account.login",
+    "target_model": "",
+    "target_id": "",
+    "before_state": null,
+    "after_state": null,
+    "ip_address": "127.0.0.1",
+    "extra": null,
+    "timestamp": "2026-12-24T14:00:46.729Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 104,
+  "fields": {
+    "actor": null,
+    "action": "account.login",
+    "target_model": "",
+    "target_id": "",
+    "before_state": null,
+    "after_state": null,
+    "ip_address": "127.0.0.1",
+    "extra": null,
+    "timestamp": "2026-12-24T14:00:49.876Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 105,
+  "fields": {
+    "actor": null,
+    "action": "account.login_throttled",
+    "target_model": "",
+    "target_id": "",
+    "before_state": null,
+    "after_state": null,
+    "ip_address": "127.0.0.1",
+    "extra": null,
+    "timestamp": "2026-12-24T14:01:03.151Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 106,
+  "fields": {
+    "actor": 3,
+    "action": "account.login",
+    "target_model": "",
+    "target_id": "",
+    "before_state": null,
+    "after_state": null,
+    "ip_address": "127.0.0.1",
+    "extra": null,
+    "timestamp": "2026-12-24T14:05:13.902Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 107,
+  "fields": {
+    "actor": 3,
+    "action": "account.logout",
+    "target_model": "",
+    "target_id": "",
+    "before_state": null,
+    "after_state": null,
+    "ip_address": "127.0.0.1",
+    "extra": null,
+    "timestamp": "2026-12-24T17:01:01.581Z"
+  }
+},
+{
+  "model": "audit.auditlog",
+  "pk": 108,
+  "fields": {
+    "actor": 20,
+    "action": "account.registered",
+    "target_model": "User",
+    "target_id": "20",
+    "before_state": null,
+    "after_state": null,
+    "ip_address": null,
+    "extra": null,
+    "timestamp": "2026-12-24T17:01:49.439Z"
+  }
+},
+{
+  "model": "loans.loanproduct",
+  "pk": 1,
+  "fields": {
+    "name": "Standard Collateral Loan",
+    "min_amount": "500.00",
+    "max_amount": "500000.00",
+    "min_period_months": 1,
+    "max_period_months": 24,
+    "interest_rate_percent": "5.00",
+    "loan_to_value_ratio": "0.70",
+    "is_active": true
+  }
+},
+{
+  "model": "loans.loanproduct",
+  "pk": 2,
+  "fields": {
+    "name": "Standard Test",
+    "min_amount": "500.00",
+    "max_amount": "50000.00",
+    "min_period_months": 1,
+    "max_period_months": 24,
+    "interest_rate_percent": "5.00",
+    "loan_to_value_ratio": "0.70",
+    "is_active": true
+  }
+},
+{
+  "model": "loans.loanapplication",
+  "pk": 1,
+  "fields": {
+    "borrower": 3,
+    "product": 1,
+    "requested_amount": "200.00",
+    "requested_period_months": 1,
+    "purpose": "school",
+    "status": "offer_made",
+    "rejection_reason": "",
+    "approved_amount": null,
+    "approved_period_weeks": null,
+    "interest_rate_percent": null,
+    "total_repayable": null,
+    "employment_status": "employed",
+    "monthly_income": "3000.00",
+    "contact_phone": "0770832182",
+    "loan_officer": 4,
+    "applied_at": "2026-12-20T01:20:13.473Z",
+    "updated_at": "2026-12-21T07:43:16.297Z"
+  }
+},
+{
+  "model": "loans.loanapplication",
+  "pk": 2,
+  "fields": {
+    "borrower": 3,
+    "product": 1,
+    "requested_amount": "600.00",
+    "requested_period_months": 4,
+    "purpose": "Transport money",
+    "status": "approved",
+    "rejection_reason": "",
+    "approved_amount": "600.00",
+    "approved_period_weeks": 4,
+    "interest_rate_percent": "15.00",
+    "total_repayable": "690.00",
+    "employment_status": "employed",
+    "monthly_income": "4000.00",
+    "contact_phone": "0973546271",
+    "loan_officer": 4,
+    "applied_at": "2026-12-21T10:44:37.189Z",
+    "updated_at": "2026-12-21T10:49:09.844Z"
+  }
+},
+{
+  "model": "loans.loanapplication",
+  "pk": 3,
+  "fields": {
+    "borrower": 3,
+    "product": 1,
+    "requested_amount": "2000.00",
+    "requested_period_months": 1,
+    "purpose": "fees",
+    "status": "approved",
+    "rejection_reason": "",
+    "approved_amount": "2000.00",
+    "approved_period_weeks": 1,
+    "interest_rate_percent": "15.00",
+    "total_repayable": "2330.00",
+    "employment_status": "employed",
+    "monthly_income": "9000.00",
+    "contact_phone": "09736725176",
+    "loan_officer": 4,
+    "applied_at": "2026-12-22T14:49:50.851Z",
+    "updated_at": "2026-12-22T15:02:45.129Z"
+  }
+},
+{
+  "model": "loans.loanoffer",
+  "pk": 1,
+  "fields": {
+    "application": 1,
+    "offered_amount": "201.00",
+    "interest_rate_percent": "5.10",
+    "period_months": 1,
+    "monthly_payment": "231.15",
+    "total_repayable": "231.15",
+    "created_by": 4,
+    "created_at": "2026-12-21T07:43:16.278Z",
+    "borrower_response": "pending",
+    "responded_at": null,
+    "notes": ""
+  }
+},
+{
+  "model": "collateral.collateralitem",
+  "pk": 1,
+  "fields": {
+    "application": 1,
+    "category": "electronics",
+    "description": "it is a pixel 5a",
+    "estimated_value_zmw": "3201.00",
+    "photo_1": "collateral_photos/loan_1/pixel_side.jpg",
+    "photo_2": "collateral_photos/loan_1/pixel_front.jpg",
+    "photo_3": "collateral_photos/loan_1/pixel_back.jpg",
+    "photo_4": "",
+    "proof_of_ownership_doc": "",
+    "video": "",
+    "delivery_method": "yango_self",
+    "yango_delivery_cost_zmw": null,
+    "submitted_at": "2026-12-20T01:20:13.928Z"
+  }
+},
+{
+  "model": "collateral.collateralitem",
+  "pk": 2,
+  "fields": {
+    "application": 2,
+    "category": "electronics",
+    "description": "Samsung S21",
+    "estimated_value_zmw": "9000.00",
+    "photo_1": "collateral_photos/loan_2/images_2.jpg",
+    "photo_2": "collateral_photos/loan_2/s21_side.jpg",
+    "photo_3": "collateral_photos/loan_2/s21_front.jpg",
+    "photo_4": "",
+    "proof_of_ownership_doc": "",
+    "video": "",
+    "delivery_method": "yango_self",
+    "yango_delivery_cost_zmw": null,
+    "submitted_at": "2026-12-21T10:44:37.587Z"
+  }
+},
+{
+  "model": "collateral.collateralitem",
+  "pk": 3,
+  "fields": {
+    "application": 3,
+    "category": "electronics",
+    "description": "samsung s21",
+    "estimated_value_zmw": "4200.00",
+    "photo_1": "collateral_photos/loan_3/WhatsApp_Image_2026-12-21_at_2.51.53_PM.jpeg",
+    "photo_2": "collateral_photos/loan_3/WhatsApp_Image_2026-12-21_at_2.51.56_PM.jpeg",
+    "photo_3": "collateral_photos/loan_3/images_2.jpg",
+    "photo_4": "",
+    "proof_of_ownership_doc": "",
+    "video": "",
+    "delivery_method": "yango_spf",
+    "yango_delivery_cost_zmw": "30.00",
+    "submitted_at": "2026-12-22T14:49:51.252Z"
+  }
+},
+{
+  "model": "notifications.notification",
+  "pk": 1,
+  "fields": {
+    "user": 3,
+    "type": "loan_applied",
+    "title": "Application Received",
+    "body": "Your loan application #3 for ZMW 2,000.00 has been received. We will review it and get back to you shortly.",
+    "is_read": false,
+    "created_at": "2026-12-22T14:49:51.016Z"
+  }
+},
+{
+  "model": "notifications.notification",
+  "pk": 2,
+  "fields": {
+    "user": 3,
+    "type": "loan_approved",
+    "title": "Your Loan Has Been Approved! ≡ƒÄë",
+    "body": "Great news! Your loan application #3 has been approved for ZMW 2,000.00 over 1 week(s). Total repayable: ZMW 2,300.00. Our team will contact you to arrange disbursement.",
+    "is_read": false,
+    "created_at": "2026-12-22T15:02:45.191Z"
+  }
+}
+]
