@@ -36,11 +36,13 @@ class UserManager(BaseUserManager):
         user.save(using=self._db)
         return user
 
-    def create_superuser(self, phone, password, **extra):
-        extra.setdefault("role", User.ADMIN)
+    def create_superuser(self, email=None, password=None, phone=None, **extra):
+        extra.setdefault("role", "admin")
         extra.setdefault("is_staff", True)
         extra.setdefault("is_superuser", True)
-        return self.create_user(phone, password, **extra)
+        if email:
+            extra["email"] = email.lower().strip()
+        return self.create_user(phone=phone, password=password, **extra)
 
 
 # ---------------------------------------------------------------------------

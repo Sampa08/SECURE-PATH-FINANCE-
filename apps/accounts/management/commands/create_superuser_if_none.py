@@ -7,10 +7,11 @@ appear in source code.
 
 Required env vars:
     DJANGO_SUPERUSER_EMAIL     e.g. admin@securepathfinance.zm
-    DJANGO_SUPERUSER_PASSWORD  e.g. a strong password
+    DJANGO_SUPERUSER_PASSWORD  a strong password
 
 Optional:
     DJANGO_SUPERUSER_FULL_NAME  defaults to "System Admin"
+    DJANGO_SUPERUSER_PHONE      defaults to blank
 """
 import os
 from django.core.management.base import BaseCommand
@@ -27,9 +28,10 @@ class Command(BaseCommand):
             self.stdout.write("Superuser already exists — skipping.")
             return
 
-        email = os.environ.get("DJANGO_SUPERUSER_EMAIL")
-        password = os.environ.get("DJANGO_SUPERUSER_PASSWORD")
-        full_name = os.environ.get("DJANGO_SUPERUSER_FULL_NAME", "System Admin")
+        email    = os.environ.get("DJANGO_SUPERUSER_EMAIL", "").strip()
+        password = os.environ.get("DJANGO_SUPERUSER_PASSWORD", "").strip()
+        name     = os.environ.get("DJANGO_SUPERUSER_FULL_NAME", "System Admin")
+        phone    = os.environ.get("DJANGO_SUPERUSER_PHONE", "")
 
         if not email or not password:
             self.stderr.write(
@@ -38,9 +40,15 @@ class Command(BaseCommand):
             )
             return
 
-        User.objects.create_superuser(
-            email=email,
-            password=password,
-            full_name=full_name,
+        user = User(
+            email=email.lower(),
+            full_name=name,
+            phone=phone or None,
+            role="admin",
+            is_staff=True,
+            is_superuser=True,
+            is_active=True,
         )
+        user.set_password(password)
+        user.save()
         self.stdout.write(self.style.SUCCESS(f"Superuser created: {email}"))
