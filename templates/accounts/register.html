@@ -1,13 +1,13 @@
 {% extends "base.html" %}
-{% block title %}Create Staff Account — Secure Path Finance{% endblock %}
+{% block title %}Open Account — Secure Path Finance{% endblock %}
 
 {% block content %}
 <div class="spf-auth-card is-wide">
   <div class="mb-4">
-    <span class="spf-kicker spf-kicker-brass d-block mb-2">Staff Registration</span>
-    <h1 class="spf-page-title-serif mb-2">Create staff account</h1>
+    <span class="spf-kicker spf-kicker-brass d-block mb-2">Step 1 of 2 &middot; Registration</span>
+    <h1 class="spf-page-title-serif mb-2">Create borrower account</h1>
     <p class="spf-meta mb-0">
-      Register a new admin or loan officer account.
+      Provide your legal details exactly as printed on your Zambian National Registration Card.
     </p>
   </div>
 
@@ -40,16 +40,6 @@
           </div>
         {% endif %}
       </div>
-    </div>
-
-    <div class="mb-3">
-      <label class="form-label" for="{{ form.role.id_for_label }}">Role</label>
-      {{ form.role }}
-      {% if form.role.errors %}
-        <div class="text-danger spf-meta-xs mt-1">
-          <i class="bi bi-exclamation-circle me-1"></i>{{ form.role.errors.0 }}
-        </div>
-      {% endif %}
     </div>
 
     <div class="row g-3 mb-3">
@@ -107,7 +97,7 @@
 
     <div class="d-grid">
       <button type="submit" class="btn btn-primary btn-lg">
-        Create account <i class="bi bi-arrow-right ms-1"></i>
+        Continue to identity setup <i class="bi bi-arrow-right ms-1"></i>
       </button>
     </div>
   </form>

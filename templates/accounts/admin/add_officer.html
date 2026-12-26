@@ -43,7 +43,12 @@
 
           <div class="mb-4">
             <label class="form-label" for="{{ form.password.id_for_label }}">Temporary password</label>
-            {{ form.password }}
+            <div class="spf-password-wrap">
+              {{ form.password }}
+              <button type="button" class="spf-password-toggle" data-toggle-password aria-label="Show password">
+                <i class="bi bi-eye"></i>
+              </button>
+            </div>
             <div class="form-text">{{ form.password.help_text }}</div>
             {% if form.password.errors %}<div class="text-danger spf-meta-xs mt-1">{{ form.password.errors.0 }}</div>{% endif %}
           </div>
