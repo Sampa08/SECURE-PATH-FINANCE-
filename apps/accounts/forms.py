@@ -165,6 +165,24 @@ class OTPForm(forms.Form):
 
 
 class RegistrationForm(forms.ModelForm):
+    first_name = forms.CharField(
+        label="First name",
+        max_length=75,
+        widget=forms.TextInput(attrs={
+            "class": "form-control",
+            "placeholder": "e.g. Chitalu",
+            "autocomplete": "given-name",
+        }),
+    )
+    last_name = forms.CharField(
+        label="Last name",
+        max_length=75,
+        widget=forms.TextInput(attrs={
+            "class": "form-control",
+            "placeholder": "e.g. Mumpaha",
+            "autocomplete": "family-name",
+        }),
+    )
     phone = forms.CharField(
         max_length=20,
         required=False,
@@ -176,12 +194,8 @@ class RegistrationForm(forms.ModelForm):
 
     class Meta:
         model = User
-        fields = ["full_name", "nrc_number"]
+        fields = ["nrc_number"]
         widgets = {
-            "full_name": forms.TextInput(attrs={
-                "class": "form-control",
-                "placeholder": "Full name as on NRC",
-            }),
             "nrc_number": forms.TextInput(attrs={
                 "class": "form-control",
                 "placeholder": "e.g. 123456/78/1",
@@ -204,6 +218,15 @@ class RegistrationForm(forms.ModelForm):
         if User.objects.filter(phone=phone).exclude(pk=self.instance.pk).exists():
             raise forms.ValidationError("That phone number is already registered.")
         return phone
+
+    def save(self, commit=True):
+        user = super().save(commit=False)
+        first = self.cleaned_data.get("first_name", "").strip()
+        last  = self.cleaned_data.get("last_name", "").strip()
+        user.full_name = f"{first} {last}".strip()
+        if commit:
+            user.save()
+        return user
 
 
 class NRCDocumentForm(forms.ModelForm):
