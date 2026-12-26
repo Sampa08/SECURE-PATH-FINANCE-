@@ -185,6 +185,18 @@ MEDIA_URL = env("MEDIA_URL", default="/media/")
 MEDIA_ROOT = BASE_DIR / env("MEDIA_ROOT", default="media")
 
 # ---------------------------------------------------------------------------
+# Cloudinary — used for media storage on Railway (ephemeral filesystem)
+# Set CLOUDINARY_URL in Railway environment variables to enable.
+# Format: cloudinary://api_key:api_secret@cloud_name
+# ---------------------------------------------------------------------------
+_cloudinary_url = env("CLOUDINARY_URL", default=None)
+if _cloudinary_url:
+    import cloudinary
+    cloudinary.config(cloudinary_url=_cloudinary_url)
+    INSTALLED_APPS += ["cloudinary_storage", "cloudinary"]  # noqa
+    DEFAULT_FILE_STORAGE = "cloudinary_storage.storage.MediaCloudinaryStorage"
+
+# ---------------------------------------------------------------------------
 # Default primary key
 # ---------------------------------------------------------------------------
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
