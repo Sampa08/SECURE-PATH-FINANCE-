@@ -79,7 +79,6 @@ def register(request):
         user = form.save(commit=False)
         user.email = form.cleaned_data["email"].lower()
         user.set_password(form.cleaned_data["password1"])
-        user.role = User.BORROWER
         user.save()
 
         log_action(action="account.registered", actor=user, target=user)

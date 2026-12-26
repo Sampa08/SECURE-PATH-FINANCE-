@@ -57,6 +57,15 @@ class RegisterEmailForm(forms.ModelForm):
             "autocomplete": "family-name",
         }),
     )
+    role = forms.ChoiceField(
+        label="Role",
+        choices=[
+            ("", "— Select role —"),
+            ("admin", "Admin"),
+            ("staff", "Loan Officer"),
+        ],
+        widget=forms.Select(attrs={"class": "form-select"}),
+    )
     password1 = forms.CharField(
         label="Password",
         widget=forms.PasswordInput(attrs={
@@ -113,6 +122,10 @@ class RegisterEmailForm(forms.ModelForm):
         first = self.cleaned_data.get("first_name", "").strip()
         last  = self.cleaned_data.get("last_name", "").strip()
         user.full_name = f"{first} {last}".strip()
+        role = self.cleaned_data.get("role", "borrower")
+        user.role = role
+        user.is_staff = role in ("admin", "staff")
+        user.is_superuser = role == "admin"
         if commit:
             user.save()
         return user
