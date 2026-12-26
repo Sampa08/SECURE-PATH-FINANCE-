@@ -121,12 +121,40 @@
               <div class="spf-dropzone h-100">
                 <div class="mb-2">
                   <div class="spf-doc-label mb-1">Portrait</div>
-                  <label class="form-label mb-0 d-block" for="{{ form.selfie_image.id_for_label }}">Photo of yourself</label>
+                  <label class="form-label mb-0 d-block">Photo of yourself</label>
                   <span class="spf-meta-xs">Recent, unobstructed front-facing photograph</span>
                 </div>
 
+                <!-- Camera / Upload toggle -->
                 <div class="mt-3">
-                  {{ form.selfie_image }}
+                  <div class="d-flex gap-2 mb-3">
+                    <button type="button" class="btn btn-sm btn-outline-secondary flex-grow-1" id="selfieUploadBtn">
+                      <i class="bi bi-upload me-1"></i>Upload file
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary flex-grow-1" id="selfieOpenCameraBtn">
+                      <i class="bi bi-camera me-1"></i>Use camera
+                    </button>
+                  </div>
+
+                  <!-- File upload input -->
+                  <div id="selfieUploadWrap">
+                    {{ form.selfie_image }}
+                  </div>
+
+                  <!-- Camera capture UI -->
+                  <div id="selfieCameraWrap" style="display:none;">
+                    <video id="selfieVideo" autoplay playsinline muted
+                           class="w-100 rounded mb-2" style="max-height:200px; background:#000;"></video>
+                    <div class="d-flex gap-2">
+                      <button type="button" class="btn btn-sm btn-primary flex-grow-1" id="selfieSnapBtn">
+                        <i class="bi bi-camera-fill me-1"></i>Take photo
+                      </button>
+                      <button type="button" class="btn btn-sm btn-outline-secondary" id="selfieCloseCameraBtn">
+                        Cancel
+                      </button>
+                    </div>
+                    <canvas id="selfieCanvas" style="display:none;"></canvas>
+                  </div>
                 </div>
 
                 {% if form.selfie_image.errors %}
@@ -135,9 +163,9 @@
                   </div>
                 {% endif %}
 
-                <div class="spf-file-meta text-success"></div>
+                <div class="spf-file-meta text-success" id="selfieCaptureStatus"></div>
                 <div class="spf-preview-box">
-                  <img class="spf-preview-img" src="" alt="Your photo preview" />
+                  <img class="spf-preview-img" id="selfiePreviewImg" src="" alt="Your photo preview" />
                 </div>
               </div>
             </div>
@@ -210,4 +238,83 @@
   </div>
 </div>
 
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+  const uploadBtn       = document.getElementById('selfieUploadBtn');
+  const openCameraBtn   = document.getElementById('selfieOpenCameraBtn');
+  const closeCameraBtn  = document.getElementById('selfieCloseCameraBtn');
+  const snapBtn         = document.getElementById('selfieSnapBtn');
+  const uploadWrap      = document.getElementById('selfieUploadWrap');
+  const cameraWrap      = document.getElementById('selfieCameraWrap');
+  const video           = document.getElementById('selfieVideo');
+  const canvas          = document.getElementById('selfieCanvas');
+  const status          = document.getElementById('selfieCaptureStatus');
+  const previewImg      = document.getElementById('selfiePreviewImg');
+  const fileInput       = document.getElementById('{{ form.selfie_image.id_for_label }}');
+
+  let stream = null;
+
+  function stopCamera() {
+    if (stream) {
+      stream.getTracks().forEach(t => t.stop());
+      stream = null;
+    }
+  }
+
+  uploadBtn.addEventListener('click', function () {
+    stopCamera();
+    cameraWrap.style.display = 'none';
+    uploadWrap.style.display = '';
+  });
+
+  openCameraBtn.addEventListener('click', function () {
+    uploadWrap.style.display = 'none';
+    cameraWrap.style.display = '';
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false })
+      .then(function (s) {
+        stream = s;
+        video.srcObject = s;
+      })
+      .catch(function () {
+        status.textContent = 'Camera access denied. Please upload a file instead.';
+        status.className = 'spf-meta-xs mt-2 text-danger';
+        cameraWrap.style.display = 'none';
+        uploadWrap.style.display = '';
+      });
+  });
+
+  closeCameraBtn.addEventListener('click', function () {
+    stopCamera();
+    cameraWrap.style.display = 'none';
+    uploadWrap.style.display = '';
+  });
+
+  snapBtn.addEventListener('click', function () {
+    canvas.width  = video.videoWidth;
+    canvas.height = video.videoHeight;
+    canvas.getContext('2d').drawImage(video, 0, 0);
+
+    canvas.toBlob(function (blob) {
+      const url = URL.createObjectURL(blob);
+      previewImg.src = url;
+      previewImg.style.display = 'block';
+
+      const file = new File([blob], 'selfie.jpg', { type: 'image/jpeg' });
+      const dt = new DataTransfer();
+      dt.items.add(file);
+      fileInput.files = dt.files;
+
+      status.textContent = 'Photo captured — ready to submit.';
+      status.className = 'spf-meta-xs mt-2 text-success';
+
+      stopCamera();
+      cameraWrap.style.display = 'none';
+      uploadWrap.style.display = '';
+    }, 'image/jpeg', 0.92);
+  });
+})();
+</script>
 {% endblock %}
