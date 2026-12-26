@@ -82,14 +82,10 @@ def register(request):
         user.save()
 
         log_action(action="account.registered", actor=user, target=user)
-
         user.backend = "apps.accounts.backends.EmailBackend"
         auth.login(request, user)
-        messages.success(
-            request,
-            "Account created! Please upload your NRC and a photo of yourself to continue.",
-        )
-        return redirect("accounts:submit_nrc")
+        messages.success(request, f"Account created for {user.full_name}.")
+        return redirect("dashboard:home")
 
     return render(request, "accounts/register.html", {"form": form})
 
