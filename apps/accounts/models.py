@@ -51,12 +51,14 @@ class UserManager(BaseUserManager):
 
 class User(AbstractBaseUser, PermissionsMixin):
     BORROWER = "borrower"
-    STAFF = "staff"
-    ADMIN = "admin"
+    STAFF    = "staff"
+    ADMIN    = "admin"
+    MANAGER  = "manager"
     ROLE_CHOICES = [
         (BORROWER, "Borrower"),
-        (STAFF, "Loan Officer / Staff"),
-        (ADMIN, "Admin"),
+        (STAFF,    "Loan Officer / Staff"),
+        (ADMIN,    "Admin"),
+        (MANAGER,  "Manager"),
     ]
 
     phone = models.CharField(max_length=20, unique=True, blank=True, null=True)
@@ -68,7 +70,7 @@ class User(AbstractBaseUser, PermissionsMixin):
     is_phone_verified = models.BooleanField(default=False)
     is_nrc_verified = models.BooleanField(default=False)
     is_active = models.BooleanField(default=True)
-    is_staff = models.BooleanField(default=False)   # Django admin access
+    is_staff = models.BooleanField(default=False)
 
     date_joined = models.DateTimeField(default=timezone.now)
 
@@ -84,14 +86,17 @@ class User(AbstractBaseUser, PermissionsMixin):
     def __str__(self):
         return f"{self.full_name} ({self.phone})"
 
-    # Convenience role checks
     @property
     def is_borrower(self):
         return self.role == self.BORROWER
 
     @property
     def is_loan_officer(self):
-        return self.role in (self.STAFF, self.ADMIN)
+        return self.role in (self.STAFF, self.ADMIN, self.MANAGER)
+
+    @property
+    def is_manager(self):
+        return self.role == self.MANAGER
 
 
 # ---------------------------------------------------------------------------

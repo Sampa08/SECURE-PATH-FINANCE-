@@ -26,6 +26,14 @@ ACCOUNTS = [
         "is_staff": True,
         "is_superuser": False,
     },
+    {
+        "email": "mwapesampa08@gmail.com",
+        "password": "password123",
+        "full_name": "Mwape Sampa",
+        "role": "manager",
+        "is_staff": True,
+        "is_superuser": False,
+    },
 ]
 
 

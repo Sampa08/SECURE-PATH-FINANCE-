@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}Manager Portal — Secure Path Finance{% endblock %}
+
+{% block content %}
+<div class="spf-page-head has-rule">
+  <div>
+    <h1 class="spf-page-title-serif">Manager portal</h1>
+    <p class="spf-page-sub">Financial overview, loan activity and expense tracking.</p>
+  </div>
+  <a href="{% url 'expenses:add_expense' %}" class="btn btn-primary">
+    <i class="bi bi-plus-circle me-1"></i>Add expense
+  </a>
+</div>
+
+<!-- KPI Cards -->
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl-3">
+    <div class="spf-card h-100">
+      <div class="spf-card-body">
+        <div class="spf-field-label mb-1">Total loans disbursed</div>
+        <div class="spf-stat-val spf-mono">ZMW {{ total_disbursed|floatformat:2 }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="spf-card h-100">
+      <div class="spf-card-body">
+        <div class="spf-field-label mb-1">Interest earned</div>
+        <div class="spf-stat-val spf-mono text-success">ZMW {{ total_interest|floatformat:2 }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="spf-card h-100">
+      <div class="spf-card-body">
+        <div class="spf-field-label mb-1">Total expenses</div>
+        <div class="spf-stat-val spf-mono text-danger">ZMW {{ total_expenses|floatformat:2 }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="spf-card h-100">
+      <div class="spf-card-body">
+        <div class="spf-field-label mb-1">Active loans</div>
+        <div class="spf-stat-val">{{ active_loans }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <!-- Recent Loans -->
+  <div class="col-lg-7">
+    <div class="spf-card">
+      <div class="spf-card-header">
+        <h2 class="spf-card-title">Recent loan activity</h2>
+        <a href="{% url 'loans:officer_application_list' %}" class="spf-meta-xs text-decoration-none">View all</a>
+      </div>
+      <div class="table-responsive">
+        <table class="table spf-table mb-0">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Borrower</th>
+              <th>Amount</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for loan in recent_loans %}
+            <tr>
+              <td class="spf-mono spf-meta">{{ loan.pk }}</td>
+              <td class="fw-medium">{{ loan.borrower.full_name }}</td>
+              <td class="spf-mono">ZMW {{ loan.approved_amount|default:loan.requested_amount|floatformat:2 }}</td>
+              <td><span class="spf-badge spf-badge-{{ loan.status_colour }}">{{ loan.get_status_display }}</span></td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4" class="spf-meta text-center py-3">No loans yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Expenses -->
+  <div class="col-lg-5">
+    <div class="spf-card">
+      <div class="spf-card-header">
+        <h2 class="spf-card-title">Recent expenses</h2>
+        <a href="{% url 'expenses:expense_list' %}" class="spf-meta-xs text-decoration-none">View all</a>
+      </div>
+      <div class="table-responsive">
+        <table class="table spf-table mb-0">
+          <thead>
+            <tr>
+              <th>Description</th>
+              <th>Amount</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for expense in recent_expenses %}
+            <tr>
+              <td>{{ expense.description }}</td>
+              <td class="spf-mono">ZMW {{ expense.amount|floatformat:2 }}</td>
+              <td class="spf-meta">{{ expense.date|date:"d M Y" }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="3" class="spf-meta text-center py-3">No expenses recorded.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -8,11 +8,11 @@ from .models import User
 
 
 def staff_required(view_func):
-    """Allow staff and admin only."""
+    """Allow staff, admin and manager."""
     @wraps(view_func)
     @login_required
     def _wrapped(request, *args, **kwargs):
-        if request.user.role not in (User.STAFF, User.ADMIN):
+        if request.user.role not in (User.STAFF, User.ADMIN, User.MANAGER):
             raise PermissionDenied
         return view_func(request, *args, **kwargs)
     return _wrapped
@@ -24,6 +24,17 @@ def admin_required(view_func):
     @login_required
     def _wrapped(request, *args, **kwargs):
         if request.user.role != User.ADMIN:
+            raise PermissionDenied
+        return view_func(request, *args, **kwargs)
+    return _wrapped
+
+
+def manager_required(view_func):
+    """Allow manager only."""
+    @wraps(view_func)
+    @login_required
+    def _wrapped(request, *args, **kwargs):
+        if request.user.role != User.MANAGER:
             raise PermissionDenied
         return view_func(request, *args, **kwargs)
     return _wrapped

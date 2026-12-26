@@ -290,6 +290,7 @@ class AddLoanOfficerForm(forms.Form):
             ("", "— Select role —"),
             ("admin", "Admin"),
             ("staff", "Loan Officer"),
+            ("manager", "Manager"),
         ],
         widget=forms.Select(attrs={"class": "form-select"}),
     )

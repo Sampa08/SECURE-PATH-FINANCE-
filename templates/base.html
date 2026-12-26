@@ -155,6 +155,33 @@
           </ul>
           {% endif %}
 
+          {% if user.role == 'manager' %}
+          <div class="spf-nav-section-label">Finance</div>
+          <ul class="spf-nav-list">
+            <li>
+              <a class="spf-nav-link {% if current_url == 'expense_list' or current_url == 'add_expense' %}active{% endif %}"
+                 href="{% url 'expenses:expense_list' %}">
+                <span class="spf-nav-link-inner">
+                  <i class="bi bi-receipt"></i>
+                  <span>Expenses</span>
+                </span>
+              </a>
+            </li>
+          </ul>
+          <div class="spf-nav-section-label">System</div>
+          <ul class="spf-nav-list">
+            <li>
+              <a class="spf-nav-link {% if current_url == 'admin_user_list' %}active{% endif %}"
+                 href="{% url 'accounts:admin_user_list' %}">
+                <span class="spf-nav-link-inner">
+                  <i class="bi bi-people"></i>
+                  <span>User Management</span>
+                </span>
+              </a>
+            </li>
+          </ul>
+          {% endif %}
+
         {% else %}
           <div class="spf-nav-section-label">Account</div>
           <ul class="spf-nav-list">

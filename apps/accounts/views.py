@@ -251,9 +251,12 @@ def serve_private_media(request, filepath):
 
 from .decorators import admin_required
 
-@admin_required
+@login_required
 def admin_user_list(request):
-    officers  = User.objects.filter(role__in=[User.STAFF, User.ADMIN]).order_by("full_name")
+    if request.user.role not in (User.ADMIN, User.MANAGER):
+        from django.core.exceptions import PermissionDenied
+        raise PermissionDenied
+    officers  = User.objects.filter(role__in=[User.STAFF, User.ADMIN, User.MANAGER]).order_by("full_name")
     borrowers = User.objects.filter(role=User.BORROWER).order_by("full_name")
     return render(request, "accounts/admin/user_list.html", {
         "officers": officers,
@@ -261,9 +264,14 @@ def admin_user_list(request):
     })
 
 
-@admin_required
+@login_required
 @require_http_methods(["GET", "POST"])
 def admin_add_officer(request):
+    # Both admin and manager can add staff accounts
+    if request.user.role not in (User.ADMIN, User.MANAGER):
+        from django.core.exceptions import PermissionDenied
+        raise PermissionDenied
+
     form = AddLoanOfficerForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
         d = form.cleaned_data
@@ -284,10 +292,13 @@ def admin_add_officer(request):
     return render(request, "accounts/admin/add_officer.html", {"form": form})
 
 
-@admin_required
+@login_required
 @require_http_methods(["POST"])
 def admin_remove_officer(request, pk):
-    officer = get_object_or_404(User, pk=pk, role__in=[User.STAFF, User.ADMIN])
+    if request.user.role not in (User.ADMIN, User.MANAGER):
+        from django.core.exceptions import PermissionDenied
+        raise PermissionDenied
+    officer = get_object_or_404(User, pk=pk, role__in=[User.STAFF, User.ADMIN, User.MANAGER])
     if officer == request.user:
         messages.error(request, "You cannot remove your own account.")
         return redirect("accounts:admin_user_list")
@@ -298,10 +309,13 @@ def admin_remove_officer(request, pk):
     return redirect("accounts:admin_user_list")
 
 
-@admin_required
+@login_required
 @require_http_methods(["GET", "POST"])
 def admin_reset_password(request, pk):
-    officer = get_object_or_404(User, pk=pk, role__in=[User.STAFF, User.ADMIN])
+    if request.user.role not in (User.ADMIN, User.MANAGER):
+        from django.core.exceptions import PermissionDenied
+        raise PermissionDenied
+    officer = get_object_or_404(User, pk=pk, role__in=[User.STAFF, User.ADMIN, User.MANAGER])
     form = ResetOfficerPasswordForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
         officer.set_password(form.cleaned_data["new_password"])

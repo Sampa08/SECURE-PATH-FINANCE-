@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Expenses — Secure Path Finance{% endblock %}
+
+{% block content %}
+<div class="spf-page-head has-rule">
+  <div>
+    <a href="{% url 'dashboard:home' %}" class="spf-back-link">
+      <i class="bi bi-arrow-left"></i>Back to overview
+    </a>
+    <h1 class="spf-page-title-serif">Expenses</h1>
+    <p class="spf-page-sub">Total recorded: <strong class="spf-mono">ZMW {{ total|floatformat:2 }}</strong></p>
+  </div>
+  <a href="{% url 'expenses:add_expense' %}" class="btn btn-primary">
+    <i class="bi bi-plus-circle me-1"></i>Add expense
+  </a>
+</div>
+
+<div class="spf-card">
+  <div class="table-responsive">
+    <table class="table spf-table mb-0">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Description</th>
+          <th>Category</th>
+          <th>Recorded by</th>
+          <th class="text-end">Amount</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for expense in expenses %}
+        <tr>
+          <td class="spf-meta">{{ expense.date|date:"d M Y" }}</td>
+          <td class="fw-medium">{{ expense.description }}</td>
+          <td><span class="spf-badge spf-badge-neutral">{{ expense.get_category_display }}</span></td>
+          <td class="spf-meta">{{ expense.recorded_by.full_name|default:"—" }}</td>
+          <td class="text-end spf-mono fw-medium">ZMW {{ expense.amount|floatformat:2 }}</td>
+          <td class="text-end">
+            <form method="post" action="{% url 'expenses:delete_expense' expense.pk %}"
+                  class="d-inline" onsubmit="return confirm('Delete this expense?')">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-sm btn-outline-danger">
+                <i class="bi bi-trash"></i>
+              </button>
+            </form>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="6" class="text-center spf-meta py-4">No expenses recorded yet.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+      {% if expenses %}
+      <tfoot>
+        <tr>
+          <td colspan="4" class="fw-semibold text-end" style="color: var(--spf-text);">Total</td>
+          <td class="text-end spf-mono fw-semibold" style="color: var(--spf-text);">ZMW {{ total|floatformat:2 }}</td>
+          <td></td>
+        </tr>
+      </tfoot>
+      {% endif %}
+    </table>
+  </div>
+</div>
+{% endblock %}
