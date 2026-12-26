@@ -39,7 +39,26 @@ class EmailLoginForm(forms.Form):
 
 
 class RegisterEmailForm(forms.ModelForm):
-    """Registration form: email, full name, NRC number, password."""
+    """Registration form: email, first/last name, NRC number, password."""
+
+    first_name = forms.CharField(
+        label="First name",
+        max_length=75,
+        widget=forms.TextInput(attrs={
+            "class": "form-control",
+            "placeholder": "e.g. Chitalu",
+            "autocomplete": "given-name",
+        }),
+    )
+    last_name = forms.CharField(
+        label="Last name",
+        max_length=75,
+        widget=forms.TextInput(attrs={
+            "class": "form-control",
+            "placeholder": "e.g. Mumpaha",
+            "autocomplete": "family-name",
+        }),
+    )
     password1 = forms.CharField(
         label="Password",
         widget=forms.PasswordInput(attrs={
@@ -57,12 +76,8 @@ class RegisterEmailForm(forms.ModelForm):
 
     class Meta:
         model = User
-        fields = ["full_name", "email", "nrc_number"]
+        fields = ["email", "nrc_number"]
         widgets = {
-            "full_name": forms.TextInput(attrs={
-                "class": "form-control",
-                "placeholder": "Full name as on NRC",
-            }),
             "email": forms.EmailInput(attrs={
                 "class": "form-control",
                 "placeholder": "you@example.com",
@@ -94,6 +109,15 @@ class RegisterEmailForm(forms.ModelForm):
         if p1 and len(p1) < 8:
             self.add_error("password1", "Password must be at least 8 characters.")
         return cleaned
+
+    def save(self, commit=True):
+        user = super().save(commit=False)
+        first = self.cleaned_data.get("first_name", "").strip()
+        last  = self.cleaned_data.get("last_name", "").strip()
+        user.full_name = f"{first} {last}".strip()
+        if commit:
+            user.save()
+        return user
 
 
 # ---------------------------------------------------------------------------
