@@ -127,6 +127,24 @@
           <div class="spf-nav-section-label">System</div>
           <ul class="spf-nav-list">
             <li>
+              <a class="spf-nav-link {% if current_url == 'admin_user_list' or current_url == 'admin_add_officer' or current_url == 'admin_reset_password' %}active{% endif %}"
+                 href="{% url 'accounts:admin_user_list' %}">
+                <span class="spf-nav-link-inner">
+                  <i class="bi bi-people"></i>
+                  <span>User Management</span>
+                </span>
+              </a>
+            </li>
+            <li>
+              <a class="spf-nav-link {% if current_url == 'nrc_review_list' or current_url == 'nrc_review_detail' %}active{% endif %}"
+                 href="{% url 'accounts:nrc_review_list' %}">
+                <span class="spf-nav-link-inner">
+                  <i class="bi bi-person-vcard"></i>
+                  <span>KYC Verification</span>
+                </span>
+              </a>
+            </li>
+            <li>
               <a class="spf-nav-link" href="/admin/">
                 <span class="spf-nav-link-inner">
                   <i class="bi bi-sliders"></i>
@@ -304,6 +322,13 @@
               <li>
                 <a class="dropdown-item small" href="{% url 'loans:officer_application_list' %}">
                   <i class="bi bi-file-earmark-text me-2 text-muted"></i>Loan Applications
+                </a>
+              </li>
+              {% endif %}
+              {% if user.role == 'admin' %}
+              <li>
+                <a class="dropdown-item small" href="{% url 'accounts:admin_user_list' %}">
+                  <i class="bi bi-people me-2 text-muted"></i>User Management
                 </a>
               </li>
               {% endif %}
