@@ -145,9 +145,9 @@ AUTH_USER_MODEL = "accounts.User"
 # Authentication
 # ---------------------------------------------------------------------------
 AUTHENTICATION_BACKENDS = [
-    "django.contrib.auth.backends.ModelBackend",
     "apps.accounts.backends.EmailBackend",
     "apps.accounts.backends.PhoneOTPBackend",
+    "django.contrib.auth.backends.ModelBackend",
 ]
 
 LOGIN_URL = "accounts:login"
