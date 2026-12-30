@@ -3,17 +3,19 @@ from django.conf import settings
 
 
 class Notification(models.Model):
-    LOAN_APPLIED  = "loan_applied"
-    LOAN_APPROVED = "loan_approved"
-    LOAN_REJECTED = "loan_rejected"
+    LOAN_APPLIED   = "loan_applied"
+    LOAN_APPROVED  = "loan_approved"
+    LOAN_REJECTED  = "loan_rejected"
     LOAN_DISBURSED = "loan_disbursed"
-    GENERAL       = "general"
+    LOAN_ELIGIBLE  = "loan_eligible"
+    GENERAL        = "general"
 
     TYPE_CHOICES = [
         (LOAN_APPLIED,   "Loan Application Received"),
         (LOAN_APPROVED,  "Loan Approved"),
         (LOAN_REJECTED,  "Loan Rejected"),
         (LOAN_DISBURSED, "Loan Disbursed"),
+        (LOAN_ELIGIBLE,  "Eligible for New Loan"),
         (GENERAL,        "General"),
     ]
 
@@ -22,6 +24,7 @@ class Notification(models.Model):
         LOAN_APPROVED:  "bi-check-circle-fill",
         LOAN_REJECTED:  "bi-x-circle-fill",
         LOAN_DISBURSED: "bi-cash-stack",
+        LOAN_ELIGIBLE:  "bi-star-fill",
         GENERAL:        "bi-bell-fill",
     }
 
@@ -30,6 +33,7 @@ class Notification(models.Model):
         LOAN_APPROVED:  "success",
         LOAN_REJECTED:  "danger",
         LOAN_DISBURSED: "success",
+        LOAN_ELIGIBLE:  "warning",
         GENERAL:        "secondary",
     }
 

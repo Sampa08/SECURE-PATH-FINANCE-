@@ -62,3 +62,18 @@ def notify_loan_disbursed(application):
             f"{application.approved_period_weeks} week(s)."
         ),
     )
+
+
+def notify_loan_eligible(borrower, closed_count):
+    """Notify a loyal borrower that they are eligible for a new loan."""
+    notify(
+        user=borrower,
+        type=Notification.LOAN_ELIGIBLE,
+        title="You're eligible for a new loan! 🎉",
+        body=(
+            f"Congratulations {borrower.full_name.split()[0]}! "
+            f"Based on your excellent repayment history across {closed_count} loan(s), "
+            f"you are pre-qualified for a new loan. "
+            f"Log in and apply today — your application will be fast-tracked."
+        ),
+    )
