@@ -185,35 +185,27 @@ def nrc_review_detail(request, pk):
 
 @login_required
 def serve_private_media(request, filepath):
-    import os
     import mimetypes
     from django.http import FileResponse, Http404
-    from django.conf import settings
+    from django.core.files.storage import default_storage
 
-    media_root = os.path.realpath(str(settings.MEDIA_ROOT))
-    full_path = os.path.realpath(os.path.join(media_root, filepath))
-
-    # Containment check — defeats "../" traversal and symlink escapes.
-    try:
-        if os.path.commonpath([media_root, full_path]) != media_root:
-            raise Http404
-    except ValueError:
+    # Normalise the requested object name and reject traversal segments.
+    # Works for every storage backend (local, S3/MinIO, Cloudinary).
+    parts = [p for p in filepath.replace("\\", "/").split("/") if p not in ("", ".")]
+    if not parts or ".." in parts:
         raise Http404
-    if not os.path.isfile(full_path):
+    name = "/".join(parts)
+
+    if not default_storage.exists(name):
         raise Http404
 
     user = request.user
     if user.role == User.BORROWER:
-        allowed_prefixes = [
-            os.path.join(media_root, "nrc", f"user_{user.pk}"),
-            os.path.join(media_root, "proof_of_payment", f"user_{user.pk}"),
-        ]
-        allowed = any(
-            full_path == p or full_path.startswith(p + os.sep) for p in allowed_prefixes
-        )
+        allowed_prefixes = [f"nrc/user_{user.pk}", f"proof_of_payment/user_{user.pk}"]
+        allowed = any(name == p or name.startswith(p + "/") for p in allowed_prefixes)
 
         if not allowed:
-            rel_parts = os.path.relpath(full_path, media_root).replace("\\", "/").split("/")
+            rel_parts = name.split("/")
             collateral_folders = {"collateral_photos", "collateral_videos", "proof_of_ownership"}
             if (
                 len(rel_parts) >= 3
@@ -232,16 +224,16 @@ def serve_private_media(request, filepath):
         if not allowed:
             raise Http404
 
-    content_type, _ = mimetypes.guess_type(full_path)
+    content_type, _ = mimetypes.guess_type(name)
     response = FileResponse(
-        open(full_path, "rb"), content_type=content_type or "application/octet-stream"
+        default_storage.open(name, "rb"),
+        content_type=content_type or "application/octet-stream",
     )
     response["X-Content-Type-Options"] = "nosniff"
     if not (content_type or "").startswith("image/"):
         # Force download for non-images so uploaded docs can't render inline.
-        response["Content-Disposition"] = (
-            f'attachment; filename="{os.path.basename(full_path)}"'
-        )
+        filename = name.rsplit("/", 1)[-1]
+        response["Content-Disposition"] = f'attachment; filename="{filename}"'
     return response
 
 

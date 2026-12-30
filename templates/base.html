@@ -9,6 +9,24 @@
   <link rel="icon" type="image/svg+xml" href="/static/icons/logo-mark.svg" />
   <link rel="alternate icon" type="image/png" href="/static/icons/icon-192.png" />
 
+  <!-- iOS / Apple PWA -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Secure Path" />
+  <link rel="apple-touch-icon" href="/static/icons/icon-180.png" />
+  <link rel="apple-touch-icon" sizes="152x152" href="/static/icons/icon-152.png" />
+  <link rel="apple-touch-icon" sizes="144x144" href="/static/icons/icon-144.png" />
+  <link rel="apple-touch-icon" sizes="128x128" href="/static/icons/icon-128.png" />
+  <link rel="apple-touch-icon" sizes="96x96" href="/static/icons/icon-96.png" />
+  <link rel="apple-touch-icon" sizes="72x72" href="/static/icons/icon-72.png" />
+
+  <!-- Android -->
+  <meta name="mobile-web-app-capable" content="yes" />
+
+  <!-- MS Tiles -->
+  <meta name="msapplication-TileImage" content="/static/icons/icon-144.png" />
+  <meta name="msapplication-TileColor" content="#0c1520" />
+
   <!-- Typography: Source Serif 4 (editorial display), IBM Plex Sans (UI), IBM Plex Mono (figures/codes) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -382,10 +400,24 @@
         </div>
       </header>
 
+      <!-- PWA Install Banner (Android) -->
+      <div id="pwaInstallBanner" style="display:none; align-items:center; justify-content:space-between; gap:12px; background:var(--spf-ink-900); color:#fff; padding:10px 16px; font-size:0.85rem;">
+        <div class="d-flex align-items-center gap-2">
+          <img src="/static/icons/icon-72.png" style="width:32px;height:32px;border-radius:8px;" alt="" />
+          <div>
+            <div class="fw-semibold">Add to Home Screen</div>
+            <div style="opacity:0.75;font-size:0.75rem;">Install Secure Path Finance as an app</div>
+          </div>
+        </div>
+        <div class="d-flex gap-2">
+          <button id="pwaInstallBtn" class="btn btn-sm btn-primary">Install</button>
+          <button id="pwaInstallDismiss" class="btn btn-sm btn-outline-light">Not now</button>
+        </div>
+      </div>
+
       <!-- Flash Messages -->
       {% if messages %}
-      <div class="container-fluid pt-3 spf-flash-wrap">
-        {% for msg in messages %}
+      <div class="container-fluid pt-3 spf-flash-wrap">        {% for msg in messages %}
         <div class="alert alert-{% if msg.tags == 'error' %}danger{% else %}{{ msg.tags|default:'info' }}{% endif %} alert-dismissible fade show spf-alert d-flex align-items-center gap-2 mb-2"
              role="alert"
              data-autohide="true">
@@ -582,5 +614,52 @@
   {% endif %}
 
   {% block extra_js %}{% endblock %}
+
+  <!-- PWA Service Worker & Install Prompt -->
+  <script>
+  (function() {
+    // Register service worker
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function() {
+        navigator.serviceWorker.register('/static/js/sw.js')
+          .then(function(reg) { console.log('SW registered'); })
+          .catch(function(err) { console.log('SW error:', err); });
+      });
+    }
+
+    // Install prompt (Android Chrome)
+    let deferredPrompt;
+    const installBanner = document.getElementById('pwaInstallBanner');
+    const installBtn    = document.getElementById('pwaInstallBtn');
+    const dismissBtn    = document.getElementById('pwaInstallDismiss');
+
+    window.addEventListener('beforeinstallprompt', function(e) {
+      e.preventDefault();
+      deferredPrompt = e;
+      if (installBanner) installBanner.style.display = 'flex';
+    });
+
+    if (installBtn) {
+      installBtn.addEventListener('click', function() {
+        if (installBanner) installBanner.style.display = 'none';
+        if (deferredPrompt) {
+          deferredPrompt.prompt();
+          deferredPrompt.userChoice.then(function() { deferredPrompt = null; });
+        }
+      });
+    }
+
+    if (dismissBtn) {
+      dismissBtn.addEventListener('click', function() {
+        if (installBanner) installBanner.style.display = 'none';
+      });
+    }
+
+    window.addEventListener('appinstalled', function() {
+      if (installBanner) installBanner.style.display = 'none';
+      deferredPrompt = null;
+    });
+  })();
+  </script>
 </body>
 </html>

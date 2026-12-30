@@ -4,7 +4,6 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, redirect, get_object_or_404
 from django.views.decorators.http import require_http_methods
-from django.conf import settings
 from django.core.files.base import ContentFile
 
 from apps.accounts.decorators import staff_required
@@ -24,39 +23,36 @@ from .services import (
 # ---------------------------------------------------------------------------
 
 def _save_tmp_files(files, session, key):
-    """Save uploaded files to a temp folder and store paths in the session."""
-    tmp_dir = os.path.join(settings.MEDIA_ROOT, "tmp")
-    os.makedirs(tmp_dir, exist_ok=True)
+    """Save uploaded files to the storage backend and store names in the session."""
+    from django.core.files.storage import default_storage
     paths = []
     for f in files:
         ext = os.path.splitext(f.name)[1]
-        fname = f"{uuid.uuid4().hex}{ext}"
-        full = os.path.join(tmp_dir, fname)
-        with open(full, "wb") as dest:
-            for chunk in f.chunks():
-                dest.write(chunk)
-        paths.append({"path": full, "name": f.name})
+        name = default_storage.save(f"tmp/{uuid.uuid4().hex}{ext}", f)
+        paths.append({"path": name, "name": f.name})
     session[key] = paths
     session.modified = True
 
 
 def _load_tmp_files(session, key):
     """Re-open previously saved temp files as file-like objects."""
+    from django.core.files.storage import default_storage
     from django.core.files.uploadedfile import SimpleUploadedFile
     result = []
     for item in session.get(key, []):
-        if os.path.exists(item["path"]):
-            with open(item["path"], "rb") as f:
+        if default_storage.exists(item["path"]):
+            with default_storage.open(item["path"], "rb") as f:
                 result.append(SimpleUploadedFile(item["name"], f.read()))
     return result
 
 
 def _clear_tmp_files(session, *keys):
     """Delete temp files and remove session keys."""
+    from django.core.files.storage import default_storage
     for key in keys:
         for item in session.pop(key, []):
             try:
-                os.remove(item["path"])
+                default_storage.delete(item["path"])
             except OSError:
                 pass
     session.modified = True

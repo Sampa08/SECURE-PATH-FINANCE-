@@ -185,16 +185,41 @@ MEDIA_URL = env("MEDIA_URL", default="/media/")
 MEDIA_ROOT = BASE_DIR / env("MEDIA_ROOT", default="media")
 
 # ---------------------------------------------------------------------------
-# Cloudinary — used for media storage on Railway (ephemeral filesystem)
-# Set CLOUDINARY_URL in Railway environment variables to enable.
-# Format: cloudinary://api_key:api_secret@cloud_name
+# Media storage
+#
+# Railway's filesystem is ephemeral, so media must live off-container. Pick a
+# backend with environment variables (highest precedence first):
+#
+#   1. S3-compatible object store  -> set AWS_STORAGE_BUCKET_NAME (+ endpoint)
+#      e.g. MinIO self-hosted in Zambia, or any S3-compatible provider.
+#   2. Cloudinary                  -> set CLOUDINARY_URL
+#      (cloudinary://api_key:api_secret@cloud_name)
+#   3. Local filesystem            -> default; only suitable for development.
+#
+# Whichever backend is used, reads still pass through serve_private_media
+# (see config/storage.py), so media is never publicly reachable.
 # ---------------------------------------------------------------------------
+_s3_bucket = env("AWS_STORAGE_BUCKET_NAME", default=None)
 _cloudinary_url = env("CLOUDINARY_URL", default=None)
-if _cloudinary_url:
+
+if _s3_bucket:
+    AWS_STORAGE_BUCKET_NAME = _s3_bucket
+    AWS_ACCESS_KEY_ID = env("AWS_ACCESS_KEY_ID", default=None)
+    AWS_SECRET_ACCESS_KEY = env("AWS_SECRET_ACCESS_KEY", default=None)
+    AWS_S3_ENDPOINT_URL = env("AWS_S3_ENDPOINT_URL", default=None)
+    AWS_S3_REGION_NAME = env("AWS_S3_REGION_NAME", default="us-east-1")
+    # "path" addressing works with MinIO and most non-AWS endpoints.
+    AWS_S3_ADDRESSING_STYLE = env("AWS_S3_ADDRESSING_STYLE", default="path")
+    AWS_S3_SIGNATURE_VERSION = "s3v4"
+    AWS_S3_FILE_OVERWRITE = False
+    AWS_QUERYSTRING_AUTH = False
+    AWS_DEFAULT_ACL = None
+    DEFAULT_FILE_STORAGE = "config.storage.PrivateMediaS3Storage"
+elif _cloudinary_url:
     import cloudinary
     cloudinary.config(cloudinary_url=_cloudinary_url)
     INSTALLED_APPS += ["cloudinary_storage", "cloudinary"]  # noqa
-    DEFAULT_FILE_STORAGE = "cloudinary_storage.storage.MediaCloudinaryStorage"
+    DEFAULT_FILE_STORAGE = "config.storage.PrivateMediaCloudinaryStorage"
 
 # ---------------------------------------------------------------------------
 # Default primary key
