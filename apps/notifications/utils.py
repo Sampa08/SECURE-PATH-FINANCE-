@@ -11,6 +11,26 @@ def notify(user, type, title, body):
     )
 
 
+def notify_staff_new_application(application):
+    """Notify all admins, managers and loan officers of a new loan application."""
+    from apps.accounts.models import User
+    staff = User.objects.filter(
+        role__in=[User.STAFF, User.ADMIN, User.MANAGER],
+        is_active=True,
+    )
+    for member in staff:
+        notify(
+            user=member,
+            type=Notification.LOAN_APPLIED,
+            title=f"New loan application #{application.pk}",
+            body=(
+                f"{application.borrower.full_name} has applied for a loan of "
+                f"ZMW {application.requested_amount:,.2f} for {application.requested_period_months} week(s). "
+                f"Please review and process the application."
+            ),
+        )
+
+
 def notify_loan_applied(application):
     notify(
         user=application.borrower,

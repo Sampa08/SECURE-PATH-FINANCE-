@@ -17,6 +17,7 @@ from apps.accounts.sms import send_sms
 from apps.notifications.utils import (
     notify_loan_applied, notify_loan_approved,
     notify_loan_rejected, notify_loan_disbursed,
+    notify_staff_new_application,
 )
 from .models import LoanApplication
 
@@ -77,6 +78,7 @@ def submit_application(borrower, product, requested_amount, requested_period_mon
         ),
     )
     notify_loan_applied(app)
+    notify_staff_new_application(app)
     return app
 
 
