@@ -7,11 +7,10 @@ from django.views.decorators.http import require_http_methods
 from django.core.files.base import ContentFile
 
 from apps.accounts.decorators import staff_required
-from apps.collateral.models import CollateralItem
 from apps.audit.utils import log_action
 
 from .models import LoanApplication, LoanProduct
-from .forms import LoanApplicationForm, CollateralForm, ApprovalForm, RejectionForm
+from .forms import LoanApplicationForm, ApprovalForm, RejectionForm
 from .services import (
     submit_application, approve_application,
     reject_application, record_disbursement,
@@ -65,16 +64,15 @@ def _clear_tmp_files(session, *keys):
 @login_required
 @require_http_methods(["GET", "POST"])
 def apply_step1(request):
-    """Single-page loan application."""
+    """Salary-based loan application — no collateral."""
     if getattr(request.user, "nrc_document", None) is None:
         messages.info(
             request,
-            "Please set up your identity profile — your NRC and a photo of "
-            "yourself — before you can apply for a loan.",
+            "Please set up your identity profile before applying for a loan.",
         )
         return redirect("accounts:submit_nrc")
 
-    # Block if borrower has an active/outstanding loan
+    # Block if borrower has an active loan
     outstanding_statuses = [
         LoanApplication.APPLIED,
         LoanApplication.APPROVED,
@@ -85,7 +83,6 @@ def apply_step1(request):
         borrower=request.user,
         status__in=outstanding_statuses,
     ).first()
-
     if outstanding:
         messages.error(
             request,
@@ -95,96 +92,74 @@ def apply_step1(request):
         )
         return redirect("loans:my_applications")
 
-    # Restore any previously saved temp files so the user sees them on re-render
-    saved_photos = _load_tmp_files(request.session, "_tmp_photos")
-    saved_video  = _load_tmp_files(request.session, "_tmp_video")
-    saved_proof  = _load_tmp_files(request.session, "_tmp_proof")
+    # Tiered credit limit based on repayment history
+    closed_count = LoanApplication.objects.filter(
+        borrower=request.user,
+        status=LoanApplication.CLOSED,
+    ).count()
+    if closed_count == 0:
+        max_loan = Decimal("500")
+        tier_label = "New borrower — ZMW 200 to 500"
+    elif closed_count < 3:
+        max_loan = Decimal("2000")
+        tier_label = f"Returning borrower ({closed_count} loan{'s' if closed_count > 1 else ''} repaid) — ZMW 200 to 2,000"
+    else:
+        max_loan = Decimal("10000")
+        tier_label = f"Loyal borrower ({closed_count} loans repaid) — ZMW 200 to 10,000"
 
     form = LoanApplicationForm(request.POST or None, request.FILES or None)
 
-    if request.method == "POST":
-        # Collect uploaded files — fall back to previously saved ones if none uploaded
-        photos = request.FILES.getlist("photos") or saved_photos
-        video  = request.FILES.get("video")  or (saved_video[0]  if saved_video  else None)
-        proof  = request.FILES.get("proof_of_ownership") or (saved_proof[0] if saved_proof else None)
+    if request.method == "POST" and form.is_valid():
+        d = form.cleaned_data
 
-        COLLATERAL_THRESHOLD = Decimal("500")
+        # Enforce tier limit
+        if d["requested_amount"] > max_loan:
+            form.add_error(
+                "requested_amount",
+                f"Your current credit limit is ZMW {max_loan:,.0f}. "
+                f"Repay more loans on time to unlock higher amounts."
+            )
+        else:
+            product = LoanProduct.objects.filter(is_active=True).first()
 
-        if form.is_valid():
-            d = form.cleaned_data
-            needs_collateral = d["requested_amount"] > COLLATERAL_THRESHOLD
+            app = submit_application(
+                borrower=request.user,
+                product=product,
+                requested_amount=d["requested_amount"],
+                requested_period_months=d["requested_period_months"],
+                purpose=d["purpose"],
+                request=request,
+            )
 
-            # Enforce 3-photo minimum only when collateral is required
-            if needs_collateral and len(photos) < 3:
-                form.add_error("photos", "Please upload at least 3 photos (front, back and sides).")
-            else:
-                product = LoanProduct.objects.filter(is_active=True).first()
+            app.monthly_income    = d.get("monthly_income")
+            app.contact_phone     = d.get("contact_phone", "")
+            app.employer_name     = d.get("employer_name", "")
+            app.employer_address  = d.get("employer_address", "")
+            app.employer_hr_name  = d.get("employer_hr_name", "")
+            app.employer_hr_phone = d.get("employer_hr_phone", "")
+            app.employer_hr_email = d.get("employer_hr_email", "")
+            app.employee_number   = d.get("employee_number", "")
+            if d.get("salary_slip"):
+                app.salary_slip = d["salary_slip"]
+            app.save(update_fields=[
+                "monthly_income", "contact_phone",
+                "employer_name", "employer_address", "employer_hr_name",
+                "employer_hr_phone", "employer_hr_email", "employee_number",
+                "salary_slip", "updated_at",
+            ])
 
-                app = submit_application(
-                    borrower=request.user,
-                    product=product,
-                    requested_amount=d["requested_amount"],
-                    requested_period_months=d["requested_period_months"],
-                    purpose=d["purpose"],
-                    request=request,
-                )
-
-                app.employment_status = d.get("employment_status", "")
-                app.monthly_income    = d.get("monthly_income")
-                app.contact_phone     = d.get("contact_phone", "")
-                app.employer_name     = d.get("employer_name", "")
-                app.employer_address  = d.get("employer_address", "")
-                app.employer_hr_name  = d.get("employer_hr_name", "")
-                app.employer_hr_phone = d.get("employer_hr_phone", "")
-                app.employer_hr_email = d.get("employer_hr_email", "")
-                app.employee_number   = d.get("employee_number", "")
-                app.save(update_fields=[
-                    "employment_status", "monthly_income", "contact_phone",
-                    "employer_name", "employer_address", "employer_hr_name",
-                    "employer_hr_phone", "employer_hr_email", "employee_number",
-                    "updated_at",
-                ])
-
-                if needs_collateral:
-                    collateral = CollateralItem(
-                        application=app,
-                        category=d["collateral_category"],
-                        description=d["collateral_description"],
-                        estimated_value_zmw=d["estimated_value"],
-                    )
-                    if len(photos) > 0: collateral.photo_1 = photos[0]
-                    if len(photos) > 1: collateral.photo_2 = photos[1]
-                    if len(photos) > 2: collateral.photo_3 = photos[2]
-                    if len(photos) > 3: collateral.photo_4 = photos[3]
-                    if proof:  collateral.proof_of_ownership_doc = proof
-                    if video:  collateral.video = video
-                    collateral.delivery_method = d.get("delivery_method", "yango_self")
-                    collateral.save()
-
-                # Clean up temp files
-                _clear_tmp_files(request.session, "_tmp_photos", "_tmp_video", "_tmp_proof")
-
-                messages.success(
-                    request,
-                    f"Your application #{app.pk} has been submitted. "
-                    "We will review it and notify you."
-                )
-                return redirect("loans:my_applications")
-
-        # Validation failed — save any newly uploaded files so they survive the reload
-        if request.FILES.getlist("photos"):
-            _save_tmp_files(request.FILES.getlist("photos"), request.session, "_tmp_photos")
-        if request.FILES.get("video"):
-            _save_tmp_files([request.FILES["video"]], request.session, "_tmp_video")
-        if request.FILES.get("proof_of_ownership"):
-            _save_tmp_files([request.FILES["proof_of_ownership"]], request.session, "_tmp_proof")
+            messages.success(
+                request,
+                f"Your application #{app.pk} has been submitted. "
+                "We will review it and notify you shortly."
+            )
+            return redirect("loans:my_applications")
 
     return render(request, "loans/apply.html", {
         "form": form,
-        "saved_photo_count": len(saved_photos),
-        "has_saved_video": bool(saved_video),
-        "has_saved_proof": bool(saved_proof),
-        "collateral_threshold": 500,
+        "max_loan": max_loan,
+        "tier_label": tier_label,
+        "closed_count": closed_count,
     })
 
 

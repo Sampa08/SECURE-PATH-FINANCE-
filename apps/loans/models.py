@@ -120,6 +120,7 @@ class LoanApplication(models.Model):
     employer_hr_phone    = models.CharField(max_length=20, blank=True)
     employer_hr_email    = models.EmailField(blank=True)
     employee_number      = models.CharField(max_length=50, blank=True)
+    salary_slip          = models.FileField(upload_to="salary_slips/", null=True, blank=True)
     employer_verified    = models.BooleanField(default=False)
     employer_verified_by = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.SET_NULL,
