@@ -132,8 +132,18 @@ def apply_step1(request):
                 app.employment_status = d.get("employment_status", "")
                 app.monthly_income    = d.get("monthly_income")
                 app.contact_phone     = d.get("contact_phone", "")
-                app.save(update_fields=["employment_status", "monthly_income",
-                                        "contact_phone", "updated_at"])
+                app.employer_name     = d.get("employer_name", "")
+                app.employer_address  = d.get("employer_address", "")
+                app.employer_hr_name  = d.get("employer_hr_name", "")
+                app.employer_hr_phone = d.get("employer_hr_phone", "")
+                app.employer_hr_email = d.get("employer_hr_email", "")
+                app.employee_number   = d.get("employee_number", "")
+                app.save(update_fields=[
+                    "employment_status", "monthly_income", "contact_phone",
+                    "employer_name", "employer_address", "employer_hr_name",
+                    "employer_hr_phone", "employer_hr_email", "employee_number",
+                    "updated_at",
+                ])
 
                 if needs_collateral:
                     collateral = CollateralItem(
@@ -323,6 +333,178 @@ def disburse_loan(request, pk):
 @staff_required
 @require_http_methods(["POST"])
 def set_yango_cost(request, pk):
+    app = get_object_or_404(LoanApplication, pk=pk)
+    collateral = app.collateral_items.first()
+    if not collateral:
+        messages.error(request, "No collateral found.")
+        return redirect("loans:officer_application_detail", pk=pk)
+    try:
+        cost = Decimal(request.POST.get("yango_cost", "0"))
+        if cost <= 0:
+            raise ValueError
+    except (ValueError, Exception):
+        messages.error(request, "Enter a valid fare amount.")
+        return redirect("loans:officer_application_detail", pk=pk)
+
+    collateral.yango_delivery_cost_zmw = cost
+    collateral.save(update_fields=["yango_delivery_cost_zmw"])
+
+    if app.total_repayable:
+        app.total_repayable += cost
+        app.save(update_fields=["total_repayable", "updated_at"])
+
+    log_action(
+        action="collateral.yango_cost_added",
+        actor=request.user,
+        target=collateral,
+        after={"yango_cost": str(cost)},
+        request=request,
+    )
+    messages.success(request, f"Yango fare of ZMW {cost} recorded.")
+    return redirect("loans:officer_application_detail", pk=pk)
+
+
+@staff_required
+@require_http_methods(["POST"])
+def verify_employer(request, pk):
+    from django.utils import timezone
+    app = get_object_or_404(LoanApplication, pk=pk)
+    app.employer_verified    = True
+    app.employer_verified_by = request.user
+    app.employer_verified_at = timezone.now()
+    app.save(update_fields=["employer_verified", "employer_verified_by", "employer_verified_at", "updated_at"])
+    messages.success(request, f"Employment verified for {app.borrower.full_name}.")
+    return redirect("loans:officer_application_detail", pk=pk)
+
+
+@staff_required
+def salary_deduction_letter(request, pk):
+    from django.http import HttpResponse
+    from reportlab.lib.pagesizes import A4
+    from reportlab.lib import colors
+    from reportlab.lib.units import cm
+    from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
+    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+    from reportlab.lib.enums import TA_CENTER, TA_LEFT
+    from django.utils import timezone
+    import io
+
+    app = get_object_or_404(LoanApplication, pk=pk)
+    borrower = app.borrower
+
+    buffer = io.BytesIO()
+    doc = SimpleDocTemplate(buffer, pagesize=A4,
+                            rightMargin=2*cm, leftMargin=2*cm,
+                            topMargin=2*cm, bottomMargin=2*cm)
+
+    styles = getSampleStyleSheet()
+    heading = ParagraphStyle("heading", parent=styles["Heading1"],
+                             fontSize=14, alignment=TA_CENTER, spaceAfter=6)
+    normal  = ParagraphStyle("normal", parent=styles["Normal"],
+                             fontSize=10, spaceAfter=6, leading=14)
+    bold    = ParagraphStyle("bold", parent=normal, fontName="Helvetica-Bold")
+    center  = ParagraphStyle("center", parent=normal, alignment=TA_CENTER)
+
+    today = timezone.now().strftime("%d %B %Y")
+    story = []
+
+    # Header
+    story.append(Paragraph("SECURE PATH FINANCE LTD", heading))
+    story.append(Paragraph("Collateral-Backed Lending — Lusaka, Zambia", center))
+    story.append(Spacer(1, 0.4*cm))
+    story.append(Paragraph(f"Date: {today}", normal))
+    story.append(Spacer(1, 0.3*cm))
+
+    # Addressee
+    story.append(Paragraph("To:", bold))
+    story.append(Paragraph(f"The Human Resources Manager", normal))
+    story.append(Paragraph(f"<b>{app.employer_name or 'The Employer'}</b>", normal))
+    if app.employer_address:
+        story.append(Paragraph(app.employer_address, normal))
+    story.append(Spacer(1, 0.3*cm))
+
+    # Subject
+    story.append(Paragraph(
+        f"<b>RE: SALARY DEDUCTION REQUEST — {borrower.full_name.upper()}"
+        f"{'  |  EMP NO. ' + app.employee_number if app.employee_number else ''}</b>",
+        normal
+    ))
+    story.append(Spacer(1, 0.3*cm))
+
+    # Body
+    story.append(Paragraph("Dear HR Manager,", normal))
+    story.append(Paragraph(
+        f"We write to inform you that <b>{borrower.full_name}</b>, an employee of your organisation, "
+        f"obtained a loan from Secure Path Finance Ltd on <b>{app.applied_at.strftime('%d %B %Y')}</b>. "
+        f"The loan details are as follows:",
+        normal
+    ))
+
+    # Loan table
+    data = [
+        ["Loan Reference", f"#{app.pk}"],
+        ["Borrower", borrower.full_name],
+        ["NRC Number", borrower.nrc_number or "—"],
+        ["Employee Number", app.employee_number or "—"],
+        ["Loan Amount", f"ZMW {app.approved_amount or app.requested_amount:,.2f}"],
+        ["Total Repayable", f"ZMW {app.total_repayable or '—':,.2f}" if app.total_repayable else "ZMW —"],
+        ["Loan Status", app.get_status_display()],
+    ]
+    table = Table(data, colWidths=[6*cm, 10*cm])
+    table.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#f0ede6")),
+        ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+        ("FONTSIZE", (0, 0), (-1, -1), 10),
+        ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+        ("ROWBACKGROUNDS", (0, 0), (-1, -1), [colors.white, colors.HexColor("#fafaf8")]),
+        ("PADDING", (0, 0), (-1, -1), 6),
+    ]))
+    story.append(table)
+    story.append(Spacer(1, 0.4*cm))
+
+    story.append(Paragraph(
+        f"As of the date of this letter, the above loan is outstanding. "
+        f"We kindly request that your organisation deduct the outstanding amount from "
+        f"<b>{borrower.full_name}'s</b> salary and remit it to Secure Path Finance Ltd "
+        f"via the following details:",
+        normal
+    ))
+
+    payment_data = [
+        ["Mobile Money", "Secure Path Finance — 0971 000 000"],
+        ["Bank", "Zanaco — Account No. 1234567890"],
+        ["Reference", f"LOAN#{app.pk}/{borrower.full_name.replace(' ', '')}"],
+    ]
+    ptable = Table(payment_data, colWidths=[4*cm, 12*cm])
+    ptable.setStyle(TableStyle([
+        ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
+        ("FONTSIZE", (0, 0), (-1, -1), 10),
+        ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+        ("PADDING", (0, 0), (-1, -1), 6),
+        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#0c1520")),
+        ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+    ]))
+    story.append(ptable)
+    story.append(Spacer(1, 0.4*cm))
+
+    story.append(Paragraph(
+        "Should you require any further information, please do not hesitate to contact us.",
+        normal
+    ))
+    story.append(Spacer(1, 0.6*cm))
+    story.append(Paragraph("Yours faithfully,", normal))
+    story.append(Spacer(1, 1*cm))
+    story.append(Paragraph("<b>Secure Path Finance Ltd</b>", normal))
+    story.append(Paragraph("Tel: +260 971 000 000  |  Email: info@securepathfinance.zm", normal))
+    story.append(Paragraph("Lusaka, Zambia", normal))
+
+    doc.build(story)
+    buffer.seek(0)
+
+    filename = f"salary_deduction_loan_{app.pk}_{borrower.full_name.replace(' ', '_')}.pdf"
+    response = HttpResponse(buffer, content_type="application/pdf")
+    response["Content-Disposition"] = f'attachment; filename="{filename}"'
+    return response
     app = get_object_or_404(LoanApplication, pk=pk)
     collateral = app.collateral_items.first()
     if not collateral:

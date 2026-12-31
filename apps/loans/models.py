@@ -112,6 +112,21 @@ class LoanApplication(models.Model):
     employment_status = models.CharField(max_length=30, blank=True)
     monthly_income = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
     contact_phone = models.CharField(max_length=20, blank=True)
+
+    # Employer / organisation details
+    employer_name        = models.CharField(max_length=200, blank=True)
+    employer_address     = models.TextField(blank=True)
+    employer_hr_name     = models.CharField(max_length=150, blank=True)
+    employer_hr_phone    = models.CharField(max_length=20, blank=True)
+    employer_hr_email    = models.EmailField(blank=True)
+    employee_number      = models.CharField(max_length=50, blank=True)
+    employer_verified    = models.BooleanField(default=False)
+    employer_verified_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL,
+        null=True, blank=True, related_name="employment_verifications"
+    )
+    employer_verified_at = models.DateTimeField(null=True, blank=True)
+
     loan_officer = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.SET_NULL,
         null=True, blank=True, related_name="assigned_applications"

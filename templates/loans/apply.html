@@ -97,6 +97,47 @@
             </div>
           </div>
 
+          <!-- 03 Employer / Organisation Details -->
+          <div class="spf-card mb-4">
+            <div class="spf-card-header">
+              <h2 class="spf-card-title"><span class="spf-section-num">03</span>Employer / organisation details</h2>
+              <span class="spf-kicker">Optional but recommended</span>
+            </div>
+            <div class="spf-card-body">
+              <p class="spf-meta mb-3">
+                If you are formally employed, provide your employer's details. This information is used only in the event of default to arrange a salary deduction with your employer.
+              </p>
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <label class="form-label" for="{{ form.employer_name.id_for_label }}">Employer / organisation name</label>
+                  {{ form.employer_name }}
+                  {% if form.employer_name.errors %}<div class="text-danger spf-meta-xs mt-1">{{ form.employer_name.errors.0 }}</div>{% endif %}
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label" for="{{ form.employee_number.id_for_label }}">Employee / payroll number</label>
+                  {{ form.employee_number }}
+                  {% if form.employee_number.errors %}<div class="text-danger spf-meta-xs mt-1">{{ form.employee_number.errors.0 }}</div>{% endif %}
+                </div>
+                <div class="col-12">
+                  <label class="form-label" for="{{ form.employer_address.id_for_label }}">Employer address</label>
+                  {{ form.employer_address }}
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label" for="{{ form.employer_hr_name.id_for_label }}">HR contact name</label>
+                  {{ form.employer_hr_name }}
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label" for="{{ form.employer_hr_phone.id_for_label }}">HR contact phone</label>
+                  {{ form.employer_hr_phone }}
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label" for="{{ form.employer_hr_email.id_for_label }}">HR contact email</label>
+                  {{ form.employer_hr_email }}
+                </div>
+              </div>
+            </div>
+          </div>
+
           <!-- No-collateral notice (shown for amounts ≤ 500) -->
           <div id="noCollateralNotice" class="spf-card mb-4" style="display:none;">
             <div class="spf-card-body d-flex align-items-start gap-3">

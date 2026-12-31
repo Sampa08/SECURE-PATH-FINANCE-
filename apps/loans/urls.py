@@ -16,7 +16,9 @@ urlpatterns = [
     path("officer/<int:pk>/approve/",    views.approve_loan,               name="approve_loan"),
     path("officer/<int:pk>/reject/",     views.reject_loan,                name="reject_loan"),
     path("officer/<int:pk>/disburse/",   views.disburse_loan,              name="disburse_loan"),
-    path("officer/<int:pk>/yango-cost/", views.set_yango_cost,             name="set_yango_cost"),
+    path("officer/<int:pk>/yango-cost/",          views.set_yango_cost,             name="set_yango_cost"),
+    path("officer/<int:pk>/verify-employer/",     views.verify_employer,            name="verify_employer"),
+    path("officer/<int:pk>/salary-deduction/",    views.salary_deduction_letter,    name="salary_deduction_letter"),
 
     # Borrower profiles (staff)
     path("officer/borrowers/",           views.borrower_list,              name="borrower_list"),

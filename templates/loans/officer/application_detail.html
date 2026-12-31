@@ -91,6 +91,80 @@
       </div>
     </div>
 
+    <!-- Employer Details -->
+    {% if app.employer_name %}
+    <div class="spf-card mb-4">
+      <div class="spf-card-header">
+        <h2 class="spf-card-title"><span class="spf-section-num">02</span>Employer details</h2>
+        {% if app.employer_verified %}
+          <span class="spf-badge spf-badge-success"><i class="bi bi-check-circle me-1"></i>Verified</span>
+        {% else %}
+          <form method="post" action="{% url 'loans:verify_employer' app.pk %}" class="d-inline">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-sm btn-outline-success">
+              <i class="bi bi-check2 me-1"></i>Mark as verified
+            </button>
+          </form>
+        {% endif %}
+      </div>
+      <div class="spf-card-body">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <div class="spf-field-label">Organisation</div>
+            <div class="fw-medium">{{ app.employer_name }}</div>
+          </div>
+          <div class="col-md-6">
+            <div class="spf-field-label">Employee number</div>
+            <div class="spf-mono">{{ app.employee_number|default:"—" }}</div>
+          </div>
+          {% if app.employer_address %}
+          <div class="col-12">
+            <div class="spf-field-label">Address</div>
+            <div>{{ app.employer_address }}</div>
+          </div>
+          {% endif %}
+          <div class="col-md-4">
+            <div class="spf-field-label">HR contact</div>
+            <div>{{ app.employer_hr_name|default:"—" }}</div>
+          </div>
+          <div class="col-md-4">
+            <div class="spf-field-label">HR phone</div>
+            <div class="spf-mono">
+              {% if app.employer_hr_phone %}
+                <a href="tel:{{ app.employer_hr_phone }}">{{ app.employer_hr_phone }}</a>
+              {% else %}—{% endif %}
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="spf-field-label">HR email</div>
+            <div>
+              {% if app.employer_hr_email %}
+                <a href="mailto:{{ app.employer_hr_email }}">{{ app.employer_hr_email }}</a>
+              {% else %}—{% endif %}
+            </div>
+          </div>
+          {% if app.employer_verified %}
+          <div class="col-12">
+            <div class="spf-meta-xs text-success">
+              <i class="bi bi-check-circle me-1"></i>
+              Verified by {{ app.employer_verified_by.full_name }} on {{ app.employer_verified_at|date:"d M Y" }}
+            </div>
+          </div>
+          {% endif %}
+        </div>
+
+        {% if app.status == 'defaulted' or app.status == 'disbursed' or app.status == 'repaying' %}
+        <div class="mt-3 pt-3 border-top">
+          <a href="{% url 'loans:salary_deduction_letter' app.pk %}" target="_blank"
+             class="btn btn-outline-danger btn-sm">
+            <i class="bi bi-file-earmark-text me-1"></i>Generate salary deduction letter
+          </a>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+
     <!-- Collateral -->
     {% if collateral %}
     <div class="spf-card mb-4">

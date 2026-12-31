@@ -107,6 +107,61 @@ class LoanApplicationForm(forms.Form):
         }),
     )
 
+    # --- Employer / Organisation ---
+    employer_name = forms.CharField(
+        label="Employer / organisation name",
+        max_length=200,
+        required=False,
+        widget=forms.TextInput(attrs={
+            "class": "form-control",
+            "placeholder": "e.g. Zambia National Commercial Bank",
+        }),
+    )
+    employer_address = forms.CharField(
+        label="Employer address",
+        required=False,
+        widget=forms.Textarea(attrs={
+            "class": "form-control",
+            "rows": 2,
+            "placeholder": "e.g. Cairo Road, Lusaka",
+        }),
+    )
+    employer_hr_name = forms.CharField(
+        label="HR contact full name",
+        max_length=150,
+        required=False,
+        widget=forms.TextInput(attrs={
+            "class": "form-control",
+            "placeholder": "e.g. Mrs. Chanda Mwale",
+        }),
+    )
+    employer_hr_phone = forms.CharField(
+        label="HR contact phone",
+        max_length=20,
+        required=False,
+        widget=forms.TextInput(attrs={
+            "class": "form-control",
+            "placeholder": "e.g. 0966123456",
+        }),
+    )
+    employer_hr_email = forms.EmailField(
+        label="HR contact email",
+        required=False,
+        widget=forms.EmailInput(attrs={
+            "class": "form-control",
+            "placeholder": "e.g. hr@company.zm",
+        }),
+    )
+    employee_number = forms.CharField(
+        label="Employee / payroll number",
+        max_length=50,
+        required=False,
+        widget=forms.TextInput(attrs={
+            "class": "form-control",
+            "placeholder": "e.g. EMP-00123",
+        }),
+    )
+
     # --- Collateral (only required when requested_amount > 500) ---
     collateral_category = forms.ChoiceField(
         label="Type of collateral",
