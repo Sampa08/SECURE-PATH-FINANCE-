@@ -94,7 +94,7 @@ class LoanApplicationForm(forms.Form):
     )
     employer_address = forms.CharField(
         label="Employer address",
-        required=False,
+        required=True,
         widget=forms.TextInput(attrs={
             "class": "form-control",
             "placeholder": "e.g. Cairo Road, Lusaka",
@@ -103,7 +103,7 @@ class LoanApplicationForm(forms.Form):
     employer_hr_name = forms.CharField(
         label="HR contact full name",
         max_length=150,
-        required=False,
+        required=True,
         widget=forms.TextInput(attrs={
             "class": "form-control",
             "placeholder": "e.g. Mrs. Chanda Mwale",
@@ -112,7 +112,7 @@ class LoanApplicationForm(forms.Form):
     employer_hr_phone = forms.CharField(
         label="HR contact phone",
         max_length=20,
-        required=False,
+        required=True,
         widget=forms.TextInput(attrs={
             "class": "form-control",
             "placeholder": "e.g. 0966123456",
@@ -120,7 +120,7 @@ class LoanApplicationForm(forms.Form):
     )
     employer_hr_email = forms.EmailField(
         label="HR contact email",
-        required=False,
+        required=True,
         widget=forms.EmailInput(attrs={
             "class": "form-control",
             "placeholder": "e.g. hr@company.zm",

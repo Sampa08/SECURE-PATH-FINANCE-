@@ -127,21 +127,25 @@
                 </div>
 
                 <div class="col-12">
-                  <label class="form-label" for="{{ form.employer_address.id_for_label }}">Employer address</label>
+                  <label class="form-label" for="{{ form.employer_address.id_for_label }}">Employer address <span class="text-danger">*</span></label>
                   {{ form.employer_address }}
+                  {% if form.employer_address.errors %}<div class="text-danger spf-meta-xs mt-1">{{ form.employer_address.errors.0 }}</div>{% endif %}
                 </div>
 
                 <div class="col-sm-4">
-                  <label class="form-label" for="{{ form.employer_hr_name.id_for_label }}">HR contact name</label>
+                  <label class="form-label" for="{{ form.employer_hr_name.id_for_label }}">HR contact name <span class="text-danger">*</span></label>
                   {{ form.employer_hr_name }}
+                  {% if form.employer_hr_name.errors %}<div class="text-danger spf-meta-xs mt-1">{{ form.employer_hr_name.errors.0 }}</div>{% endif %}
                 </div>
                 <div class="col-sm-4">
-                  <label class="form-label" for="{{ form.employer_hr_phone.id_for_label }}">HR contact phone</label>
+                  <label class="form-label" for="{{ form.employer_hr_phone.id_for_label }}">HR contact phone <span class="text-danger">*</span></label>
                   {{ form.employer_hr_phone }}
+                  {% if form.employer_hr_phone.errors %}<div class="text-danger spf-meta-xs mt-1">{{ form.employer_hr_phone.errors.0 }}</div>{% endif %}
                 </div>
                 <div class="col-sm-4">
-                  <label class="form-label" for="{{ form.employer_hr_email.id_for_label }}">HR contact email</label>
+                  <label class="form-label" for="{{ form.employer_hr_email.id_for_label }}">HR contact email <span class="text-danger">*</span></label>
                   {{ form.employer_hr_email }}
+                  {% if form.employer_hr_email.errors %}<div class="text-danger spf-meta-xs mt-1">{{ form.employer_hr_email.errors.0 }}</div>{% endif %}
                 </div>
 
                 <div class="col-12">
