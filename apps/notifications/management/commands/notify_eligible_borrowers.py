@@ -1,18 +1,9 @@
 """
 Management command: notify_eligible_borrowers
 
-Checks all borrowers and sends a "you're eligible for a new loan"
-notification to those who meet the loyalty criteria:
-
-  1. At least 2 fully closed (repaid) loans
-  2. No overdue installments on any previous loan
-  3. No active loan right now
-  4. Have not received this notification in the last 30 days
-
-Run manually:
-    python manage.py notify_eligible_borrowers
-
-Runs automatically via Railway cron (set in railway.toml or cron job).
+Checks all borrowers and:
+1. Notifies when they reach a new credit tier (every 4 on-time repayments)
+2. Notifies when their limit was reset due to a late/defaulted loan
 """
 from django.core.management.base import BaseCommand
 from django.utils import timezone
@@ -20,75 +11,100 @@ from datetime import timedelta
 
 from apps.accounts.models import User
 from apps.loans.models import LoanApplication
-from apps.repayments.models import Installment
+from apps.loans.credit import get_credit_info, BASE_LIMIT
 from apps.notifications.models import Notification
-from apps.notifications.utils import notify_loan_eligible
+from apps.notifications.utils import notify_loan_eligible, notify
 
 
-ACTIVE_STATUSES = [
-    LoanApplication.APPLIED,
-    LoanApplication.APPROVED,
-    LoanApplication.DISBURSED,
-    LoanApplication.REPAYING,
-]
-
-MIN_CLOSED_LOANS   = 2     # Minimum number of fully repaid loans
-NOTIFY_COOLDOWN    = 30    # Days before re-notifying
+NOTIFY_COOLDOWN = 30  # days before re-notifying same tier
 
 
 class Command(BaseCommand):
-    help = "Notify eligible repeat borrowers that they can apply for a new loan."
+    help = "Notify borrowers when their credit limit changes."
 
     def handle(self, *args, **options):
         borrowers = User.objects.filter(role=User.BORROWER, is_active=True)
-        notified  = 0
-        skipped   = 0
+        notified = 0
+        skipped  = 0
 
         for borrower in borrowers:
-            loans = LoanApplication.objects.filter(borrower=borrower)
+            credit = get_credit_info(borrower)
 
-            # Rule 1: No active loan right now
-            has_active = loans.filter(status__in=ACTIVE_STATUSES).exists()
-            if has_active:
-                skipped += 1
-                continue
-
-            # Rule 2: At least MIN_CLOSED_LOANS fully closed loans
-            closed_loans = loans.filter(status=LoanApplication.CLOSED)
-            closed_count = closed_loans.count()
-            if closed_count < MIN_CLOSED_LOANS:
-                skipped += 1
-                continue
-
-            # Rule 3: No overdue installments on any loan
-            has_overdue = Installment.objects.filter(
-                schedule__application__borrower=borrower,
-                status=Installment.OVERDUE,
+            # Skip if they have an active loan
+            active = LoanApplication.objects.filter(
+                borrower=borrower,
+                status__in=[
+                    LoanApplication.APPLIED,
+                    LoanApplication.APPROVED,
+                    LoanApplication.DISBURSED,
+                    LoanApplication.REPAYING,
+                ],
             ).exists()
-            if has_overdue:
+            if active:
                 skipped += 1
                 continue
 
-            # Rule 4: Haven't been notified in the last NOTIFY_COOLDOWN days
+            # Check if they just hit a new tier (streak == 0 means they just crossed a tier boundary)
+            just_unlocked = (
+                credit["consecutive"] > 0 and
+                credit["streak"] == 0
+            )
+
+            # Check if they were just reset (consecutive == 0 but had loans before)
+            past_loans = LoanApplication.objects.filter(
+                borrower=borrower,
+                status__in=[LoanApplication.CLOSED, LoanApplication.DEFAULTED],
+            ).exists()
+            just_reset = credit["consecutive"] == 0 and past_loans
+
             cutoff = timezone.now() - timedelta(days=NOTIFY_COOLDOWN)
-            recently_notified = Notification.objects.filter(
-                user=borrower,
-                type=Notification.LOAN_ELIGIBLE,
-                created_at__gte=cutoff,
-            ).exists()
-            if recently_notified:
+
+            if just_unlocked:
+                # Don't re-notify same tier within cooldown
+                recently = Notification.objects.filter(
+                    user=borrower,
+                    type=Notification.LOAN_ELIGIBLE,
+                    created_at__gte=cutoff,
+                ).exists()
+                if recently:
+                    skipped += 1
+                    continue
+
+                next_limit = credit["max_loan"]
+                notify_loan_eligible(borrower, credit["consecutive"])
+                self.stdout.write(self.style.SUCCESS(
+                    f"  Tier up: {borrower.full_name} → ZMW {next_limit:,.0f}"
+                ))
+                notified += 1
+
+            elif just_reset:
+                recently = Notification.objects.filter(
+                    user=borrower,
+                    type=Notification.GENERAL,
+                    title__icontains="reset",
+                    created_at__gte=cutoff,
+                ).exists()
+                if recently:
+                    skipped += 1
+                    continue
+
+                notify(
+                    user=borrower,
+                    type=Notification.GENERAL,
+                    title="Your credit limit has been reset",
+                    body=(
+                        f"Due to a late or missed repayment, your credit limit has been reset to "
+                        f"ZMW {BASE_LIMIT:,.0f}. Repay 4 consecutive loans on time to start "
+                        f"building your limit back up."
+                    ),
+                )
+                self.stdout.write(self.style.WARNING(
+                    f"  Reset: {borrower.full_name} → ZMW {BASE_LIMIT:,.0f}"
+                ))
+                notified += 1
+            else:
                 skipped += 1
-                continue
 
-            # All rules passed — send notification
-            notify_loan_eligible(borrower, closed_count)
-            notified += 1
-            self.stdout.write(
-                self.style.SUCCESS(f"  Notified: {borrower.full_name} ({closed_count} closed loans)")
-            )
-
-        self.stdout.write(
-            self.style.SUCCESS(
-                f"\nDone — {notified} borrower(s) notified, {skipped} skipped."
-            )
-        )
+        self.stdout.write(self.style.SUCCESS(
+            f"\nDone — {notified} notified, {skipped} skipped."
+        ))

@@ -21,16 +21,19 @@
 
     <!-- Credit tier banner -->
     <div class="alert spf-alert d-flex align-items-center gap-3 mb-4
-      {% if closed_count == 0 %}alert-info{% elif closed_count < 3 %}alert-success{% else %}alert-warning{% endif %}">
-      <i class="bi {% if closed_count == 0 %}bi-info-circle-fill{% else %}bi-star-fill{% endif %} flex-shrink-0"></i>
+      {% if consecutive == 0 %}alert-info{% elif tier == 0 %}alert-info{% else %}alert-success{% endif %}">
+      <i class="bi {% if consecutive == 0 %}bi-info-circle-fill{% else %}bi-star-fill{% endif %} flex-shrink-0"></i>
       <div>
-        <div class="fw-semibold">Your credit tier: {{ tier_label }}</div>
-        {% if closed_count == 0 %}
-        <div class="spf-meta-xs mt-1">Repay your first loan on time to unlock up to ZMW 2,000 on your next application.</div>
-        {% elif closed_count < 3 %}
-        <div class="spf-meta-xs mt-1">Repay {{ 3|add:"-"|add:closed_count }} more loan{{ closed_count|pluralize }} on time to unlock up to ZMW 10,000.</div>
+        <div class="fw-semibold">{{ tier_label }}</div>
+        {% if next_at > 0 %}
+        <div class="spf-meta-xs mt-1">
+          Repay {{ next_at }} more loan{{ next_at|pluralize }} on time to unlock ZMW {{ max_loan|floatformat:0|add:"300" }}.
+          {% if consecutive == 0 and tier == 0 %}
+          Any late or defaulted loan resets your limit back to ZMW 500.
+          {% endif %}
+        </div>
         {% else %}
-        <div class="spf-meta-xs mt-1">You are a loyal borrower. Maximum credit limit: ZMW 10,000.</div>
+        <div class="spf-meta-xs mt-1">Maximum credit tier reached. Keep repaying on time to maintain your limit.</div>
         {% endif %}
       </div>
     </div>
@@ -257,18 +260,18 @@
                   <span class="spf-kv-key">Current maximum</span>
                   <span class="spf-kv-val spf-mono fw-semibold">ZMW {{ max_loan|floatformat:0 }}</span>
                 </div>
+                <div class="spf-kv">
+                  <span class="spf-kv-key">On-time repayments</span>
+                  <span class="spf-kv-val">{{ consecutive }}</span>
+                </div>
                 <div class="spf-kv pb-0">
-                  <span class="spf-kv-key">Loans repaid</span>
-                  <span class="spf-kv-val">{{ closed_count }}</span>
+                  <span class="spf-kv-key">Next unlock in</span>
+                  <span class="spf-kv-val">{{ next_at }} more on-time repayment{{ next_at|pluralize }}</span>
                 </div>
-                {% if closed_count < 3 %}
                 <div class="spf-callout mt-3">
-                  Repay on time to unlock higher limits.
-                  {% if closed_count == 0 %}Next unlock: ZMW 2,000 after 1 repaid loan.
-                  {% else %}Next unlock: ZMW 10,000 after {{ 3|add:"-"|add:closed_count }} more repaid loan{{ closed_count|pluralize }}.
-                  {% endif %}
+                  Every 4 consecutive on-time repayments unlocks ZMW 300 more.
+                  Any late or defaulted loan resets your limit to ZMW 500.
                 </div>
-                {% endif %}
               </div>
             </div>
 

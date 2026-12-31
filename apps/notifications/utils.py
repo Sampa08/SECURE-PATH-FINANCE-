@@ -84,16 +84,19 @@ def notify_loan_disbursed(application):
     )
 
 
-def notify_loan_eligible(borrower, closed_count):
-    """Notify a loyal borrower that they are eligible for a new loan."""
+def notify_loan_eligible(borrower, consecutive_count):
+    """Notify a borrower that their credit limit has increased."""
+    from apps.loans.credit import get_credit_info
+    credit = get_credit_info(borrower)
+    new_limit = credit["max_loan"]
     notify(
         user=borrower,
         type=Notification.LOAN_ELIGIBLE,
-        title="You're eligible for a new loan! 🎉",
+        title=f"Your credit limit is now ZMW {new_limit:,.0f}! 🎉",
         body=(
             f"Congratulations {borrower.full_name.split()[0]}! "
-            f"Based on your excellent repayment history across {closed_count} loan(s), "
-            f"you are pre-qualified for a new loan. "
-            f"Log in and apply today — your application will be fast-tracked."
+            f"You have made {consecutive_count} consecutive on-time repayment{'s' if consecutive_count != 1 else ''}. "
+            f"Your credit limit has increased to ZMW {new_limit:,.0f}. "
+            f"Log in and apply for your next loan today."
         ),
     )

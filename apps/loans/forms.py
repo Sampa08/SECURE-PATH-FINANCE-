@@ -33,7 +33,7 @@ class LoanApplicationForm(forms.Form):
     requested_amount = forms.DecimalField(
         label="How much do you need? (ZMW)",
         min_value=Decimal("200"),
-        max_value=Decimal("10000"),
+        max_value=Decimal("50000"),
         decimal_places=2,
         widget=forms.NumberInput(attrs={
             "class": "form-control form-control-lg",

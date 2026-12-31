@@ -92,20 +92,11 @@ def apply_step1(request):
         )
         return redirect("loans:my_applications")
 
-    # Tiered credit limit based on repayment history
-    closed_count = LoanApplication.objects.filter(
-        borrower=request.user,
-        status=LoanApplication.CLOSED,
-    ).count()
-    if closed_count == 0:
-        max_loan = Decimal("500")
-        tier_label = "New borrower — ZMW 200 to 500"
-    elif closed_count < 3:
-        max_loan = Decimal("2000")
-        tier_label = f"Returning borrower ({closed_count} loan{'s' if closed_count > 1 else ''} repaid) — ZMW 200 to 2,000"
-    else:
-        max_loan = Decimal("10000")
-        tier_label = f"Loyal borrower ({closed_count} loans repaid) — ZMW 200 to 10,000"
+    # Credit limit based on consecutive on-time repayments
+    from .credit import get_credit_info
+    credit = get_credit_info(request.user)
+    max_loan   = credit["max_loan"]
+    tier_label = credit["tier_label"]
 
     form = LoanApplicationForm(request.POST or None, request.FILES or None)
 
@@ -159,7 +150,9 @@ def apply_step1(request):
         "form": form,
         "max_loan": max_loan,
         "tier_label": tier_label,
-        "closed_count": closed_count,
+        "consecutive": credit["consecutive"],
+        "next_at": credit["next_at"],
+        "tier": credit["tier"],
     })
 
 
