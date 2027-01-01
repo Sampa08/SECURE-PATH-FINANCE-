@@ -139,7 +139,7 @@ def apply_step1(request):
                 "monthly_income", "contact_phone", "alternative_phone",
                 "reference_phone", "reference_name",
                 "employer_name", "employer_address", "employer_hr_name",
-                "employer_hr_phone", "employer_hr_email", "employee_number",
+                "employer_hr_phone", "employer_hr_email",
                 "salary_slip", "updated_at",
             ])
 

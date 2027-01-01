@@ -90,14 +90,6 @@ class LoanApplicationForm(forms.Form):
             "placeholder": "e.g. Zambia National Commercial Bank",
         }),
     )
-    employee_number = forms.CharField(
-        label="Employee / payroll number",
-        max_length=50,
-        widget=forms.TextInput(attrs={
-            "class": "form-control",
-            "placeholder": "e.g. EMP-00123",
-        }),
-    )
     monthly_income = forms.DecimalField(
         label="Monthly salary (ZMW)",
         min_value=Decimal("1"),

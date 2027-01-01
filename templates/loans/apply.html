@@ -108,12 +108,6 @@
                 </div>
 
                 <div class="col-sm-6">
-                  <label class="form-label" for="{{ form.employee_number.id_for_label }}">Employee / payroll number <span class="text-danger">*</span></label>
-                  {{ form.employee_number }}
-                  {% if form.employee_number.errors %}<div class="text-danger spf-meta-xs mt-1">{{ form.employee_number.errors.0 }}</div>{% endif %}
-                </div>
-
-                <div class="col-sm-6">
                   <label class="form-label" for="{{ form.monthly_income.id_for_label }}">Monthly salary (ZMW) <span class="text-danger">*</span></label>
                   <div class="input-group">
                     <span class="input-group-text">ZMW</span>
