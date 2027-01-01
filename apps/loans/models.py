@@ -114,6 +114,7 @@ class LoanApplication(models.Model):
     contact_phone = models.CharField(max_length=20, blank=True)
     alternative_phone = models.CharField(max_length=20, blank=True)
     reference_phone = models.CharField(max_length=20, blank=True)
+    reference_name = models.CharField(max_length=150, blank=True)
 
     # Employer / organisation details
     employer_name        = models.CharField(max_length=200, blank=True)

@@ -110,6 +110,15 @@ class LoanApplicationForm(forms.Form):
             "placeholder": "e.g. 0951234567",
         }),
     )
+    reference_name = forms.CharField(
+        label="Reference full name",
+        max_length=150,
+        help_text="Full name of the reference person.",
+        widget=forms.TextInput(attrs={
+            "class": "form-control",
+            "placeholder": "e.g. John Banda",
+        }),
+    )
     employer_address = forms.CharField(
         label="Employer address",
         required=True,

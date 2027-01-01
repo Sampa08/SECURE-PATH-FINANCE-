@@ -126,6 +126,7 @@ def apply_step1(request):
             app.contact_phone     = d.get("contact_phone", "")
             app.alternative_phone = d.get("alternative_phone", "")
             app.reference_phone   = d.get("reference_phone", "")
+            app.reference_name    = d.get("reference_name", "")
             app.employer_name     = d.get("employer_name", "")
             app.employer_address  = d.get("employer_address", "")
             app.employer_hr_name  = d.get("employer_hr_name", "")
@@ -135,7 +136,8 @@ def apply_step1(request):
             if d.get("salary_slip"):
                 app.salary_slip = d["salary_slip"]
             app.save(update_fields=[
-                "monthly_income", "contact_phone", "alternative_phone", "reference_phone",
+                "monthly_income", "contact_phone", "alternative_phone",
+                "reference_phone", "reference_name",
                 "employer_name", "employer_address", "employer_hr_name",
                 "employer_hr_phone", "employer_hr_email", "employee_number",
                 "salary_slip", "updated_at",

@@ -136,6 +136,13 @@
                 </div>
 
                 <div class="col-sm-6">
+                  <label class="form-label" for="{{ form.reference_name.id_for_label }}">Reference full name <span class="text-danger">*</span></label>
+                  {{ form.reference_name }}
+                  <div class="form-text">{{ form.reference_name.help_text }}</div>
+                  {% if form.reference_name.errors %}<div class="text-danger spf-meta-xs mt-1">{{ form.reference_name.errors.0 }}</div>{% endif %}
+                </div>
+
+                <div class="col-sm-6">
                   <label class="form-label" for="{{ form.reference_phone.id_for_label }}">Reference phone number <span class="text-danger">*</span></label>
                   {{ form.reference_phone }}
                   <div class="form-text">{{ form.reference_phone.help_text }}</div>
