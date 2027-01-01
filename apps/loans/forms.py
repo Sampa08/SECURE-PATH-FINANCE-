@@ -92,6 +92,24 @@ class LoanApplicationForm(forms.Form):
             "placeholder": "e.g. 0971234567",
         }),
     )
+    alternative_phone = forms.CharField(
+        label="Alternative phone number",
+        max_length=20,
+        required=False,
+        widget=forms.TextInput(attrs={
+            "class": "form-control",
+            "placeholder": "e.g. 0961234567",
+        }),
+    )
+    reference_phone = forms.CharField(
+        label="Reference phone number",
+        max_length=20,
+        help_text="A person we can contact if we cannot reach you.",
+        widget=forms.TextInput(attrs={
+            "class": "form-control",
+            "placeholder": "e.g. 0951234567",
+        }),
+    )
     employer_address = forms.CharField(
         label="Employer address",
         required=True,

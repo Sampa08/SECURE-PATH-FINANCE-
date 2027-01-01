@@ -129,6 +129,19 @@
                   {% if form.contact_phone.errors %}<div class="text-danger spf-meta-xs mt-1">{{ form.contact_phone.errors.0 }}</div>{% endif %}
                 </div>
 
+                <div class="col-sm-6">
+                  <label class="form-label" for="{{ form.alternative_phone.id_for_label }}">Alternative phone number</label>
+                  {{ form.alternative_phone }}
+                  {% if form.alternative_phone.errors %}<div class="text-danger spf-meta-xs mt-1">{{ form.alternative_phone.errors.0 }}</div>{% endif %}
+                </div>
+
+                <div class="col-sm-6">
+                  <label class="form-label" for="{{ form.reference_phone.id_for_label }}">Reference phone number <span class="text-danger">*</span></label>
+                  {{ form.reference_phone }}
+                  <div class="form-text">{{ form.reference_phone.help_text }}</div>
+                  {% if form.reference_phone.errors %}<div class="text-danger spf-meta-xs mt-1">{{ form.reference_phone.errors.0 }}</div>{% endif %}
+                </div>
+
                 <div class="col-12">
                   <label class="form-label" for="{{ form.employer_address.id_for_label }}">Employer address <span class="text-danger">*</span></label>
                   {{ form.employer_address }}

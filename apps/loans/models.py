@@ -112,6 +112,8 @@ class LoanApplication(models.Model):
     employment_status = models.CharField(max_length=30, blank=True)
     monthly_income = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
     contact_phone = models.CharField(max_length=20, blank=True)
+    alternative_phone = models.CharField(max_length=20, blank=True)
+    reference_phone = models.CharField(max_length=20, blank=True)
 
     # Employer / organisation details
     employer_name        = models.CharField(max_length=200, blank=True)
