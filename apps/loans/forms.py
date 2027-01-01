@@ -1,6 +1,30 @@
 from decimal import Decimal
+import re
 from django import forms
 from .models import LoanApplication, LoanProduct, LoanOffer
+
+
+def validate_phone(value, field_name="Phone number"):
+    """Ensure the number is exactly 10 digits (optionally starting with +260)."""
+    if not value:
+        return value
+    # Strip spaces and dashes
+    cleaned = value.strip().replace(" ", "").replace("-", "")
+    # Allow +260XXXXXXXXX (13 chars) or 0XXXXXXXXX (10 digits)
+    if cleaned.startswith("+260"):
+        digits = cleaned[4:]
+    elif cleaned.startswith("260"):
+        digits = cleaned[3:]
+    else:
+        digits = cleaned
+    if not digits.isdigit() or len(digits) != 9:
+        # Also accept plain 10-digit starting with 0
+        if cleaned.startswith("0") and cleaned.isdigit() and len(cleaned) == 10:
+            return cleaned
+        raise forms.ValidationError(
+            f"{field_name} must be 10 digits (e.g. 0971234567)."
+        )
+    return cleaned
 
 
 # ---------------------------------------------------------------------------
@@ -187,6 +211,24 @@ class LoanApplicationForm(forms.Form):
                     f"(ZMW {max_allowed:,.2f}). Please reduce your requested amount."
                 )
         return cleaned
+
+    def clean_contact_phone(self):
+        return validate_phone(self.cleaned_data.get("contact_phone"), "Contact phone")
+
+    def clean_alternative_phone(self):
+        val = self.cleaned_data.get("alternative_phone")
+        if val:
+            return validate_phone(val, "Alternative phone")
+        return val
+
+    def clean_reference_phone(self):
+        return validate_phone(self.cleaned_data.get("reference_phone"), "Reference phone")
+
+    def clean_employer_hr_phone(self):
+        val = self.cleaned_data.get("employer_hr_phone")
+        if val:
+            return validate_phone(val, "HR contact phone")
+        return val
 
     def _check_size(self, f, max_mb=5):
         if f and hasattr(f, "size") and f.size > max_mb * 1024 * 1024:
