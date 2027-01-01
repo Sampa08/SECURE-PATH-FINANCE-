@@ -255,15 +255,6 @@ class ApprovalForm(forms.Form):
         choices=PERIOD_CHOICES,
         widget=forms.Select(attrs={"class": "form-select"}),
     )
-    interest_rate_percent = forms.DecimalField(
-        label="Interest Rate (%)",
-        min_value=Decimal("0.1"),
-        max_value=Decimal("100"),
-        decimal_places=2,
-        initial=Decimal("15.00"),
-        widget=forms.NumberInput(attrs={"class": "form-control"}),
-        help_text="Auto-filled based on period. Override only if needed.",
-    )
     notes = forms.CharField(
         label="Notes to borrower (optional)",
         required=False,

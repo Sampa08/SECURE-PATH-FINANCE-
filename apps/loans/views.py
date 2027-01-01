@@ -232,7 +232,6 @@ def officer_application_detail(request, pk):
     approval_form = ApprovalForm(prefix="approve", initial={
         "approved_amount": app.requested_amount,
         "period_weeks": app.requested_period_months,
-        "interest_rate_percent": "15.00",
     })
     rejection_form = RejectionForm(prefix="reject")
 
@@ -254,12 +253,14 @@ def approve_loan(request, pk):
 
     form = ApprovalForm(request.POST, prefix="approve")
     if form.is_valid():
+        PERIOD_RATES = {"1": Decimal("15"), "2": Decimal("20"), "3": Decimal("25"), "4": Decimal("30")}
+        period = form.cleaned_data["period_weeks"]
         approve_application(
             application=app,
             officer=request.user,
             approved_amount=form.cleaned_data["approved_amount"],
-            period_weeks=form.cleaned_data["period_weeks"],
-            interest_rate_percent=form.cleaned_data["interest_rate_percent"],
+            period_weeks=period,
+            interest_rate_percent=PERIOD_RATES.get(str(period), Decimal("15")),
             notes=form.cleaned_data.get("notes", ""),
             request=request,
         )
