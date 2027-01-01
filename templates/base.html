@@ -615,6 +615,115 @@
 
   {% block extra_js %}{% endblock %}
 
+  <!-- Global real-time password validation -->
+  <script>
+  (function() {
+    function getStrength(val) {
+      if (!val) return { score: 0, label: '', color: '' };
+      var score = 0;
+      if (val.length >= 8)  score++;
+      if (val.length >= 12) score++;
+      if (/[A-Z]/.test(val)) score++;
+      if (/[0-9]/.test(val)) score++;
+      if (/[^A-Za-z0-9]/.test(val)) score++;
+
+      if (score <= 1) return { score: score, label: 'Too weak', color: '#dc3545' };
+      if (score == 2) return { score: score, label: 'Weak',     color: '#fd7e14' };
+      if (score == 3) return { score: score, label: 'Fair',     color: '#ffc107' };
+      if (score == 4) return { score: score, label: 'Strong',   color: '#198754' };
+      return             { score: score, label: 'Very strong', color: '#0d6efd' };
+    }
+
+    function attachPasswordValidation(input, confirmInput) {
+      if (!input) return;
+
+      // Create strength bar container
+      var wrap = document.createElement('div');
+      wrap.style.cssText = 'margin-top:6px;';
+      wrap.innerHTML =
+        '<div style="height:4px;border-radius:2px;background:#e9ecef;overflow:hidden;">' +
+          '<div id="pwBar_' + input.id + '" style="height:100%;width:0;transition:width 0.3s,background 0.3s;border-radius:2px;"></div>' +
+        '</div>' +
+        '<div id="pwHint_' + input.id + '" style="font-size:0.75rem;margin-top:3px;"></div>';
+      input.parentNode.insertBefore(wrap, input.nextSibling);
+
+      var bar  = document.getElementById('pwBar_'  + input.id);
+      var hint = document.getElementById('pwHint_' + input.id);
+
+      input.addEventListener('input', function() {
+        var val = input.value;
+        if (!val) {
+          bar.style.width = '0';
+          hint.textContent = '';
+          hint.style.color = '';
+          return;
+        }
+
+        var s = getStrength(val);
+        var pct = Math.min(100, (s.score / 5) * 100);
+        bar.style.width = pct + '%';
+        bar.style.background = s.color;
+
+        var msgs = [];
+        if (val.length < 8) msgs.push('at least 8 characters');
+        if (msgs.length) {
+          hint.textContent = 'Needs: ' + msgs.join(', ');
+          hint.style.color = '#dc3545';
+        } else {
+          hint.textContent = s.label;
+          hint.style.color = s.color;
+        }
+
+        // Re-check confirm field if it has a value
+        if (confirmInput && confirmInput.value) {
+          confirmInput.dispatchEvent(new Event('input'));
+        }
+      });
+
+      // Confirm field matching
+      if (confirmInput) {
+        var matchHint = document.createElement('div');
+        matchHint.style.cssText = 'font-size:0.75rem;margin-top:4px;';
+        confirmInput.parentNode.insertBefore(matchHint, confirmInput.nextSibling);
+
+        confirmInput.addEventListener('input', function() {
+          if (!confirmInput.value) {
+            matchHint.textContent = '';
+            confirmInput.style.borderColor = '';
+            return;
+          }
+          if (confirmInput.value === input.value) {
+            matchHint.textContent = '✓ Passwords match';
+            matchHint.style.color = '#198754';
+            confirmInput.style.borderColor = '#198754';
+          } else {
+            matchHint.textContent = '✗ Passwords do not match';
+            matchHint.style.color = '#dc3545';
+            confirmInput.style.borderColor = '#dc3545';
+          }
+        });
+      }
+    }
+
+    // Run after DOM is ready
+    document.addEventListener('DOMContentLoaded', function() {
+      // Registration form
+      var p1 = document.getElementById('id_password1');
+      var p2 = document.getElementById('id_password2');
+      if (p1) attachPasswordValidation(p1, p2);
+
+      // Add officer / reset password forms (single password field)
+      var pw = document.getElementById('id_password');
+      if (pw) attachPasswordValidation(pw, null);
+
+      // Reset password form
+      var np  = document.getElementById('id_new_password');
+      var cp  = document.getElementById('id_confirm_password');
+      if (np) attachPasswordValidation(np, cp);
+    });
+  })();
+  </script>
+
   <!-- PWA Service Worker & Install Prompt -->
   <script>
   (function() {
