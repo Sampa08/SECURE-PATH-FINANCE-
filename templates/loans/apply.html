@@ -388,6 +388,12 @@
   @media (min-width: 992px) {
     .position-lg-sticky { position: sticky; }
   }
+  .phone-valid   { border-color: #198754 !important; }
+  .phone-invalid { border-color: #dc3545 !important; }
+  .phone-hint    { font-size: 0.75rem; margin-top: 4px; }
+  .phone-hint.valid   { color: #198754; }
+  .phone-hint.invalid { color: #dc3545; }
+</style>
 </style>
 <script>
 (function () {
@@ -471,6 +477,68 @@
       if (agreeModal) agreeModal.hide();
     });
   }
+
+  // ── Real-time phone validation ──────────────────────────────
+  function isValidPhone(value) {
+    if (!value) return { valid: false, msg: '' };
+    var cleaned = value.trim().replace(/[\s\-]/g, '');
+    var digits;
+    if (cleaned.startsWith('+260'))      digits = cleaned.slice(4);
+    else if (cleaned.startsWith('260'))  digits = cleaned.slice(3);
+    else                                 digits = cleaned;
+
+    // Accept 0XXXXXXXXX (10 chars starting with 0)
+    if (cleaned.startsWith('0') && /^\d{10}$/.test(cleaned)) {
+      return { valid: true, msg: '✓ Valid number' };
+    }
+    // Accept +260/260 + 9 digits
+    if (/^\d{9}$/.test(digits)) {
+      return { valid: true, msg: '✓ Valid number' };
+    }
+    var len = digits.replace(/\D/g, '').length;
+    if (len < 9) {
+      return { valid: false, msg: 'Too short — must be 10 digits' };
+    }
+    return { valid: false, msg: 'Must be 10 digits (e.g. 0971234567)' };
+  }
+
+  function attachPhoneValidation(inputId, required) {
+    var input = document.getElementById(inputId);
+    if (!input) return;
+
+    // Create hint element
+    var hint = document.createElement('div');
+    hint.className = 'phone-hint';
+    input.parentNode.insertBefore(hint, input.nextSibling);
+
+    input.addEventListener('input', function() {
+      var val = input.value.trim();
+      if (!val) {
+        input.classList.remove('phone-valid', 'phone-invalid');
+        hint.textContent = '';
+        hint.className = 'phone-hint';
+        return;
+      }
+      var result = isValidPhone(val);
+      if (result.valid) {
+        input.classList.add('phone-valid');
+        input.classList.remove('phone-invalid');
+        hint.textContent = result.msg;
+        hint.className = 'phone-hint valid';
+      } else {
+        input.classList.add('phone-invalid');
+        input.classList.remove('phone-valid');
+        hint.textContent = result.msg;
+        hint.className = 'phone-hint invalid';
+      }
+    });
+  }
+
+  // Attach to all phone fields
+  attachPhoneValidation('{{ form.contact_phone.id_for_label }}',     true);
+  attachPhoneValidation('{{ form.alternative_phone.id_for_label }}', false);
+  attachPhoneValidation('{{ form.reference_phone.id_for_label }}',   true);
+  attachPhoneValidation('{{ form.employer_hr_phone.id_for_label }}', false);
 })();
 </script>
 {% endblock %}
