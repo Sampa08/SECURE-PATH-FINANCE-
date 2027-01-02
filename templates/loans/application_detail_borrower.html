@@ -186,7 +186,7 @@
             <div>
               {% if s == 'applied' %}
                 <div class="fw-medium small" style="color: var(--spf-text);">Under review</div>
-                <div class="spf-meta-xs">An officer is assessing your application and collateral.</div>
+                <div class="spf-meta-xs">An officer is assessing your application.</div>
               {% elif s in 'approved disbursed repaying closed' %}
                 <div class="fw-medium small text-muted">Reviewed</div>
               {% elif s == 'rejected' %}
@@ -200,32 +200,16 @@
 
           <li class="spf-timeline-item {% if s == 'approved' %}is-current{% elif s in 'disbursed repaying closed' %}is-done{% endif %}">
             <span class="spf-timeline-dot">
-              {% if s in 'disbursed repaying closed' %}<i class="bi bi-check-lg"></i>{% else %}3{% endif %}
+              {% if s in 'disbursed repaying closed' %}<i class="bi bi-check-lg"></i>{% elif s == 'approved' %}<i class="bi bi-check-lg"></i>{% else %}3{% endif %}
             </span>
             <div>
               {% if s == 'approved' %}
                 <div class="fw-medium small" style="color: var(--spf-text);">Approved</div>
-                <div class="spf-meta-xs">Our office will contact you regarding collateral handover and payout.</div>
+                <div class="spf-meta-xs">Our office will contact you to arrange payout.</div>
               {% elif s in 'disbursed repaying closed' %}
                 <div class="fw-medium small text-muted">Approved</div>
               {% else %}
-                <div class="spf-meta small">Approval</div>
-              {% endif %}
-            </div>
-          </li>
-
-          <li class="spf-timeline-item {% if s == 'disbursed' or s == 'repaying' %}is-current{% elif s == 'closed' %}is-done{% endif %}">
-            <span class="spf-timeline-dot">
-              {% if s == 'closed' %}<i class="bi bi-check-lg"></i>{% else %}4{% endif %}
-            </span>
-            <div>
-              {% if s == 'disbursed' or s == 'repaying' %}
-                <div class="fw-medium small" style="color: var(--spf-text);">Funds disbursed</div>
-                <div class="spf-meta-xs">Due within {{ app.approved_period_weeks }} week(s).</div>
-              {% elif s == 'closed' %}
-                <div class="fw-medium small text-muted">Repaid &amp; closed</div>
-              {% else %}
-                <div class="spf-meta small">Disbursement</div>
+                <div class="spf-meta small">Approved</div>
               {% endif %}
             </div>
           </li>
